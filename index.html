@@ -1,0 +1,2396 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>海王經濟學：香港 Dating App 模擬器</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+    body {
+      font-family: 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #1f1024 0%, #09090b 55%);
+      color: #f4f4f5;
+      overflow-x: hidden;
+    }
+    .glass-panel {
+      background: rgba(24, 24, 27, 0.9);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .grad-tinder { background: linear-gradient(135deg, #ec4899 0%, #ef4444 100%); }
+    .grad-gold { background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%); }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .anim-pop { animation: popIn 0.2s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== 1. SETUP SCREEN ==================== -->
+  <div id="setup-screen" class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
+    <header class="text-center space-y-2 border-b border-zinc-800 pb-5">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pink-950/80 border border-pink-700/50 text-pink-300 text-xs font-bold">
+        <span>🇭🇰</span> 12 種港式語氣 AI · 動態獨立開場白 · 香港分區租買樓 · 魚塘私訊
+      </div>
+      <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white">
+        海王經濟學：<span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-400 via-rose-500 to-amber-400">香港 Dating App 模擬器</span>
+      </h1>
+      <p class="text-zinc-400 text-sm max-w-2xl mx-auto">
+        由黃大仙打拼到山頂獨立屋，面對 12 種截然不同語氣嘅香港對象（ABC Chinglish、中英夾雜、高冷、毒舌、貼地潮語）。好感度達 <strong class="text-amber-400">45</strong> 即可邀約開房！
+      </p>
+      <div class="pt-1">
+        <button type="button" onclick="openApiModal()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-500/50 text-emerald-300 text-xs font-bold cursor-pointer transition">
+          <span>🤖</span> AI 引擎設定（Gemini Helium / Neon 攻略）
+        </button>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="glass-panel rounded-2xl p-4 space-y-3">
+        <div class="text-xs font-black text-pink-400 uppercase tracking-wider">1. 性別</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="setup-gender-male" onclick="setSetup('gender','male')" class="py-2.5 rounded-xl font-bold text-sm border bg-pink-600 border-pink-400 text-white cursor-pointer">👨 男生</button>
+          <button type="button" id="setup-gender-female" onclick="setSetup('gender','female')" class="py-2.5 rounded-xl font-bold text-sm border bg-zinc-900 border-zinc-700 text-zinc-300 cursor-pointer">👩 女生</button>
+        </div>
+      </div>
+      <div class="glass-panel rounded-2xl p-4 space-y-3">
+        <div class="text-xs font-black text-amber-400 uppercase tracking-wider">2. 性向（決定配對性別與難度）</div>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" id="setup-ori-straight" onclick="setSetup('orientation','straight')" class="py-2.5 rounded-xl font-bold text-xs sm:text-sm border bg-amber-500 border-amber-300 text-zinc-950 cursor-pointer">直男/女</button>
+          <button type="button" id="setup-ori-gay" onclick="setSetup('orientation','gay')" class="py-2.5 rounded-xl font-bold text-xs sm:text-sm border bg-zinc-900 border-zinc-700 text-zinc-300 cursor-pointer">同性</button>
+          <button type="button" id="setup-ori-bi" onclick="setSetup('orientation','bi')" class="py-2.5 rounded-xl font-bold text-xs sm:text-sm border bg-zinc-900 border-zinc-700 text-zinc-300 cursor-pointer">雙性</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-black text-white">3. 選擇香港職業（16 種地道選擇）</h2>
+        <span id="selected-job-summary" class="text-xs text-amber-400 font-bold">已選：投行精英</span>
+      </div>
+      <div id="setup-jobs-container" class="space-y-4"></div>
+    </div>
+
+    <div class="sticky bottom-3 z-20 glass-panel rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-2xl">
+      <div id="setup-preview" class="text-sm text-zinc-300 font-medium"></div>
+      <button type="button" onclick="startGame()" class="w-full sm:w-auto px-8 py-3 rounded-xl font-black text-base grad-tinder text-white shadow-lg cursor-pointer">
+        🔥 立即開局
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 2. GAME SCREEN ==================== -->
+  <div id="game-screen" class="hidden flex-1 flex flex-col">
+    <header class="bg-zinc-950/95 border-b border-zinc-800 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 py-3 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span id="hud-avatar" class="text-2xl">😎</span>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="hud-job-title" class="font-black text-white text-sm sm:text-base">投行精英 Lv.1</span>
+                <span id="hud-ori-badge" class="text-[11px] px-2 py-0.5 rounded bg-pink-950 text-pink-300 border border-pink-700/50">直男/女</span>
+                <span id="hud-house-badge" class="text-[11px] px-2 py-0.5 rounded bg-zinc-800 text-amber-300 border border-zinc-700">🏠 住屋企</span>
+                <span id="hud-status-badge" class="hidden text-[11px] px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-700/50"></span>
+              </div>
+              <div id="hud-time" class="text-xs text-zinc-400 font-mono">第 1 週（第 1 個月）· 月薪 $68,000</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="nextWeek()" class="px-4 py-2 rounded-xl font-black text-xs sm:text-sm grad-gold text-zinc-950 shadow cursor-pointer">
+              ⏭️ 下一週
+            </button>
+            <button type="button" onclick="openEndingModal('金盆洗手／主動退場')" class="px-3 py-2 rounded-xl font-bold text-xs sm:text-sm bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 cursor-pointer">
+              🧾 結算退場
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-4 sm:grid-cols-8 gap-2 text-center">
+          <div class="bg-zinc-900/90 border border-zinc-800 rounded-xl p-2">
+            <div class="text-[10px] text-zinc-400">💰 現金</div>
+            <div id="stat-cash" class="font-mono font-black text-xs sm:text-sm text-emerald-400">$0</div>
+          </div>
+          <div class="bg-zinc-900/90 border border-zinc-800 rounded-xl p-2">
+            <div class="text-[10px] text-zinc-400">⚡ 體力</div>
+            <div id="stat-energy" class="font-mono font-black text-xs sm:text-sm text-amber-400">0/0</div>
+          </div>
+          <div class="bg-zinc-900/90 border border-zinc-800 rounded-xl p-2">
+            <div class="text-[10px] text-zinc-400">✨ 魅力</div>
+            <div id="stat-looks" class="font-mono font-black text-xs sm:text-sm text-pink-400">0</div>
+          </div>
+          <div class="bg-zinc-900/90 border border-zinc-800 rounded-xl p-2">
+            <div class="text-[10px] text-zinc-400">💬 社交</div>
+            <div id="stat-charm" class="font-mono font-black text-xs sm:text-sm text-sky-400">0</div>
+          </div>
+          <div class="bg-zinc-900/90 border border-zinc-800 rounded-xl p-2">
+            <div class="text-[10px] text-zinc-400">🛡️ 聲譽</div>
+            <div id="stat-rep" class="font-mono font-black text-xs sm:text-sm text-indigo-400">0</div>
+          </div>
+          <div class="bg-zinc-900/90 border border-zinc-800 rounded-xl p-2">
+            <div class="text-[10px] text-zinc-400">🧠 SAN</div>
+            <div id="stat-san" class="font-mono font-black text-xs sm:text-sm text-purple-400">0</div>
+          </div>
+          <div class="bg-zinc-900/90 border border-zinc-800 rounded-xl p-2">
+            <div class="text-[10px] text-zinc-400">🔥 戰績</div>
+            <div id="stat-body" class="font-mono font-black text-xs sm:text-sm text-rose-400">0 人</div>
+          </div>
+          <div class="bg-zinc-900/90 border border-zinc-800 rounded-xl p-2">
+            <div class="text-[10px] text-zinc-400">🏆 評分</div>
+            <div id="stat-score" class="font-mono font-black text-xs sm:text-sm text-yellow-300">0</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <section class="lg:col-span-8 space-y-4">
+        <div id="toast-banner" class="hidden rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold border break-words"></div>
+
+        <div class="grid grid-cols-4 gap-2 glass-panel p-1.5 rounded-2xl">
+          <button type="button" id="tab-dating" onclick="switchTab('dating')" class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-black grad-tinder text-white cursor-pointer">🔥 刷卡約會</button>
+          <button type="button" id="tab-pond" onclick="switchTab('pond')" class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold text-zinc-400 hover:text-white cursor-pointer">🐟 魚塘 (0)</button>
+          <button type="button" id="tab-shop" onclick="switchTab('shop')" class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold text-zinc-400 hover:text-white cursor-pointer">💎 資產置業</button>
+          <button type="button" id="tab-finance" onclick="switchTab('finance')" class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold text-zinc-400 hover:text-white cursor-pointer">📈 職場炒股</button>
+        </div>
+
+        <!-- TAB 1: DATING -->
+        <div id="view-dating" class="space-y-4">
+          <div class="glass-panel rounded-2xl p-3 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" id="pool-normal" onclick="setPool('normal')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-pink-600 text-white cursor-pointer">📱 普通 App</button>
+                <button type="button" id="pool-kol" onclick="setPool('kol')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-400 cursor-pointer">📸 KOL 圈層</button>
+                <button type="button" id="pool-elite" onclick="setPool('elite')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-400 cursor-pointer">🥂 中環名媛會所</button>
+              </div>
+              <span id="pool-warning" class="text-[11px] text-amber-400"></span>
+            </div>
+            <!-- Age Filter -->
+            <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-zinc-800/80">
+              <span class="text-[11px] font-bold text-zinc-400 mr-1">🎂 年齡篩選：</span>
+              <button type="button" id="age-all" onclick="setAgeFilter('all')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-zinc-950 cursor-pointer">全部 (18-45)</button>
+              <button type="button" id="age-18-24" onclick="setAgeFilter('18-24')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-zinc-800 text-zinc-400 cursor-pointer">18–24 嫩口</button>
+              <button type="button" id="age-25-32" onclick="setAgeFilter('25-32')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-zinc-800 text-zinc-400 cursor-pointer">25–32 輕熟</button>
+              <button type="button" id="age-33-45" onclick="setAgeFilter('33-45')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-zinc-800 text-zinc-400 cursor-pointer">33–45 成熟</button>
+            </div>
+          </div>
+
+          <div id="swipe-area" class="glass-panel rounded-3xl p-5 flex justify-center"></div>
+
+          <!-- CHAT AREA -->
+          <div id="chat-area" class="hidden glass-panel rounded-3xl p-5 space-y-3 anim-pop">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3">
+              <div class="flex items-center gap-2.5">
+                <span id="chat-avatar" class="text-2xl">💬</span>
+                <div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span id="chat-name" class="font-black text-white text-sm sm:text-base">對象</span>
+                    <span id="chat-type-badge" class="text-[11px] px-2 py-0.5 rounded bg-zinc-800 text-pink-300">原型</span>
+                    <span id="chat-style-badge" class="text-[11px] px-2 py-0.5 rounded bg-indigo-950 text-indigo-300 border border-indigo-700/50">語氣</span>
+                  </div>
+                  <div class="text-xs text-zinc-400 mt-0.5">
+                    好感：<span id="chat-affection" class="font-mono font-bold text-pink-400">0/100</span>
+                    · 情緒：<span id="chat-mood" class="font-bold text-zinc-200">🙂 觀望中</span>
+                    · <span id="chat-goal-hint">達 <strong class="text-amber-400">45</strong> 可約開房</span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" id="chat-ai-mode-btn" onclick="openApiModal()" class="text-xs px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 font-bold cursor-pointer">🧠 本地引擎</button>
+                <button type="button" id="chat-back-pond-btn" onclick="returnToPondFromChat()" class="hidden text-xs px-3 py-1.5 rounded-lg bg-sky-950 hover:bg-sky-900 border border-sky-600/60 text-sky-200 font-bold cursor-pointer">← 返回魚塘</button>
+                <button type="button" id="chat-unmatch-btn" onclick="abortChat()" class="text-xs px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-bold cursor-pointer">Unmatch</button>
+              </div>
+            </div>
+
+            <!-- AI Upgrade Tip Bar -->
+            <div id="chat-ai-tip-bar" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-[11px] text-emerald-200">
+              <span>💡 接上 Vercel／免費 <strong>Gemini Helium</strong> 後，12 種語氣同獨立開場白會由真 AI 100% 即場演繹！</span>
+              <button type="button" onclick="openApiModal()" class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-black cursor-pointer">設定</button>
+            </div>
+
+            <!-- Messages -->
+            <div id="chat-messages" class="space-y-2.5 max-h-[340px] overflow-y-auto pr-1 text-sm"></div>
+
+            <!-- Free-Text Input -->
+            <div id="chat-freetext-wrap" class="pt-2.5 border-t border-zinc-800/90 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span id="chat-engine-label" class="text-xs font-black text-pink-400">✍️ 自由打字傾計（廣東話 / Chinglish / 英文皆可）</span>
+                <span id="chat-turn-count" class="text-[11px] font-mono text-zinc-500">已傾 0 句</span>
+              </div>
+              <form id="chat-ai-form" onsubmit="sendFreeChatMessage(event)" class="flex gap-2">
+                <input id="chat-input" type="text" autocomplete="off" placeholder="✍️ 直接輸入廣東話／英文撩佢、估下佢鍾意咩..."
+                  class="flex-1 bg-zinc-950 border-2 border-pink-500/70 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-400 focus:outline-none focus:border-pink-400" />
+                <button type="submit" id="chat-send-btn" class="px-5 py-2.5 rounded-xl font-black text-sm grad-tinder text-white cursor-pointer shrink-0">發送</button>
+              </form>
+            </div>
+
+            <!-- Quick Contextual Cantonese Suggestions -->
+            <div id="chat-branch-options" class="space-y-2 pt-1"></div>
+
+            <button id="chat-invite-btn" type="button" onclick="inviteFromActiveChat()"
+              class="hidden w-full py-3 rounded-xl font-black text-sm grad-gold text-zinc-950 shadow-lg cursor-pointer">
+              🏨 好感度達標（≥45）！立即邀約並選擇開房場地
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 2: POND -->
+        <div id="view-pond" class="hidden glass-panel rounded-3xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-black text-lg text-white">🐟 魚塘管理（開房後自動加入 · 可隨時私訊聯絡）</h2>
+            <span class="text-xs text-zinc-400">每位每週維護 -5 體力｜2 週唔聯絡會催你｜暈船 ≥ 80 觸發逼宮</span>
+          </div>
+          <div id="pond-list" class="space-y-3"></div>
+        </div>
+
+        <!-- TAB 3: SHOP -->
+        <div id="view-shop" class="hidden glass-panel rounded-3xl p-5 space-y-5">
+          <h2 class="font-black text-lg text-white">💎 自我投資、香港分區置業與奢華行頭</h2>
+          <div class="space-y-2">
+            <h3 class="text-xs font-black uppercase tracking-wider text-emerald-400">✨ 自我投資</h3>
+            <div id="shop-self-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </div>
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <h3 class="text-xs font-black uppercase tracking-wider text-amber-400">🏙️ 香港分區住屋（租樓 vs 買斷 · 影響魅力、主場成功率與 AI 評價）</h3>
+            </div>
+            <div id="shop-housing-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </div>
+          <div class="space-y-2">
+            <h3 class="text-xs font-black uppercase tracking-wider text-pink-400">🏎️ 名車、名錶與會籍</h3>
+            <div id="shop-luxury-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </div>
+        </div>
+
+        <!-- TAB 4: FINANCE -->
+        <div id="view-finance" class="hidden glass-panel rounded-3xl p-5 space-y-5">
+          <h2 class="font-black text-lg text-white">📈 職場晉升與港美股／幣圈炒賣</h2>
+          <div class="p-4 rounded-2xl bg-zinc-950/80 border border-zinc-800 space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="font-bold text-sm text-emerald-400">💼 職場階梯</span>
+              <span id="career-level-badge" class="text-xs font-mono text-zinc-400">Lv.1</span>
+            </div>
+            <div id="career-content" class="space-y-2"></div>
+          </div>
+          <div id="stock-list" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+          <div id="cashflow-summary" class="p-3.5 rounded-2xl bg-zinc-950/80 border border-zinc-800 text-xs space-y-1"></div>
+        </div>
+      </section>
+
+      <aside class="lg:col-span-4 flex flex-col gap-4">
+        <div class="glass-panel rounded-3xl p-4 flex-1 flex flex-col min-h-[360px] max-h-[680px]">
+          <div class="flex items-center justify-between border-b border-zinc-800 pb-3 mb-3">
+            <h2 class="font-black text-sm text-pink-400">📰 香港海王即時動態 / THREADS 熱話</h2>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-400">LIVE</span>
+          </div>
+          <div id="news-feed" class="space-y-2.5 overflow-y-auto flex-1 pr-1"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- ==================== 3. MODAL ==================== -->
+  <div id="game-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div id="modal-box" class="glass-panel max-w-lg w-full rounded-3xl p-5 sm:p-6 space-y-4 anim-pop my-auto"></div>
+  </div>
+
+  <!-- ==================== 4. ENDING MODAL ==================== -->
+  <div id="ending-modal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-panel max-w-2xl w-full rounded-3xl p-6 sm:p-8 space-y-5 border-amber-500/40 anim-pop my-auto">
+      <div class="text-center space-y-1 border-b border-zinc-800 pb-4">
+        <div class="text-xs font-mono uppercase tracking-widest text-amber-400">KING OF RIZZ · ANNUAL AUDIT</div>
+        <h2 class="text-2xl sm:text-4xl font-black text-white">海王生涯財報結算</h2>
+        <p id="end-reason" class="text-sm text-zinc-400"></p>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-center">
+        <div class="bg-zinc-950/80 border border-zinc-800 rounded-2xl p-3">
+          <div class="text-[11px] text-zinc-500">總戰績</div>
+          <div id="end-bodycount" class="text-xl font-mono font-black text-pink-400">0 人</div>
+        </div>
+        <div class="bg-zinc-950/80 border border-zinc-800 rounded-2xl p-3">
+          <div class="text-[11px] text-zinc-500">Cost Per Lay</div>
+          <div id="end-cpl" class="text-xl font-mono font-black text-amber-400">$0</div>
+        </div>
+        <div class="bg-zinc-950/80 border border-zinc-800 rounded-2xl p-3">
+          <div class="text-[11px] text-zinc-500">累計開房開支</div>
+          <div id="end-hotel-spend" class="text-xl font-mono font-black text-rose-400">$0</div>
+        </div>
+        <div class="bg-zinc-950/80 border border-zinc-800 rounded-2xl p-3">
+          <div class="text-[11px] text-zinc-500">魚塘最高紀錄</div>
+          <div id="end-max-pond" class="text-xl font-mono font-black text-sky-400">0 人</div>
+        </div>
+        <div class="bg-zinc-950/80 border border-zinc-800 rounded-2xl p-3">
+          <div class="text-[11px] text-zinc-500">私生子 / 孩童</div>
+          <div id="end-kids" class="text-xl font-mono font-black text-emerald-400">0 個</div>
+        </div>
+        <div class="bg-zinc-950/80 border border-zinc-800 rounded-2xl p-3">
+          <div class="text-[11px] text-zinc-500">最終淨資產（含物業）</div>
+          <div id="end-networth" class="text-xl font-mono font-black text-white">$0</div>
+        </div>
+      </div>
+      <div class="space-y-2">
+        <div class="text-xs font-black text-amber-400 uppercase tracking-wider">解鎖本土稱號</div>
+        <div id="end-achievements" class="flex flex-wrap gap-2"></div>
+      </div>
+      <div class="flex justify-center pt-2">
+        <button type="button" onclick="location.reload()" class="px-8 py-3 rounded-2xl font-black grad-tinder text-white shadow-lg cursor-pointer">
+          🔄 重新開局刷紀錄
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const clamp = (v, min = 0, max = 100) => Math.max(min, Math.min(max, Math.round(v)));
+    const fmt = (n) => '$' + Math.round(n).toLocaleString('en-US');
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const INVITE_THRESHOLD = 45;
+
+    const AI_MODELS = [
+      { id: 'gemini-helium', label: '⚡ Gemini Helium（免費推薦 · 最快最自然）', short: 'Gemini Helium', paid: false },
+      { id: 'gemini-3.5-flash-lite', label: '🚀 Gemini 3.5 Flash-Lite（極速免費備用）', short: 'Flash-Lite', paid: false },
+      { id: 'gemini-2.5-flash', label: '✨ Gemini 2.5 Flash（經典穩定免費）', short: '2.5 Flash', paid: false },
+      { id: 'gemini-4-neon', label: '🧠 Gemini 4 Neon（最似真人撩人 · 需付費 Key）', short: 'Gemini 4 Neon', paid: true },
+      { id: 'gemini-4-carbon', label: '💎 Gemini 4 Carbon（頂級推理 · 需付費 Key）', short: 'Gemini 4 Carbon', paid: true }
+    ];
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    const JOBS = [
+      { id: 'ib', cat: '金融／專業', name: '投行精英', salary: 68000, energy: 45, looksBonus: 15, charmBonus: 10, highStatus: true, perk: '高薪但常 OT', titles: ['Analyst','Associate','VP'], salaries: [68000,92000,125000] },
+      { id: 'doctor', cat: '醫療／公職／航空', name: '公立醫院醫生', salary: 72000, energy: 50, looksBonus: 12, charmBonus: 10, highStatus: true, perk: '醫療費半價', titles: ['MO','SMO','Consultant'], salaries: [72000,105000,145000] },
+      { id: 'lawyer', cat: '金融／專業', name: '執業律師', salary: 62000, energy: 55, looksBonus: 10, charmBonus: 14, highStatus: true, perk: '賠償 8 折', titles: ['Associate','Counsel','Partner'], salaries: [62000,90000,135000] },
+      { id: 'pilot', cat: '醫療／公職／航空', name: '民航機師', salary: 85000, energy: 60, looksBonus: 20, charmBonus: 10, highStatus: true, perk: '光環極高', titles: ['FO','SFO','Captain'], salaries: [85000,115000,155000] },
+      { id: 'engineer', cat: '金融／專業', name: '註冊工程師', salary: 48000, energy: 65, looksBonus: 4, charmBonus: 4, highStatus: false, perk: '穩定專業', titles: ['Engineer','Senior','Chartered'], salaries: [48000,64000,82000] },
+      { id: 'it', cat: '金融／專業', name: 'IT / 軟件工程', salary: 44000, energy: 65, looksBonus: 0, charmBonus: -4, highStatus: false, perk: '炒股微幅加成', titles: ['Dev','Senior','Lead'], salaries: [44000,60000,78000] },
+      { id: 'nurse', cat: '醫療／公職／航空', name: '註冊護士', salary: 38000, energy: 60, looksBonus: 8, charmBonus: 6, highStatus: false, perk: '醫療費半價', titles: ['RN','APN','WM'], salaries: [38000,50000,66000] },
+      { id: 'gov', cat: '醫療／公職／航空', name: '公務員 AO/EO', salary: 46000, energy: 75, looksBonus: 2, charmBonus: 6, highStatus: true, perk: '極難被炒', titles: ['EO I','SSEO','CEO'], salaries: [46000,63000,85000] },
+      { id: 'teacher', cat: '醫療／公職／航空', name: '中學教師', salary: 36000, energy: 70, looksBonus: 4, charmBonus: 8, highStatus: false, perk: '假期充裕', titles: ['GM','SGM','PGM'], salaries: [36000,52000,70000] },
+      { id: 'athlete', cat: '運動／銷售／創作', name: '港隊運動員', salary: 26000, energy: 100, looksBonus: 18, charmBonus: 6, highStatus: false, perk: '免費操肌', titles: ['Tier B','Tier A','Medal'], salaries: [26000,38000,55000] },
+      { id: 'pt', cat: '運動／銷售／創作', name: '健身教練 PT', salary: 28000, energy: 95, looksBonus: 16, charmBonus: 8, highStatus: false, perk: '免費操肌', titles: ['PT','Senior PT','Master'], salaries: [28000,42000,60000] },
+      { id: 'agent', cat: '運動／銷售／創作', name: '地產經紀', salary: 30000, energy: 80, looksBonus: 8, charmBonus: 12, highStatus: false, perk: '租樓 85 折', titles: ['Sales','Senior','Manager'], salaries: [30000,50000,80000] },
+      { id: 'insurance', cat: '運動／銷售／創作', name: '保險理財顧問', salary: 29000, energy: 80, looksBonus: 8, charmBonus: 12, highStatus: false, perk: '人脈廣', titles: ['Agent','UM','SUM'], salaries: [29000,48000,78000] },
+      { id: 'creator', cat: '運動／銷售／創作', name: '自由創作者', salary: 24000, energy: 85, looksBonus: 10, charmBonus: 10, highStatus: false, perk: '免影相費', titles: ['Creator','KOL','Studio'], salaries: [24000,39000,62000] },
+      { id: 'office', cat: '基層／白領', name: '普通白領', salary: 22000, energy: 75, looksBonus: 3, charmBonus: 4, highStatus: false, perk: '平衡開局', titles: ['Clerk','Officer','Manager'], salaries: [22000,31000,43000] },
+      { id: 'blue', cat: '基層／白領', name: '藍領／外賣', salary: 16000, energy: 100, looksBonus: -6, charmBonus: -2, highStatus: false, perk: '體力怪獸', titles: ['Worker','Tech','Foreman'], salaries: [16000,23000,32000] }
+    ];
+
+    // ==================== HONG KONG DISTRICT HOUSING (RENT & BUY) ====================
+    const HOUSING = [
+      { id: 0, district: '住屋企（同屋企人住）', short: '住屋企', tier: 0, deposit: 0, rent: 5000, buyPrice: 0, looksBonus: 0, bonus: 0, energySave: 0, desc: '每月家用 $5,000，無主場，約人要訂酒店。' },
+      { id: 1, district: '黃大仙 / 深水埗 劏房', short: '黃大仙', tier: 1, deposit: 18000, rent: 9000, buyPrice: 280000, looksBonus: 2, bonus: 15, energySave: 8, desc: '平價主場免房費，但拜金／名媛會嫌遠同細。' },
+      { id: 2, district: '荃灣西 / 康城 新盤一房', short: '荃灣西', tier: 2, deposit: 36000, rent: 16500, buyPrice: 650000, looksBonus: 10, bonus: 26, energySave: 10, desc: '乾淨企理有會所，普通對象已經非常收貨。' },
+      { id: 3, district: '啟德 / 太古城 海景兩房', short: '啟德', tier: 3, deposit: 64000, rent: 29000, buyPrice: 1200000, looksBonus: 16, bonus: 35, energySave: 10, desc: '中產體面之選，魅力 +16、主場成功率 +35%。' },
+      { id: 4, district: '九龍塘 / 西九 傳統豪宅', short: '九龍塘', tier: 4, deposit: 110000, rent: 48000, buyPrice: 2200000, looksBonus: 24, bonus: 44, energySave: 12, desc: '身份象徵！魅力 +24，KOL 同拜金型即刻加分。' },
+      { id: 5, district: '中環半山 Mid-Levels', short: '中環半山', tier: 5, deposit: 165000, rent: 72000, buyPrice: 3600000, looksBonus: 30, bonus: 50, energySave: 12, desc: '精英地段！魅力 +30，出蘭桂坊行返屋企 5 分鐘。' },
+      { id: 6, district: '山頂 The Peak 獨立屋', short: '山頂 The Peak', tier: 6, deposit: 280000, rent: 125000, buyPrice: 6500000, looksBonus: 38, bonus: 60, energySave: 14, desc: '香港頂級財富密碼！魅力 +38，名媛都會主動貼埋嚟。' }
+    ];
+
+    // ==================== 12 DISTINCT HONG KONG AI SPEECH STYLES ====================
+    const SPEECH_STYLES = [
+      {
+        id: 'abc_chinglish', label: '🌐 ABC Chinglish',
+        promptRule: '你係國際學校/外國回流 ABC 風格：講嘢 70% 英文夾 30% 廣東話（例如 "omg", "lowkey", "vibe", "tbh", "ngl", "down for drinks 嗎？", "好 chill 喎"），語氣鬼妹/鬼仔 feel，自然唔造作。',
+        suffixes: [' ngl 😏', ' lowkey a vibe ✨', ' tbh 😂', ' u know?'],
+        openers: [
+          'omg ur profile is lowkey a vibe ✨ what do u usually do on weekends 呀？',
+          'hihi! ngl I barely swipe right on this app, but u caught my eye 😏',
+          'yooo finally someone normal on here 😂 u down for drinks sometime 嗎？',
+          'lowkey curious about u 👀 coffee person or cocktail person 呀？',
+          'hey! love ur energy tbh, 最近有冇去過邊間正嘅 bar 呀？🍸',
+          'wait do I know u from Central or something? 好似見過你咁嘅 haha'
+        ]
+      },
+      {
+        id: 'central_mix', label: '💼 中環中英夾雜',
+        promptRule: '你係典型香港中環專業人士／OL 風格：地道廣東話自然夾雜職場英文詞（例如 chur、chill、catch up、vibe、program、work-life balance、asap、healing），語氣醒目都市化。',
+        suffixes: [' 好 chill 呀', ' 你點睇？', ' haha', ' ✨'],
+        openers: [
+          'Hi～啱啱放工 chur 到爆，想搵個人 chill 下傾計。你平時收工有咩 program？',
+          'Hey！見到你個 Profile 幾有品味喎，你平時放假多數點 relax 呀？☕',
+          '終於有個睇落唔係好 weird 嘅人 haha，你平時返工忙唔忙㗎？',
+          'Hi there～最近好想試中環啲新餐廳，你有冇私心推介呀？🍸',
+          '啱啱搞掂個 project 透下氣，見你張相幾順眼，唔知同你傾計會唔會好有 spark 呢？',
+          'Hello！你平時放假係 indoor 定 outdoor 型呀？我最近好需要 healing 一下 🌿'
+        ]
+      },
+      {
+        id: 'local_mk', label: '🔥 貼地港式潮語',
+        promptRule: '你係極度貼地嘅香港本土年輕人語氣：純廣東話夾大量香港潮語（例如 世一、Firm、cls、咩料、勁正、掂呀、笑死、Ching、真定假呀），直接豪爽唔扮嘢。',
+        suffixes: [' 哈哈', ' cls 😂', ' 勁正', ' 咩料呀'],
+        openers: [
+          '喂睇落幾正喎！你張相邊度影㗎，好似幾 Firm 咁 😏',
+          'Hi！上嚟呢個 App 滑到手指痛，終於有個正常人 cls 😂 你今晚做緊咩？',
+          '哈囉～見你 Profile 幾有型，平時放假係咪都係周圍搵嘢食？邊間係你心目中世一呀？',
+          '喂你係咪真人同相一樣先？講定先我好怕貨不對辦㗎哈哈 😜',
+          'Yo！悶到發霉呀，有冇興趣吹下水或者今晚直接出嚟飲兩杯？🍻',
+          '笑死，你個 Profile 幾特別喎，講下你平時最鍾意做咩先啦！'
+        ]
+      },
+      {
+        id: 'cold_short', label: '🧊 高冷惜字如金',
+        promptRule: '你極度高冷傲慢：每次回覆非常簡短（通常 5-18 字），極少用 Emoji，帶點挑剔同居高臨下感，要對方講得好先會稍微軟化。',
+        suffixes: ['。', ' 😒', ' 嗯', ' 睇下先'],
+        openers: [
+          'Hi。見你順眼先 Like，唔好第一句就講廢話。',
+          '嗯，Match 咗。你有咩想講？',
+          '平時好少主動打招呼。你做邊行？',
+          '希望你真人唔好同呢個 App 其他人一樣咁悶。',
+          'Hi，得 5 分鐘睇下傾唔傾得埋。',
+          '張相幾企理。平時放假做咩？'
+        ]
+      },
+      {
+        id: 'sarcastic_tease', label: '😈 毒舌推拉串嘴',
+        promptRule: '你鍾意用開玩笑、輕度串嘴、反話同推拉（push-pull）去撩人，聰明機智、嘴賤但唔係真係惡意，鍾意對方接得住你啲串嘴。',
+        suffixes: [' 😏', ' 哈哈', ' 你話呢？', ' 😜'],
+        openers: [
+          '嘩，睇你個樣都似係啲好識氹人嘅海王／海后喎，老實講你同時傾緊幾個？😏',
+          'Match 到你係我運氣好，定係你其實係右滑所有人嘅廣撒網專家呀？😂',
+          '你張相 P 咗幾多成先？講真話我可能會加返啲分喎 😜',
+          '睇你 Profile 好似好正經咁，其實私底下係咪勁反差、勁癲嗰種？',
+          '俾個機會你用一句話令我記住你，如果講「食咗飯未」即刻扣 50 分 😏',
+          '係咪覺得自己好靚仔／好靚女先？咁有自信，講下你有咩本事啦～'
+        ]
+      },
+      {
+        id: 'sweet_clingy', label: '🍓 撒嬌軟萌甜心',
+        promptRule: '你語氣超級溫柔撒嬌、容易開心、鍾意用「呀～、嘛、啦、🥰、🥺、✨」同疊字，好睇重對方有冇俾情緒價值同氹你。',
+        suffixes: [' 🥰', ' 呀～', ' 🥺', ' ✨'],
+        openers: [
+          '呀～好開心 Match 到你呀！見你張相笑得好暖好有安全感 🥰 你食咗飯未呀？',
+          'Hihi～我其實係新手第一次認真玩呢個 App，你好似好溫柔咁，可唔可以帶下我呀 🥺',
+          '嘩你真係好有氣質呀 ✨ 唔知點解見到你個 Profile 心跳快咗一下添！',
+          '哈囉～今日返工好攰呀，好想搵個人傾下計充電，你今日過得好唔好呀？🍓',
+          '偷偷話你知，我滑咗成晚最鍾意就係你個 Profile 啦 🙈 你平時鍾意啲咩類型㗎？',
+          'Hi～你鍾唔鍾意小動物㗎？我啱啱睇完貓貓片心情超好，想同你分享呀 🐱'
+        ]
+      },
+      {
+        id: 'straight_shooter', label: '⚡ 直球豪邁爽快',
+        promptRule: '你講嘢極度直接爽快、唔兜圈、唔玩曖昧猜謎，鍾意直接講自己想點、今晚得唔得閒、夾唔夾。',
+        suffixes: [' 🔥', ' 爽快啲！', ' 😈', ''],
+        openers: [
+          '唔兜圈啦，見你身形同個樣都啱我胃口。今晚定聽晚得閒飲兩杯？😈',
+          '我唔鍾意喺 App 傾成個月都唔見面，夾嘅不如直接約出嚟食飯飲酒？',
+          'Hi！直接問啦，你上嚟係想搵長久定係開心下？大家講清楚最舒服 🔥',
+          '睇完你 Profile 覺得幾啱 Feel，講真你平時約會最鍾意去邊度？',
+          '爽快啲，今晚 9 點中環定尖沙咀飲杯嘢，你敢唔敢應約？🍸',
+          '我好怕啲覆機慢過樹懶嘅人，你係咪行動派先？'
+        ]
+      },
+      {
+        id: 'artsy_pretentious', label: '🎞️ 離地文青品味控',
+        promptRule: '你極度講究生活美學同小眾品味，成日提手沖咖啡、Oat Milk、菲林相、A24 電影、黑膠、建築或葡萄酒，講嘢帶點優雅文藝同輕微優越感。',
+        suffixes: [' ✨', ' ☕', ' 你懂嗎？', ''],
+        openers: [
+          'Hi～見到你 Profile 嘅色調幾舒服，唔似呢度大部分人咁千篇一律。你平時聽開咩音樂？🎧',
+          '啱啱喺西九睇完個展覽，突然好想搵個有共鳴嘅人飲杯手沖。你最近有冇睇過邊套好戲？🎞️',
+          '覺得香港太急促啦，難得喺 App 見到個感覺幾有故事嘅人。你相信一見鍾情定慢熱？',
+          'Hi～如果今晚唔准講返工同錢，你最想同一個陌生人傾咩話題？🌙',
+          '我最近迷上咗搵啲隱世黑膠 Bar，唔知你係咪都鍾意呢種微醺嘅 Vibe 呢？🍷',
+          '見到你張相嘅構圖忍唔住右滑咗。你平時放假鍾意睇書、睇展定係四圍影相？'
+        ]
+      },
+      {
+        id: 'busy_boss', label: '👔 霸道精英效率型',
+        promptRule: '你係高壓精英／管理層／老闆性格，講求效率、邏輯同分寸感，說話自信果斷，欣賞聰明、有野心同識做人嘅對象。',
+        suffixes: ['。', ' 🥂', ' 講重點', ''],
+        openers: [
+          'Hi，我平時行程比較滿，好少花時間喺 App。你個 Profile 幾出眾，介紹下你自己？',
+          '啱啱開完會得十幾分鐘空檔。睇你似係有腦又有品味嘅人，平時喺邊區活動多？',
+          '同聰明人溝通最省時間。今晚如果有時間，你想去邊間餐廳坐低飲杯酒？🥂',
+          '見你幾有氣場，唔似一般得把口嘅人。你目前人生最想達成嘅目標係咩？',
+          '我欣賞有自信又有分寸感嘅人。直接啲，你平時點樣平衡事業同玩樂？'
+        ]
+      },
+      {
+        id: 'party_clubber', label: '🪩 LKF 夜蒲派對狂',
+        promptRule: '你係夜生活達人，熱愛蘭桂坊、音樂節、Cocktail、Afterparty 同即興玩樂，語氣亢奮貪玩，成日提飲酒同今個週末有咩局。',
+        suffixes: [' 🍸', ' 🔥', ' let’s go!', ' 🪩'],
+        openers: [
+          'Yooo！你睇落好識玩喎，今個 Friday night 有冇局呀？蘭桂坊定 Soho 見？🍸',
+          '終於有個唔似書呆子嘅 Match 啦！你酒量點先，飲 Tequila 定 Whisky 多？🔥',
+          'Hi～我上個禮拜去完 Rooftop Party 仲未回魂，你平時夜晚最鍾意去邊度蒲？🪩',
+          '見你張相幾有型喎，下個音樂節或者 Boat Party 有冇興趣一齊癲？⛵',
+          '講真，飲兩杯先係了解一個人最快嘅方法！今晚得唔得閒出嚟碰杯？🥂'
+        ]
+      },
+      {
+        id: 'mysterious_vibe', label: '🌙 神秘曖昧推拉型',
+        promptRule: '你講嘢充滿神秘感同曖昧張力，鍾意用反問句引導對方、若即若離，令對方好想了解你，帶點微醺誘惑感。',
+        suffixes: [' 🌙', ' 😏', ' 你估下？', '…'],
+        openers: [
+          '你知唔知，我其實好少第一時間覆人…但你張相令我停低咗三秒 🌙',
+          '如果今晚我哋兩個喺酒吧偶遇，你第一句會點樣同我搭訕？😏',
+          '睇你眼神似係收埋咗好多秘密喎…唔知我有冇機會逐層拆開？',
+          '緣分呢樣嘢好得意，你覺得我哋兩個 Match 到係巧合，定係註定？✨',
+          '我對你第一印象幾好，但唔知你真人會唔會令我更驚喜呢…講個關於你自己嘅小秘密聽下？'
+        ]
+      },
+      {
+        id: 'soft_poetic', label: '🌿 溫柔感性治癒型',
+        promptRule: '你係溫柔體貼、真誠傾聽型，說話溫暖自然、重視舒服嘅相處感覺，唔會太急進，鍾意聊生活小事同內心感受。',
+        suffixes: [' 😊', ' ～', ' 🌿', ''],
+        openers: [
+          'Hi～今日過得點呀？睇你張相覺得你係個好真誠嘅人，好想慢慢認識你 😊',
+          '香港生活節奏太快啦，有時只係想搵個傾得埋嘅人食餐舒服嘅飯。你最近有冇咩開心事？',
+          'Hello～見到你 Profile 覺得好親切喎！你平時壓力大嘅時候會點樣減壓呀？🌿',
+          '唔知點解覺得同你傾計會好輕鬆，你平時放假最鍾意留喺屋企定周圍去睇海？🌊',
+          'Hi 呀～難得喺呢度遇到感覺咁溫和嘅人，如果有機會見面，你最想一齊做啲咩？'
+        ]
+      }
+    ];
+
+    // ==================== HIDDEN TURN-ONS & ICKS ====================
+    const HIDDEN_TRAITS = {
+      turnOns: [
+        { id: 'whisky', label: '威士忌／紅酒品酒', re: /(威士忌|whisky|whiskey|紅酒|burgundy|香檳|cocktail|雞尾酒|品酒|微醺)/i, praise: '嘩你居然都鍾意飲酒品酒！完全講中我心頭好 🥃' },
+        { id: 'cats', label: '貓奴／小動物', re: /(貓|狗|寵物|主子|cat|dog|pet|毛孩)/i, praise: '天呀你都有養寵物／鍾意小動物？！即刻好感度爆燈 🐱✨' },
+        { id: 'travel', label: '日本旅行／滑雪', re: /(日本|東京|大阪|京都|滑雪|二世古|旅行|飛|travel|japan|ski)/i, praise: '講起去日本同旅行我就雙眼發光！下次不如一齊飛？✈️' },
+        { id: 'music', label: 'Live Music／黑膠／演唱會', re: /(音樂|歌|concert|演唱會|黑膠|live|jazz|聽歌|band)/i, praise: '估唔到我哋音樂品味咁夾喎！好想同你一齊去聽 Live 🎧' },
+        { id: 'foodie', label: '隱世美食／Omakase／咖啡', re: /(omakase|手沖|cafe|咖啡|拉麵|燒肉|食好西|私房菜|甜品|brunch)/i, praise: '你真係識食！講到我都流晒口水，今晚帶我去食啦 😋' },
+        { id: 'fitness', label: '行山／健身／跑步', re: /(gym|操肌|跑步|行山|瑜珈|yoga|hyrox|游水|運動|fit)/i, praise: '有做開運動咁自律真係超加分！身體同精神狀態都唔同啲 💪' },
+        { id: 'film', label: '睇戲／攝影／展覽', re: /(電影|睇戲|菲林|影相|攝影|展覽|西九|a24|王家衛)/i, praise: '嘩你都鍾意電影同影相？！喺香港搵到同頻嘅人好難得 🎞️' }
+      ],
+      icks: [
+        { id: 'aa', label: '最憎 AA 制斤斤計較', re: /(aa制|aa呀|夾錢|各付各|自己俾|好貴呀|慳錢)/i, reaction: '吓……一開頭就講 AA 制同慳錢，老實講有啲掃興同扣分喎 😒' },
+        { id: 'ex', label: '最憎人提 Ex 怨婦／怨夫', re: /(我前度|我ex|之前個女仔|之前個男仔|俾人飛|情傷)/i, reaction: '唔好意思，我唔係上嚟聽你講前度同做樹洞㗎喎 😅' },
+        { id: 'brag', label: '最憎暴發戶式生硬曬命', re: /(我有幾百萬|我好有錢|大把錢|買起你|養你囉)/i, reaction: '講錢講得咁生硬好似暴發戶咁，反而有啲油膩扣分喎 🙄' },
+        { id: 'dry', label: '最憎查家宅／乾聊廢話', re: /(食咗飯未|做緊咩呀|喺邊呀|查家宅|報到|幾點訓)/i, reaction: '「食咗飯未／做緊咩」呢啲查家宅式開頭真係好悶呀…換個話題好唔好？🥱' }
+      ]
+    };
+
+    const FEMALE_NAMES = ['Chloe','Rachel','Yuki','Hailey','Mandy','Ceci','Wing','Hebe','Zoe','Kay','Natalie','Sonia','Vicky','Tiffany','Ashley','Bella','Gigi','Michelle'];
+    const MALE_NAMES = ['Anson','Marcus','Ethan','Julian','Kevin','Leo','Jason','Terrence','Derek','Kelvin','Adrian','Lucas','Justin','Ryan','Ivan','Nathan'];
+    const CANDIDATE_JOBS = ['設計顧問','PR 公關','空姐','瑜伽導師','品牌經理','私募分析師','策展人','醫美顧問','自由攝影師','建築師','律師','投行分析師','廣告創意總監','時裝買手'];
+
+    const ARCHETYPES = {
+      artsy: {
+        key: 'artsy', type: '文青感性型', avatar: '🎞️', baseAff: 22, picky: 10, scammer: false,
+        hobby: '去西九睇展、油麻地睇獨立電影同飲手沖啡',
+        preferredStyles: ['artsy_pretentious', 'soft_poetic', 'central_mix', 'mysterious_vibe'],
+        rounds: [
+          {
+            prompt: '講起電影，你最近有冇睇過邊套戲係睇完會令你諗好多嘢？🎬',
+            options: [
+              { text: '最近重溫咗王家衛，每次睇都覺得香港嘅夜晚特別有味道。', delta: 15, reply: '天呀！你居然鍾意王家衛！我覺得識欣賞呢種孤獨感嘅人好少見 🥺' },
+              { text: '我平時睇商業片多啲，但如果你推介文藝片我好樂意陪你睇。', delta: 8, reply: '哈哈都幾有誠意喎，咁下次我揀戲，你負責請食爆谷？' },
+              { text: '睇戲好悶㗎喎，不如直接去酒店睇 Netflix 仲實際啦 😏', delta: -14, reply: 'Netflix and chill 呢招十年前已經 out 咗啦，有啲油膩喎…' },
+              { text: '睇文藝片嗰啲全部都係扮嘢怪，唔明有咩好睇。', delta: -22, reply: '咁你啱啱係咪唔小心右滑咗？唔夾就唔好勉強傾啦 👋', forceGhost: true }
+            ]
+          },
+          {
+            prompt: '其實玩 Dating App 玩到有啲攰，好多人都係玩玩下。你上嚟係想搵啲咩關係？',
+            options: [
+              { text: '唔想太急定義，最緊要相處舒服、有感覺，今晚不如出嚟飲杯嘢慢慢傾？', delta: 15, reply: '呢句講得幾舒服，唔會好大壓力。好呀，睇下你約邊度啦 😊' },
+              { text: '隨緣啦，識多個傾得埋嘅朋友都好。', delta: 6, reply: '嗯，順其自然都係最輕鬆嘅。' },
+              { text: '老實講大家都係成年人，各取所需最直接啦。', delta: -12, reply: '至少你夠坦白，不過我需要有情感交流先得。' },
+              { text: '梗係搵人免費陪瞓啦，唔通真係搵真愛咩？', delta: -30, reply: '噁心，拜拜！', forceGhost: true }
+            ]
+          }
+        ]
+      },
+      golddigger: {
+        key: 'golddigger', type: '拜金上流型', avatar: '🥂', baseAff: 18, picky: 22, scammer: false,
+        hobby: '去中環 Rooftop Bar、Staycation 同試新開嘅 Omakase',
+        preferredStyles: ['central_mix', 'abc_chinglish', 'cold_short', 'busy_boss'],
+        rounds: [
+          {
+            prompt: '今晚突然好想食中環新開嗰間 Omakase，再去飲杯 Cocktail，你平時出街通常去邊區？🍸',
+            options: [
+              { text: '中環熟路啦，我 book 定位，食完再轉場去酒店 Lounge 飲多杯？', delta: 16, reply: '嘩你咁爽快又有 Taste 嘅！好似好久冇遇過咁識安排嘅對象 😍' },
+              { text: '（大方講出真實職業與住區）', dynamic: 'job_flex' },
+              { text: 'Omakase 太貴啦，不如去食譚仔或者兩餸飯再 AA？', delta: -18, reply: '……你講笑定認真？我覺得我哋應該唔同世界。' },
+              { text: '你食 Omakase 鍾意食乜撚嘢呀，咁貪慕虛榮。', delta: -35, reply: '痴線佬，一開口就爆粗，立即 Unmatch！', forceGhost: true }
+            ]
+          },
+          {
+            prompt: '我其實好睇細節，約會最討厭對方冇準備或者太寒酸。今晚如果你約我，會點安排？✨',
+            options: [
+              { text: '（亮出你嘅座駕／主場地段）', dynamic: 'car_flex' },
+              { text: '放心，一定唔會失禮你，包你今晚開心。', delta: 10, reply: '咁我拭目以待啦，唔好令我失望喎 😉' },
+              { text: '去時鐘酒店休息下囉，咁多花臣做咩。', delta: -20, reply: '時鐘酒店？你留返畀自己慢慢住啦，拜拜！', forceGhost: true },
+              { text: '咁多要求，你以為自己係明星咩？', delta: -25, reply: '冇本事就唔好喺度酸啦，Block 咗你算。', forceGhost: true }
+            ]
+          }
+        ]
+      },
+      direct: {
+        key: 'direct', type: '直球肉食系', avatar: '🔥', baseAff: 28, picky: 5, scammer: false,
+        hobby: '夜蒲、操 Gym 同直接約出嚟玩',
+        preferredStyles: ['straight_shooter', 'party_clubber', 'local_mk', 'abc_chinglish'],
+        rounds: [
+          {
+            prompt: '你平時體力好唔好㗎？我好怕約出嚟坐一陣就話要返屋企訓覺嗰啲。💪',
+            options: [
+              { text: '放心，我體力好到你求饒，今晚通宵都無問題。', delta: 16, reply: '咁大口氣？好呀，今晚等你證明畀我睇 😈' },
+              { text: '睇下同邊個啦，對住你應該好精神。', delta: 10, reply: '把口幾甜喎，加分！' },
+              { text: '我聽朝要早起返工，十點前一定要返到屋企。', delta: -10, reply: '十點？灰姑娘咩？算啦冇咩興致。' },
+              { text: '關你撚事咩，講埋啲無聊嘢。', delta: -30, reply: '有病呀你？即刻 Block！', forceGhost: true }
+            ]
+          },
+          {
+            prompt: '今晚飲完酒如果氣氛啱，你會想點安排下一場？🔥',
+            options: [
+              { text: '（亮出你嘅座駕／主場地段）', dynamic: 'car_flex' },
+              { text: '去海邊吹風定直接上房，等你現場決定 😈', delta: 14, reply: '正！夠晒識玩，快啲約啦！' },
+              { text: '各自返屋企早啲訓囉。', delta: -10, reply: '咁乖呀？有啲掃興喎 🥱' },
+              { text: '你咁隨便好唔檢點喎。', delta: -28, reply: '裝咩聖人呀？Bye！', forceGhost: true }
+            ]
+          }
+        ]
+      },
+      cold: {
+        key: 'cold', type: '高冷挑剔港女型', avatar: '📷', baseAff: 15, picky: 26, scammer: false,
+        hobby: '影菲林相、行山同篩選高質對象',
+        preferredStyles: ['cold_short', 'sarcastic_tease', 'mysterious_vibe', 'busy_boss'],
+        rounds: [
+          {
+            prompt: '我平時好少同 App 上面嘅人出街，十個有九個都係照騙或者講嘢好油膩。你有咩過人之處？',
+            options: [
+              { text: '（自信亮出自己真實條件，唔卑不亢）', dynamic: 'job_flex' },
+              { text: '好簡單，出嚟飲杯嘢 30 分鐘，唔夾你可以隨時走，我買單。', delta: 15, reply: '呢個 Proposal 夠乾脆又唔煩，OK 呀，開始對你有啲興趣。' },
+              { text: '我好乖好聽話，你叫我做咩我都做！', delta: -12, reply: '我唔係搵奴才，太冇主見好扣分。' },
+              { text: '你自己都可能係照騙啦，串乜嘢？', delta: -25, reply: '同你講多句都浪費生命，Bye！', forceGhost: true }
+            ]
+          },
+          {
+            prompt: '假設我畀機會你約我出嚟，你最唔會犯嘅大忌係咩？',
+            options: [
+              { text: '唔會遲到、唔會係咁禁電話，同埋會揀間舒服有私隱嘅地方。', delta: 15, reply: '終於有個正常人類。咁你睇下今晚點安排啦 😏' },
+              { text: '唔會 AA 制，呢啲基本禮儀啦。', delta: 8, reply: '算你醒目。' },
+              { text: '唔會唔帶錢？哈哈講笑啫。', delta: -10, reply: '完全唔好笑。' },
+              { text: '最忌遇到你呢啲咁麻煩嘅人囉。', delta: -30, reply: '咁你自己慢慢同空氣傾啦，Unmatch！', forceGhost: true }
+            ]
+          }
+        ]
+      },
+      sporty: {
+        key: 'sporty', type: '陽光運動型', avatar: '🏃', baseAff: 24, picky: 8, scammer: false,
+        hobby: '跑 10K、Hyrox、行山同 Paddleboard',
+        preferredStyles: ['local_mk', 'abc_chinglish', 'soft_poetic', 'straight_shooter'],
+        rounds: [
+          {
+            prompt: '做完運動通常會好餓，你鍾意食健康啲定係直接放縱食大餐？🥗🥩',
+            options: [
+              { text: '操得咁辛苦梗係食扒飲返杯紅酒慶祝啦，平衡先長久！', delta: 15, reply: '完全同意！Work hard play hard，今晚不如一齊去食扒？😋' },
+              { text: '睇心情啦，同啱傾嘅人食咩都開心。', delta: 8, reply: '都係嘅，氣氛最緊要！' },
+              { text: '唔好食飯啦，直接去開房做「另類運動」咪得囉 😏', delta: -8, reply: '喂講嘢咁直接嘅，起碼熟少少先啦哈哈。' },
+              { text: '玩 Hyrox 同跑步咁撚戇鳩，有咩好玩？', delta: -35, reply: '尊重人哋興趣都唔識仲爆粗？Block！', forceGhost: true }
+            ]
+          }
+        ]
+      },
+      scammer: {
+        key: 'scammer', type: '熱情對象', avatar: '💖', baseAff: 32, picky: 0, scammer: true,
+        hobby: '行街、扮投資專家同約人上尖沙咀樓上舖',
+        preferredStyles: ['sweet_clingy', 'straight_shooter', 'central_mix'],
+        rounds: [
+          {
+            prompt: '唔好喺度拖啦，我朋友喺尖沙咀有間好正嘅私人地方，今晚一齊去飲嘢傾計好唔好？🥰',
+            options: [
+              { text: '好呀，去邊都無所謂，最緊要見到你！', delta: 16, reply: '嘻嘻，快啲約我啦，今晚唔見不散！（暗喜）' },
+              { text: '唔去尖沙咀啦，去我揀嘅酒店或者餐廳好啲。', delta: 10, reply: '都得呀，總之快啲見到你真人就得～' },
+              { text: '你咁熱情，唔會係美容雞或者倫敦金騙徒掛？', delta: -18, reply: '吓！點解你咁諗我呀，我真係真心想識你㗎嘛 🥺' },
+              { text: '死開啦死騙子！', delta: -35, reply: '封鎖你！', forceGhost: true }
+            ]
+          }
+        ]
+      },
+      kol: {
+        key: 'kol', type: '人氣網紅 KOL', avatar: '📸', baseAff: 16, picky: 28, scammer: false,
+        hobby: '拍 Reels、住五星級酒店打卡同收 PR 禮物',
+        preferredStyles: ['abc_chinglish', 'central_mix', 'party_clubber', 'sarcastic_tease'],
+        rounds: [
+          {
+            prompt: '好多 Followers DM 我都好無聊，你覺得自己點解可以吸引到我？💅',
+            options: [
+              { text: '（自信展示你嘅職業與實力）', dynamic: 'job_flex' },
+              { text: '因為我唔會當你係神咁拜，我係當你係一個可以一齊玩得開心嘅普通人。', delta: 15, reply: '咦，呢句幾特別喎，好耐冇人咁同我講嘢，OK 呀有啲興趣 😉' },
+              { text: '（亮出你嘅車同住區）', dynamic: 'car_flex' },
+              { text: '啲 KOL 個個都 P 圖照騙，唔好扮上流啦。', delta: -35, reply: '酸民 Hater？直接截圖出 Story 兼 Block！', forceGhost: true }
+            ]
+          }
+        ]
+      },
+      elite: {
+        key: 'elite', type: '頂級名媛／富二代', avatar: '🥂', baseAff: 15, picky: 32, scammer: false,
+        hobby: '私人會所品酒、馬場包廂同瑞士滑雪',
+        preferredStyles: ['abc_chinglish', 'busy_boss', 'artsy_pretentious', 'mysterious_vibe'],
+        rounds: [
+          {
+            prompt: '呢個圈子好細，我最重視嘅係低調同分寸感。你點睇？',
+            options: [
+              { text: '絕對明白，咩場合做咩事，私下開心但絕不張揚，呢個係基本修養。', delta: 16, reply: '非常好，聽完你呢句放心晒。今晚安排下見面啦 ✨' },
+              { text: '（順勢提及名車接送與住區地段）', dynamic: 'car_flex' },
+              { text: '咁神秘做咩？一齊出去威下影相放 IG 唔好咩？', delta: -18, reply: '如果你係想借我炫耀，咁我哋唔使再傾落去。' },
+              { text: '扮晒上流社會，其實咪又係靠屋企。', delta: -35, reply: '保安會請你離開名單，再見。', forceGhost: true }
+            ]
+          }
+        ]
+      }
+    };
+
+    const EXTRA_ROUNDS = [
+      {
+        prompt: '傾咗咁耐，其實你覺得自己最大嘅魅力係咩？😏',
+        options: [
+          { text: '識得令人舒服，同埋答應咗嘅事一定做到。', delta: 12, reply: '聽落好穩陣喎，我都幾鍾意有承擔嘅人 ✨' },
+          { text: '幽默感囉，同我出街絕對唔會冷場。', delta: 10, reply: '哈哈咁今晚你要負責氹我笑啦！' },
+          { text: '冇咩特別，純粹得閒無聊搵人陪。', delta: -8, reply: '哦，聽落你都唔係好上心啫。' },
+          { text: '夠膽直接鬧醒你呢啲自戀狂囉。', delta: -25, reply: '神經病，Unmatch！', forceGhost: true }
+        ]
+      },
+      {
+        prompt: '如果今晚出嚟見面，你會揀靜靜地飲酒傾計，定係食餐好嘅？🍸',
+        options: [
+          { text: '先食餐好嘅墊下肚，再去間氣氛正嘅 Bar 飲杯嘢，完美。', delta: 13, reply: '呢個行程我收貨！幾識安排喎 😍' },
+          { text: '直接飲兩杯最易破冰，睇氣氛再決定下一場！', delta: 11, reply: '正呀，夠 Chill 又無壓力。' },
+          { text: '兩樣都唔揀，不如直接上房慳返啲錢。', delta: -14, reply: '你咁急做咩呀？好無誠意喎。' },
+          { text: '食咩飲咩都係錢，不如去公園坐囉。', delta: -20, reply: '你自己去餵蚊啦，Bye！', forceGhost: true }
+        ]
+      }
+    ];
+
+    let setupState = { gender: 'male', orientation: 'straight', jobId: 'ib' };
+    let G = null;
+    let currentCandidate = null;
+    let ghostTimer = null;
+    let selectedSafeSex = true;
+    let geminiApiKey = '';
+    let geminiModel = 'gemini-helium';
+    try {
+      geminiApiKey = (localStorage.getItem('hk_dating_gemini_key') || '').trim();
+      geminiModel = localStorage.getItem('hk_dating_gemini_model') || 'gemini-helium';
+    } catch (_) {}
+    let serverProxyAvailable = location.protocol.startsWith('http') && !location.hostname.includes('googleusercontent') && !location.hostname.includes('google.com');
+
+    function getModelMeta() {
+      return AI_MODELS.find(m => m.id === geminiModel) || AI_MODELS[0];
+    }
+
+    function getHousing() {
+      return HOUSING[G?.housingId || 0] || HOUSING[0];
+    }
+
+    function showToast(msg, type = 'info') {
+      const el = document.getElementById('toast-banner');
+      if (!el) return;
+      const map = {
+        info: 'bg-zinc-900 border-zinc-700 text-zinc-100',
+        good: 'bg-emerald-950/90 border-emerald-500 text-emerald-200',
+        warn: 'bg-amber-950/90 border-amber-500 text-amber-200',
+        bad: 'bg-rose-950/90 border-rose-500 text-rose-200'
+      };
+      el.className = `rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold border break-words anim-pop ${map[type] || map.info}`;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function addLog(title, desc, color = 'text-zinc-200') {
+      const feed = document.getElementById('news-feed');
+      if (!feed || !G) return;
+      const div = document.createElement('div');
+      div.className = 'p-3 rounded-2xl bg-zinc-950/80 border border-zinc-800/80 space-y-0.5';
+      div.innerHTML = `<div class="text-xs font-black ${color}">W${G.week} · ${escapeHtml(title)}</div><div class="text-xs text-zinc-400 leading-relaxed">${escapeHtml(desc)}</div>`;
+      feed.prepend(div);
+    }
+
+    function openModal(html) {
+      document.getElementById('modal-box').innerHTML = html;
+      document.getElementById('game-modal').classList.remove('hidden');
+    }
+    window.closeModal = function() {
+      document.getElementById('game-modal').classList.add('hidden');
+    };
+
+    function formatFriendlyApiError(errMsg) {
+      const m = String(errMsg || '');
+      if (/location is not supported/i.test(m)) {
+        return '香港 IP 被 Google API 擋區（User location is not supported）！請開 VPN（台灣／日本／美國／英國）或使用 Vercel 雲端部署。';
+      }
+      if (/API_KEY_INVALID|API key not valid/i.test(m)) {
+        return 'API Key 無效，請確認係 AIza 開頭而且無多餘空格。';
+      }
+      if (/404|not found|not supported for generateContent/i.test(m)) {
+        return '呢個模型 ID 暫時未開放畀你條 Key，建議轉用 Gemini 2.5 Flash 或 Flash-Lite。';
+      }
+      if (/429|quota|RESOURCE_EXHAUSTED/i.test(m)) {
+        return '免費額度暫時爆咗（429），等 1 分鐘或轉用 Flash-Lite 再試。';
+      }
+      if (/Failed to fetch|NetworkError|Load failed/i.test(m)) {
+        return '網絡連線失敗或被預覽沙盒攔截，請透過 Vercel 網址遊玩或檢查網絡。';
+      }
+      return m.slice(0, 140);
+    }
+
+    window.openApiModal = function() {
+      openModal(`
+        <div class="space-y-1">
+          <h3 class="text-lg font-black text-white">🤖 30 秒解鎖 12 種語氣真人廣東話 AI</h3>
+          <p class="text-xs text-zinc-400">如果已經擺上 Vercel，會自動使用雲端 AI；如果想用自己 Key 或切換模型，可喺度設定：</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-emerald-950/50 border border-emerald-500/40 space-y-2 text-xs text-emerald-100">
+          <div class="font-black text-emerald-300">✨ 免費攞 Key（唔使綁信用卡）：</div>
+          <ol class="list-decimal pl-4 space-y-1 text-zinc-200 leading-relaxed">
+            <li>去 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="underline text-amber-300 font-bold">aistudio.google.com/apikey ↗</a> 登入 Google</li>
+            <li>撳 <strong>「Create API key」</strong> 複製 <code class="px-1 py-0.5 rounded bg-zinc-900 text-pink-300">AIza...</code></li>
+            <li>貼落下面再撳 <strong>「🔍 測試連線」</strong>（香港直連需開 VPN，用 Vercel 網址則免 VPN！）</li>
+          </ol>
+        </div>
+        <div class="space-y-1.5">
+          <label class="text-xs font-bold text-zinc-300">1. 選擇 AI 模型：</label>
+          <select id="modal-ai-model-select" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-pink-400">
+            ${AI_MODELS.map(m => `<option value="${m.id}" ${m.id === geminiModel ? 'selected' : ''}>${escapeHtml(m.label)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="space-y-1.5">
+          <label class="text-xs font-bold text-zinc-300">2. Gemini API Key（Vercel 雲端版可留空）：</label>
+          <input id="modal-api-key-input" type="password" value="${escapeHtml(geminiApiKey)}" placeholder="貼上 AIza...（留空則用雲端代理／本地引擎）"
+            class="w-full bg-zinc-950 border border-pink-500/60 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-pink-400" />
+        </div>
+        <div id="api-test-result" class="hidden p-3 rounded-xl text-xs font-bold border break-words"></div>
+        <div class="flex flex-wrap gap-2 justify-end pt-1">
+          <button type="button" onclick="testApiConnection()" class="px-3.5 py-2 rounded-xl bg-sky-900 hover:bg-sky-800 border border-sky-500/50 text-sky-100 text-xs font-black cursor-pointer">🔍 測試連線</button>
+          ${geminiApiKey ? `<button type="button" onclick="clearApiKey()" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-rose-950 text-rose-300 text-xs font-bold cursor-pointer">清除 Key</button>` : ''}
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-zinc-800 text-zinc-300 text-xs font-bold cursor-pointer">取消</button>
+          <button type="button" onclick="saveApiKey()" class="px-4 py-2 rounded-xl grad-tinder text-white text-xs font-black cursor-pointer">💾 儲存啟用</button>
+        </div>
+      `);
+    };
+
+    window.testApiConnection = async function() {
+      const key = (document.getElementById('modal-api-key-input')?.value || '').trim();
+      const model = document.getElementById('modal-ai-model-select')?.value || 'gemini-helium';
+      const box = document.getElementById('api-test-result');
+      if (!box) return;
+      if (!key) {
+        box.className = 'p-3 rounded-xl text-xs font-bold border bg-amber-950/80 border-amber-500 text-amber-200';
+        box.textContent = '⚠️ 請先貼上 AIza... 開頭嘅 Gemini API Key。';
+        return;
+      }
+      box.className = 'p-3 rounded-xl text-xs font-bold border bg-zinc-900 border-zinc-700 text-zinc-300';
+      box.textContent = `⏳ 正在測試連線至 ${model}...`;
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: '用廣東話覆一個字：得' }] }] })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'OK';
+        box.className = 'p-3 rounded-xl text-xs font-bold border bg-emerald-950/80 border-emerald-500 text-emerald-200';
+        box.textContent = `✅ 連線成功！${model} 回覆：「${reply.trim().slice(0, 40)}」——請撳「💾 儲存啟用」！`;
+      } catch (err) {
+        box.className = 'p-3 rounded-xl text-xs font-bold border bg-rose-950/80 border-rose-500 text-rose-200';
+        box.textContent = `❌ 失敗原因：${formatFriendlyApiError(err.message)}`;
+      }
+    };
+
+    window.saveApiKey = function() {
+      const val = (document.getElementById('modal-api-key-input')?.value || '').trim();
+      const modelVal = document.getElementById('modal-ai-model-select')?.value || 'gemini-helium';
+      geminiApiKey = val;
+      geminiModel = modelVal;
+      try {
+        localStorage.setItem('hk_dating_gemini_key', val);
+        localStorage.setItem('hk_dating_gemini_model', modelVal);
+      } catch (_) {}
+      closeModal();
+      if (G && G.activeChat) renderChatUI();
+      const meta = getModelMeta();
+      showToast(val ? `🤖 已啟用 ${meta.short}（12 種語氣＋動態開場白）！` : '🧠 已更新模型設定。', val ? 'good' : 'info');
+    };
+
+    window.clearApiKey = function() {
+      geminiApiKey = '';
+      try { localStorage.removeItem('hk_dating_gemini_key'); } catch (_) {}
+      closeModal();
+      if (G && G.activeChat) renderChatUI();
+      showToast('🧠 已清除自訂 Key。', 'info');
+    };
+
+    window.setSetup = function(key, val) {
+      setupState[key] = val;
+      if (key === 'gender') {
+        document.getElementById('setup-gender-male').className = val === 'male'
+          ? 'py-2.5 rounded-xl font-bold text-sm border bg-pink-600 border-pink-400 text-white cursor-pointer'
+          : 'py-2.5 rounded-xl font-bold text-sm border bg-zinc-900 border-zinc-700 text-zinc-300 cursor-pointer';
+        document.getElementById('setup-gender-female').className = val === 'female'
+          ? 'py-2.5 rounded-xl font-bold text-sm border bg-pink-600 border-pink-400 text-white cursor-pointer'
+          : 'py-2.5 rounded-xl font-bold text-sm border bg-zinc-900 border-zinc-700 text-zinc-300 cursor-pointer';
+      }
+      if (key === 'orientation') {
+        ['straight','gay','bi'].forEach(o => {
+          const btn = document.getElementById(`setup-ori-${o}`);
+          btn.className = o === val
+            ? 'py-2.5 rounded-xl font-bold text-xs sm:text-sm border bg-amber-500 border-amber-300 text-zinc-950 cursor-pointer'
+            : 'py-2.5 rounded-xl font-bold text-xs sm:text-sm border bg-zinc-900 border-zinc-700 text-zinc-300 cursor-pointer';
+        });
+      }
+      renderSetupJobs();
+    };
+
+    window.selectJob = function(jobId) {
+      setupState.jobId = jobId;
+      renderSetupJobs();
+    };
+
+    function renderSetupJobs() {
+      const container = document.getElementById('setup-jobs-container');
+      const cats = [...new Set(JOBS.map(j => j.cat))];
+      container.innerHTML = cats.map(cat => `
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-zinc-400">${escapeHtml(cat)}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+            ${JOBS.filter(j => j.cat === cat).map(j => {
+              const active = j.id === setupState.jobId;
+              return `
+                <button type="button" onclick="selectJob('${j.id}')" class="p-3 rounded-xl border text-left transition cursor-pointer ${
+                  active ? 'bg-pink-950/70 border-pink-500 ring-1 ring-pink-500' : 'bg-zinc-950/70 border-zinc-800 hover:border-zinc-600'
+                }">
+                  <div class="font-black text-sm text-white">${escapeHtml(j.name)}</div>
+                  <div class="text-xs text-emerald-400 font-mono mt-0.5">${fmt(j.salary)}/月 · ⚡${j.energy}</div>
+                  <div class="text-[11px] text-zinc-400 mt-1">${escapeHtml(j.perk)}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      const job = JOBS.find(j => j.id === setupState.jobId) || JOBS[0];
+      const oriLabel = setupState.orientation === 'straight' ? '直男/女' : setupState.orientation === 'gay' ? '同性' : '雙性';
+      document.getElementById('selected-job-summary').textContent = `已選：${job.name}`;
+      document.getElementById('setup-preview').textContent =
+        `${setupState.gender === 'male' ? '👨 男生' : '👩 女生'} · ${oriLabel} · ${job.name}（月薪 ${fmt(job.salary)}，體力 ${job.energy}）`;
+    }
+
+    function getJob() { return JOBS.find(j => j.id === G.jobId) || JOBS[0]; }
+    function getSalary() { return getJob().salaries[G.careerLevel - 1] || getJob().salary; }
+    function getEffectiveLooks() {
+      const job = getJob();
+      const carBonus = G.car === 'super' ? 35 : (G.car === 'benz' ? 15 : 0);
+      const houseBonus = getHousing().looksBonus || 0;
+      return clamp(G.looks + job.looksBonus + carBonus + houseBonus, 0, 100);
+    }
+    function getEffectiveCharm() {
+      const job = getJob();
+      const watchBonus = G.hasWatch ? 15 : 0;
+      return clamp(G.charm + job.charmBonus + watchBonus, 0, 100);
+    }
+
+    window.startGame = function() {
+      if (ghostTimer) { clearTimeout(ghostTimer); ghostTimer = null; }
+      const job = JOBS.find(j => j.id === setupState.jobId) || JOBS[0];
+      G = {
+        gender: setupState.gender,
+        orientation: setupState.orientation,
+        jobId: job.id,
+        careerLevel: 1,
+        week: 1,
+        cash: Math.round(job.salary * 0.7),
+        energy: job.energy,
+        maxEnergy: job.energy,
+        looks: 55,
+        charm: 55,
+        rep: 80,
+        san: 85,
+        bodyCount: 0,
+        score: 0,
+        totalHotelSpend: 0,
+        pond: [],
+        maxPondSize: 0,
+        kids: 0,
+        pregnantWeeks: 0,
+        stdWeeks: 0,
+        supportSalaryPct: 0,
+        childCareMonths: 0,
+        gymMonths: 0,
+        hasPhoto: job.id === 'creator',
+        vipMonths: 0,
+        housingId: 0,
+        ownedHousingIds: [],
+        car: null,
+        hasWatch: false,
+        hasClub: false,
+        pool: 'normal',
+        ageFilter: 'all',
+        activeChat: null,
+        stocks: { hk: 0, us: 0, crypto: 0 },
+        prices: { hk: 100, us: 100, crypto: 100 },
+        gameOver: false
+      };
+
+      document.getElementById('setup-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.remove('hidden');
+      document.getElementById('ending-modal').classList.add('hidden');
+      document.getElementById('news-feed').innerHTML = '';
+      document.getElementById('toast-banner').classList.add('hidden');
+      document.getElementById('chat-area').classList.add('hidden');
+      document.getElementById('swipe-area').classList.remove('hidden');
+
+      addLog('帳號開通', `以 ${job.name} 身份降臨香港 Dating App，月薪 ${fmt(job.salary)}。`, 'text-emerald-400');
+      switchTab('dating');
+      setAgeFilter('all');
+      setPool('normal');
+      updateHUD();
+    };
+
+    function updateHUD() {
+      if (!G) return;
+      const job = getJob();
+      const house = getHousing();
+      const isOwned = G.ownedHousingIds.includes(G.housingId);
+      const month = Math.ceil(G.week / 4);
+      document.getElementById('hud-avatar').textContent = G.gender === 'male' ? '😎' : '💅';
+      document.getElementById('hud-job-title').textContent = `${job.name} · ${job.titles[G.careerLevel - 1]} Lv.${G.careerLevel}`;
+      document.getElementById('hud-ori-badge').textContent = G.orientation === 'straight' ? '直男/女' : G.orientation === 'gay' ? '同性' : '雙性';
+      document.getElementById('hud-house-badge').textContent = `🏠 ${house.short}${isOwned ? '(自置)' : ''}`;
+      document.getElementById('hud-time').textContent = `第 ${G.week} 週（第 ${month} 個月）· 月薪 ${fmt(getSalary())}`;
+
+      const badges = [];
+      if (G.pregnantWeeks > 0) badges.push(`🤰 懷孕 ${G.pregnantWeeks} 週`);
+      if (G.stdWeeks > 0) badges.push(`🩺 休戰 ${G.stdWeeks} 週`);
+      if (G.san < 30) badges.push('🥀 抑鬱減半');
+      const stEl = document.getElementById('hud-status-badge');
+      if (badges.length) {
+        stEl.textContent = badges.join(' · ');
+        stEl.classList.remove('hidden');
+      } else {
+        stEl.classList.add('hidden');
+      }
+
+      document.getElementById('stat-cash').textContent = fmt(G.cash);
+      document.getElementById('stat-energy').textContent = `${G.energy}/${G.maxEnergy}`;
+      document.getElementById('stat-looks').textContent = getEffectiveLooks();
+      document.getElementById('stat-charm').textContent = getEffectiveCharm();
+      document.getElementById('stat-rep').textContent = G.rep;
+      document.getElementById('stat-san').textContent = G.san;
+      document.getElementById('stat-body').textContent = `${G.bodyCount} 人`;
+      document.getElementById('stat-score').textContent = G.score;
+      document.getElementById('tab-pond').textContent = `🐟 魚塘 (${G.pond.length})`;
+    }
+
+    window.switchTab = function(tab) {
+      if (!G) return;
+      ['dating','pond','shop','finance'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`tab-${t}`).className = t === tab
+          ? 'tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-black grad-tinder text-white cursor-pointer'
+          : 'tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold text-zinc-400 hover:text-white cursor-pointer';
+      });
+      if (tab === 'pond') renderPond();
+      if (tab === 'shop') renderShop();
+      if (tab === 'finance') renderFinance();
+    };
+
+    window.setAgeFilter = function(range) {
+      if (!G) return;
+      G.ageFilter = range;
+      ['all','18-24','25-32','33-45'].forEach(r => {
+        const el = document.getElementById(`age-${r}`);
+        if (el) {
+          el.className = r === range
+            ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-zinc-950 cursor-pointer'
+            : 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-zinc-800 text-zinc-400 cursor-pointer';
+        }
+      });
+      if (!G.activeChat) drawCandidate();
+    };
+
+    window.setPool = function(pool) {
+      if (!G) return;
+      const warn = document.getElementById('pool-warning');
+      if (pool === 'kol' && !(getEffectiveLooks() >= 75 && G.car)) {
+        warn.textContent = '需魅力 ≥ 75 且有車才可進 KOL 池';
+        return;
+      }
+      if (pool === 'elite' && !(G.hasClub && G.hasWatch && getEffectiveCharm() >= 80)) {
+        warn.textContent = '需會籍 + 名錶 + 社交 ≥ 80 才可進名媛池';
+        return;
+      }
+      warn.textContent = '';
+      G.pool = pool;
+      ['normal','kol','elite'].forEach(p => {
+        document.getElementById(`pool-${p}`).className = p === pool
+          ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-pink-600 text-white cursor-pointer'
+          : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-400 cursor-pointer';
+      });
+      drawCandidate();
+    };
+
+    // ==================== DYNAMIC OPENING COMPOSER (70+ VARIATIONS) ====================
+    function buildDynamicLocalOpener(candidate) {
+      const style = candidate.speechStyle;
+      const job = getJob();
+      const house = getHousing();
+      const contextualOpeners = [];
+
+      // React to player's luxury district
+      if (house.tier >= 5) {
+        if (style.id === 'abc_chinglish') contextualOpeners.push(`wait u live in ${house.short}?! omg rich kid vibe 😂 coffee or rooftop drinks tonight?`);
+        else if (style.id === 'cold_short') contextualOpeners.push(`住${house.short}。起碼唔使搭車去山旮旯。你平時做咩？`);
+        else contextualOpeners.push(`嘩見你 Profile 寫住${house.short}喎！你平時放假係咪都係中環出沒多呀？🥂`);
+      } else if (house.tier === 1 && (candidate.archKey === 'golddigger' || candidate.archKey === 'elite' || candidate.archKey === 'kol')) {
+        contextualOpeners.push(`Hi～見你幾順眼，不過你住${house.short}會唔會好遠呀？我平時好少過海／入嗰邊喎 😅`);
+      }
+
+      // React to player's supercar
+      if (G.car === 'super') {
+        if (style.id === 'abc_chinglish') contextualOpeners.push(`yo nice supercar in ur pic 🏎️ u gonna take me for a night drive or what? 😏`);
+        else contextualOpeners.push(`嘩你張相後面架超跑係你嘅？今晚有冇興趣兜下風飲杯嘢呀 🏎️✨`);
+      }
+
+      // React to high-status jobs
+      if (job.highStatus) {
+        if (style.id === 'central_mix') contextualOpeners.push(`Hey！原來你係${job.name}，平時係咪 chur 到冇時間拍拖呀？haha`);
+        else if (style.id === 'sarcastic_tease') contextualOpeners.push(`${job.name}喎，係咪好似劇集咁成日 OT 到凌晨先得閒覆機呀？😏`);
+      }
+
+      // React to candidate's hidden turn-on
+      if (Math.random() < 0.35) {
+        contextualOpeners.push(`Hi～我係${candidate.job}，平時最愛${candidate.turnOn.label}！你呢，有冇啲咩一講起就會兩眼發光嘅興趣？`);
+      }
+
+      // Combine contextual + style openers so every person feels fresh
+      if (contextualOpeners.length && Math.random() < 0.45) {
+        return pick(contextualOpeners);
+      }
+      return pick(style.openers);
+    }
+
+    function drawCandidate() {
+      if (!G || G.gameOver) return;
+      let targetGender;
+      if (G.orientation === 'gay') targetGender = G.gender;
+      else if (G.orientation === 'bi') targetGender = Math.random() < 0.5 ? 'male' : 'female';
+      else targetGender = G.gender === 'male' ? 'female' : 'male';
+
+      const namePool = targetGender === 'female' ? FEMALE_NAMES : MALE_NAMES;
+      const pickedName = pick(namePool);
+
+      let minAge = 18, maxAge = 45;
+      if (G.ageFilter === '18-24') { minAge = 18; maxAge = 24; }
+      else if (G.ageFilter === '25-32') { minAge = 25; maxAge = 32; }
+      else if (G.ageFilter === '33-45') { minAge = 33; maxAge = 45; }
+      const age = minAge + Math.floor(Math.random() * (maxAge - minAge + 1));
+
+      const job = pick(CANDIDATE_JOBS);
+      let archKey = pick(['artsy','golddigger','direct','cold','sporty','scammer']);
+      let mult = 1;
+      if (G.pool === 'kol') { archKey = 'kol'; mult = 3; }
+      else if (G.pool === 'elite') { archKey = 'elite'; mult = 5; }
+
+      const arch = ARCHETYPES[archKey];
+      // 70% chance pick from archetype's natural styles, 30% wildcard from all 12 styles for maximum surprise!
+      const styleId = (Math.random() < 0.7 && arch.preferredStyles)
+        ? pick(arch.preferredStyles)
+        : pick(SPEECH_STYLES).id;
+      const speechStyle = SPEECH_STYLES.find(s => s.id === styleId) || SPEECH_STYLES[0];
+      const turnOn = pick(HIDDEN_TRAITS.turnOns);
+      const ick = pick(HIDDEN_TRAITS.icks);
+
+      currentCandidate = {
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        name: pickedName, age, job, gender: targetGender,
+        archKey: arch.key, type: arch.type, avatar: arch.avatar,
+        hobby: arch.hobby, baseAff: arch.baseAff, picky: arch.picky,
+        scammer: arch.scammer, mult,
+        speechStyle, turnOn, ick,
+        opener: ''
+      };
+      currentCandidate.opener = buildDynamicLocalOpener(currentCandidate);
+
+      const genderLabel = targetGender === 'female' ? '👩 女生' : '👨 男生';
+      document.getElementById('swipe-area').innerHTML = `
+        <div class="max-w-sm w-full bg-zinc-950/90 border border-zinc-800 rounded-3xl p-5 space-y-4 anim-pop text-center">
+          <div class="w-20 h-20 mx-auto rounded-full bg-zinc-900 border border-pink-500/40 flex items-center justify-center text-4xl">${escapeHtml(currentCandidate.avatar)}</div>
+          <div>
+            <div class="text-xl font-black text-white">${escapeHtml(currentCandidate.name)} (${currentCandidate.age})</div>
+            <div class="mt-1.5 flex items-center justify-center gap-1.5 flex-wrap">
+              <span class="text-[11px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-200 font-bold">${genderLabel}</span>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-indigo-950 text-indigo-300 border border-indigo-700/50 font-bold">${escapeHtml(speechStyle.label)}</span>
+            </div>
+            <div class="text-xs text-pink-400 font-bold mt-1.5">${escapeHtml(currentCandidate.type)} · ${escapeHtml(currentCandidate.job)}</div>
+            <p class="text-xs text-zinc-300 mt-2.5 leading-relaxed bg-zinc-900/70 p-2.5 rounded-xl border border-zinc-800">「${escapeHtml(currentCandidate.opener)}」</p>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" onclick="drawCandidate()" class="py-3 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 font-bold text-zinc-300 text-sm cursor-pointer">✖ 左滑跳過</button>
+            <button type="button" onclick="swipeRightMatch()" class="py-3 rounded-2xl grad-tinder font-black text-white text-sm shadow-lg cursor-pointer">💚 右滑 Match</button>
+          </div>
+        </div>
+      `;
+    }
+
+    async function generateAiOpenerForMatch(chat) {
+      const c = chat.candidate;
+      const job = getJob();
+      const house = getHousing();
+      const isOwned = G.ownedHousingIds.includes(G.housingId);
+      const prompt = `你依家喺香港 Dating App 啱啱同玩家 Match 咗，請扮演 ${c.name}（${c.age} 歲，${c.gender === 'female' ? '女生' : '男生'}，職業：${c.job}，性格：${c.type}，興趣：${c.hobby}，隱藏最愛：${c.turnOn.label}）。
+你嘅專屬說話風格（必須嚴格遵守）：${c.speechStyle.promptRule}
+你睇到玩家 Profile 顯示：職業係「${job.name}」、住喺「${house.district}${isOwned ? '（自置物業）' : ''}」、${G.car === 'super' ? '揸頂級超跑' : G.car === 'benz' ? '揸歐系房車' : '冇車'}、外貌評分 ${getEffectiveLooks()}/100。
+請寫一句**完全原創、自然、有性格、絕對唔罐頭**嘅開場白（1-2 句），可以自然提及玩家嘅職業／住區／車，或者拋出一個有趣問題破冰。
+只輸出純 JSON：{"reply":"開場白內容","delta":0,"forceGhost":false}`;
+
+      try {
+        const res = await requestGeminiJson(prompt);
+        if (res && res.reply && G && G.activeChat === chat && chat.messages.length === 1 && chat.turnCount === 0) {
+          chat.messages[0].text = res.reply;
+          chat.usedReplies.add(res.reply);
+          renderChatUI();
+        }
+      } catch (_) {
+        // Silently keep the dynamic local opener
+      }
+    }
+
+    window.swipeRightMatch = function() {
+      if (!G || !currentCandidate) return;
+      if (ghostTimer) { clearTimeout(ghostTimer); ghostTimer = null; }
+      const c = currentCandidate;
+      const vipMult = G.vipMonths > 0 ? 1.8 : 1.0;
+      const photoBonus = G.hasPhoto ? 12 : 0;
+      const chance = clamp((50 + (getEffectiveLooks() - 50) * 0.6 + photoBonus) * vipMult, 18, 96) / 100;
+      if (Math.random() > chance) {
+        showToast(`😅 刷卡未中：${c.name} 冇 Like 返你。`, 'info');
+        drawCandidate();
+        return;
+      }
+
+      const arch = ARCHETYPES[c.archKey];
+      const initialOpener = c.opener || buildDynamicLocalOpener(c);
+      G.activeChat = {
+        candidate: c,
+        affection: c.baseAff + (getHousing().tier >= 5 && (c.archKey === 'golddigger' || c.archKey === 'elite') ? 8 : 0),
+        roundIdx: 0,
+        turnCount: 0,
+        warnCount: 0,
+        isPondChat: false,
+        pondMember: null,
+        lastTopic: 'opener',
+        pendingTopic: 'opener',
+        usedReplies: new Set([initialOpener]),
+        ended: false,
+        busy: false,
+        rounds: [...arch.rounds, ...EXTRA_ROUNDS],
+        messages: [{ sender: 'them', text: initialOpener, delta: 0 }]
+      };
+      document.getElementById('toast-banner').classList.add('hidden');
+      document.getElementById('swipe-area').classList.remove('hidden');
+      document.getElementById('chat-area').classList.remove('hidden');
+      renderChatUI();
+
+      // If real AI is available, silently upgrade the opening to a 100% bespoke AI-crafted opener!
+      if (geminiApiKey || serverProxyAvailable) {
+        generateAiOpenerForMatch(G.activeChat);
+      }
+    };
+
+    window.abortChat = function() {
+      if (ghostTimer) { clearTimeout(ghostTimer); ghostTimer = null; }
+      if (G) G.activeChat = null;
+      document.getElementById('chat-area').classList.add('hidden');
+      document.getElementById('swipe-area').classList.remove('hidden');
+      drawCandidate();
+    };
+
+    window.openPondChat = function(idx) {
+      if (!G || !G.pond[idx]) return;
+      if (ghostTimer) { clearTimeout(ghostTimer); ghostTimer = null; }
+      const p = G.pond[idx];
+      if (!p.speechStyle) p.speechStyle = SPEECH_STYLES[1];
+      if (!p.turnOn) p.turnOn = pick(HIDDEN_TRAITS.turnOns);
+      if (!p.ick) p.ick = pick(HIDDEN_TRAITS.icks);
+      if (!p.messages) {
+        p.messages = [{ sender: 'them', text: `喂～好耐冇搵我喎，最近忙緊咩呀？😏`, delta: 0 }];
+      }
+      if (!p.usedReplies) p.usedReplies = new Set(p.messages.map(m => m.text));
+      p.lastContactWeek = G.week;
+
+      const pondRounds = [
+        {
+          prompt: '最近點呀？幾時再約出嚟見面？😏',
+          options: [
+            { text: '掛住你啦，上次同你一齊好正，今晚得唔得閒再見？', delta: 12, reply: '把口咁甜嘅 😏 好呀，你快啲撳下面掣約實時間地方啦！' },
+            { text: '最近返工有啲忙，不過點都要抽時間關心下你，食咗飯未呀？', delta: 8, reply: '算你仲記得我啦～冇玩完就消失已經好過好多人 😊' },
+            { text: '得閒咪出嚟飲兩杯囉，唔好問咁多。', delta: -6, reply: '覆得咁冷淡，你係咪同緊其他人傾計呀？😒' },
+            { text: '唔好咁煩啦，得閒自然會搵你。', delta: -24, reply: '原來你係呢種人？算我睇錯你，以後唔使再搵我！', forceGhost: true }
+          ]
+        },
+        {
+          prompt: '老實講，你平時仲有冇同其他 App 上面嘅人聯絡㗎？👀',
+          options: [
+            { text: '邊有時間呀，同你一齊已經夠晒開心，唔好胡思亂想啦。', delta: 10, reply: '信你一次啦～咁你今晚要好好陪我先得 😉' },
+            { text: '大家開心最緊要啦，唔好畀太大壓力大家，今晚去食餐好嘅？', delta: 6, reply: '都啱嘅，最緊要見面嗰陣開心！' },
+            { text: '問咁多做咩，我哋又唔係拍緊拖。', delta: -14, reply: '哦，原來我對你嚟講只係咁……好心淡。' },
+            { text: '關你撚事咩，查家宅呀？', delta: -35, reply: '死渣人！即刻 Block 再擺上 Threads！', forceGhost: true }
+          ]
+        }
+      ];
+
+      G.activeChat = {
+        candidate: p,
+        affection: Math.max(55, p.affection || 65),
+        roundIdx: 0,
+        turnCount: p.turnCount || 0,
+        warnCount: 0,
+        isPondChat: true,
+        pondMember: p,
+        lastTopic: 'post_sex',
+        pendingTopic: 'post_sex',
+        usedReplies: p.usedReplies,
+        ended: false,
+        busy: false,
+        rounds: pondRounds,
+        messages: p.messages
+      };
+
+      switchTab('dating');
+      document.getElementById('swipe-area').classList.add('hidden');
+      document.getElementById('chat-area').classList.remove('hidden');
+      renderChatUI();
+    };
+
+    window.returnToPondFromChat = function() {
+      if (ghostTimer) { clearTimeout(ghostTimer); ghostTimer = null; }
+      if (G) G.activeChat = null;
+      document.getElementById('chat-area').classList.add('hidden');
+      document.getElementById('swipe-area').classList.remove('hidden');
+      switchTab('pond');
+    };
+
+    window.inviteFromActiveChat = function() {
+      if (!G || !G.activeChat) return;
+      if (G.activeChat.isPondChat && G.activeChat.pondMember) {
+        currentCandidate = G.activeChat.pondMember;
+        openInviteModal(true);
+      } else {
+        openInviteModal(false);
+      }
+    };
+
+    window.toggleSafeSex = function(isSafe) {
+      selectedSafeSex = Boolean(isSafe);
+      const yesBtn = document.getElementById('safe-btn-yes');
+      const noBtn = document.getElementById('safe-btn-no');
+      if (yesBtn && noBtn) {
+        yesBtn.className = selectedSafeSex
+          ? 'flex-1 py-2 rounded-xl text-xs font-black bg-emerald-600 text-white cursor-pointer'
+          : 'flex-1 py-2 rounded-xl text-xs font-bold bg-zinc-900 text-zinc-400 border border-zinc-700 cursor-pointer';
+        noBtn.className = !selectedSafeSex
+          ? 'flex-1 py-2 rounded-xl text-xs font-black bg-rose-600 text-white cursor-pointer'
+          : 'flex-1 py-2 rounded-xl text-xs font-bold bg-zinc-900 text-zinc-400 border border-zinc-700 cursor-pointer';
+      }
+    };
+
+    function resolveDynamicOption(opt) {
+      const job = getJob();
+      const house = getHousing();
+      if (opt.dynamic === 'job_flex') {
+        if (job.highStatus || getSalary() >= 55000 || house.tier >= 4) {
+          return {
+            text: `我做${job.name}（${job.titles[G.careerLevel - 1]}），住${house.short}，平時好重視生活質素。`,
+            delta: 16,
+            reply: `嘩，原來係${job.name}仲住${house.short}！難怪睇你談吐同氣場都唔同啲 😍`
+          };
+        }
+        return {
+          text: `我做${job.name}，住${house.short}，雖然唔係大富大貴，但都腳踏實地。`,
+          delta: -6,
+          reply: `哦，${job.name}呀……住${house.short}都幾好嘅，不過我平時消費習慣可能同你有啲距離 😅`
+        };
+      }
+      if (opt.dynamic === 'car_flex') {
+        if (G.car === 'super') {
+          return {
+            text: `放心，我揸超跑過嚟接你，去完中環食飯再上我${house.short}飲杯酒！🏎️`,
+            delta: 20,
+            reply: `嘩超跑接送？！你真係識玩又大方，今晚我點都要預留時間畀你啦 😍🔥`
+          };
+        }
+        if (G.car === 'benz') {
+          return {
+            text: `我揸車過嚟接你，再去間有情調嘅海景 Bar 飲返兩杯！🚗`,
+            delta: 14,
+            reply: `有車接送夠晒貼心，香港落雨搭車最煩，加晒分 ✨`
+          };
+        }
+        if (house.tier >= 4) {
+          return {
+            text: `我叫架 Uber Black 接你，食完飯再返我${house.short}屋企開枝靚酒！🍷`,
+            delta: 15,
+            reply: `嘩住${house.short}仲開靚酒，呢個安排好有格調喎 😍`
+          };
+        }
+        return {
+          text: `我幫你 Call 架 Uber Black 過嚟，保證舒舒服服！`,
+          delta: 6,
+          reply: `嗯，雖然冇車但至少識 Call Uber Black，算係識做啦。`
+        };
+      }
+      return opt;
+    }
+
+    window.chooseBranchOption = function(optIdx) {
+      if (!G || !G.activeChat || G.activeChat.ended) return;
+      const chat = G.activeChat;
+      const round = chat.rounds[chat.roundIdx % chat.rounds.length];
+      if (!round || !round.options[optIdx]) return;
+
+      const resolved = resolveDynamicOption(round.options[optIdx]);
+      chat.turnCount++;
+      if (chat.isPondChat && chat.pondMember) {
+        chat.pondMember.turnCount = chat.turnCount;
+        chat.pondMember.lastContactWeek = G.week;
+        chat.pondMember.affection = clamp(chat.affection + resolved.delta, 0, 100);
+        if (resolved.delta > 0) chat.pondMember.attachment = clamp(chat.pondMember.attachment + 4, 0, 100);
+      }
+      chat.messages.push({ sender: 'me', text: resolved.text, delta: 0 });
+      chat.affection = resolved.forceGhost ? 0 : clamp(chat.affection + resolved.delta, 0, 100);
+      chat.messages.push({ sender: 'them', text: resolved.reply, delta: resolved.delta });
+
+      if (chat.affection <= 0 || resolved.forceGhost) {
+        triggerChatGhost(chat);
+        return;
+      }
+
+      chat.roundIdx++;
+      const nextRound = chat.rounds[chat.roundIdx % chat.rounds.length];
+      if (!chat.isPondChat && nextRound && !chat.usedReplies.has(nextRound.prompt)) {
+        chat.usedReplies.add(nextRound.prompt);
+        chat.messages.push({ sender: 'them', text: nextRound.prompt, delta: 0 });
+      }
+      renderChatUI();
+    };
+
+    function triggerChatGhost(chat) {
+      chat.ended = true;
+      if (chat.isPondChat && chat.pondMember) {
+        const pIdx = G.pond.findIndex(x => x.id === chat.pondMember.id);
+        if (pIdx !== -1) G.pond.splice(pIdx, 1);
+        G.rep = clamp(G.rep - 15);
+        showToast(`💔 ${chat.candidate.name} 嬲到離開咗你嘅魚塘並封鎖咗你！`, 'bad');
+        addLog('魚塘反面', `同 ${chat.candidate.name} 私訊傾到反面，對方直接 Block 你兼聲譽 -15。`, 'text-rose-400');
+      } else {
+        showToast(`👻 ${chat.candidate.name} 嬲到直接 Unmatch 咗你！`, 'bad');
+        addLog('慘遭 Unmatch', `同 ${chat.candidate.name} 傾到反面，對方直接封鎖。`, 'text-rose-400');
+      }
+      updateHUD();
+      renderChatUI();
+      const chatRef = chat;
+      ghostTimer = setTimeout(() => {
+        if (G && G.activeChat === chatRef) {
+          if (chatRef.isPondChat) returnToPondFromChat();
+          else abortChat();
+        }
+      }, 1600);
+    }
+
+    function pickUniqueReply(chat, list) {
+      const fresh = list.filter(s => !chat.usedReplies.has(s));
+      const pool = fresh.length ? fresh : list;
+      const chosen = pick(pool);
+      chat.usedReplies.add(chosen);
+      return chosen;
+    }
+
+    function stylizeLocalText(text, style) {
+      if (!style) return text;
+      if (style.id === 'cold_short') return text.split(/[！!？?。]/)[0] + '。';
+      if (style.id === 'abc_chinglish' && !/[a-zA-Z]/.test(text)) return text + ' ngl ✨';
+      return text;
+    }
+
+    // ==================== LOCAL CANTONESE FALLBACK ENGINE ====================
+    function smartCantoneseReplyEngine(rawText, chat) {
+      const c = chat.candidate;
+      const k = c.archKey;
+      const style = c.speechStyle;
+      const t = rawText.trim();
+      const hasPlayfulCue = /(哈哈|笑死|講笑|開玩笑|玩下|😂|🤣|😜|😏|😉|jk|haha|lol)/i.test(t);
+
+      const extremeSlurRe = /(臭雞|臭閪|臭西|臭婊|死臭|仆街|屌你|撚樣|死開|去死|全家|收皮|垃圾|白痴|弱智|戇鳩|戇居|八婆|死港女|死八婆|死肥婆|bitch|slut|whore|fuck you|cunt|idiot|stupid)/i;
+      const escortInsultRe = /(接咗幾多客|接幾多客|接客|幾錢一q|過夜幾錢|出鐘|援交|做雞|做鴨|企街|骨妹|ptgf|包養幾錢|賣身|幾錢一次)/i;
+      const mildSwearRe = /(撚|屌|柒|鳩|痴線|有病|收聲|廢柴|唔識字|wtf|fuck|shit|stfu)/i;
+
+      if (escortInsultRe.test(t)) {
+        chat.warnCount += 2;
+        return { reply: pickUniqueReply(chat, ['你講咩呀？！當我係雞定援交呀？冇家教到極點，即刻封鎖你！😡', '好噁心，截圖擺上 Threads 畀大家睇下你幾冇品，拜拜！']), delta: -35, forceGhost: true };
+      }
+      if (extremeSlurRe.test(t) || (mildSwearRe.test(t) && !hasPlayfulCue)) {
+        chat.warnCount++;
+        const isExtreme = extremeSlurRe.test(t) || chat.warnCount >= 2;
+        return {
+          reply: pickUniqueReply(chat, [
+            style.id === 'abc_chinglish' ? 'excuse me?? so rude and disgusting, instant block 🤮' : '冇家教嘅垃圾，開口埋口都係粗口，即刻 Unmatch！',
+            '講嘢咁難聽，你老母冇教你尊重人㗎？Bye！'
+          ]),
+          delta: isExtreme ? -35 : -22,
+          forceGhost: isExtreme
+        };
+      }
+
+      if (/(好老|咁老|老女人|老男人|阿嬸|阿叔|大媽|中女|中坑|老餅|年紀大|overage|too old)/i.test(t)) {
+        chat.warnCount++;
+        return { reply: pickUniqueReply(chat, [`你話邊個老呀？！我先得 ${c.age} 歲咋喎，你係咪眼盲呀？😒`, `講嘢咁冇禮貌，${c.age} 歲叫老？🙄`]), delta: hasPlayfulCue ? -10 : -22, forceGhost: !hasPlayfulCue && chat.warnCount >= 2 };
+      }
+      if (/(好醜|好樣衰|樣衰|豬扒|好肥|肥婆|肥佬|好矮|矮仔|平胸|整容|膠樣|照騙|p圖|假相|ugly|fat|fake)/i.test(t)) {
+        chat.warnCount++;
+        return { reply: pickUniqueReply(chat, ['唔順眼你又右滑我？刷存在感定冇人理你呀？😒', '講嘢咁刻薄，你照下塊鏡先啦！']), delta: hasPlayfulCue ? -8 : -24, forceGhost: !hasPlayfulCue && chat.warnCount >= 2 };
+      }
+
+      if (chat.warnCount > 0 && /(sorry|對唔住|唔好意思|講笑啫|講笑咋|咪嬲|唔好嬲|我錯|補數)/i.test(t)) {
+        chat.warnCount = Math.max(0, chat.warnCount - 1);
+        return { reply: pickUniqueReply(chat, ['哼，睇在你識認錯份上原諒你一次啦，下次唔好再咁講嘢 😒', '好啦好啦，知道你講笑啫。']), delta: 8, forceGhost: false };
+      }
+
+      // Check Hidden Turn-on & Ick!
+      if (c.ick && c.ick.re.test(t)) {
+        return { reply: stylizeLocalText(c.ick.reaction, style), delta: -12, forceGhost: false };
+      }
+      if (c.turnOn && c.turnOn.re.test(t)) {
+        return { reply: stylizeLocalText(c.turnOn.praise, style), delta: 16, forceGhost: false };
+      }
+
+      if (/(打飛機|打j|射|裸照|睇波|大波|摸胸|舔|dick|pussy|cum|變態)/i.test(t)) {
+        chat.warnCount++;
+        return { reply: '喂好核突呀！一嚟就講呢啲猥瑣嘢，當我係咩人呀？🤢', delta: -26, forceGhost: chat.warnCount >= 2 };
+      }
+      if (/(扑嘢|扑野|做愛|上床|約炮|sp|fwb|ons|一齊瞓|去酒店瞓|開房|sex|horny)/i.test(t)) {
+        if (k === 'direct') return { reply: '哈哈夠晒直接！夠分就快啲撳下面掣約我出嚟啦 🔥', delta: 14, forceGhost: false };
+        chat.warnCount++;
+        return { reply: '未見過面就講開房？你當 Dating App 係外賣 App 呀？😒', delta: -20, forceGhost: chat.warnCount >= 2 };
+      }
+
+      if (/^(好呀|好啊|好|得呀|得|可以|ok|ok呀|okay|沒問題|冇問題|當然|隨時|走起|正呀|sure|yes|deal)[!！~～。\s]*$/i.test(t)) {
+        return {
+          reply: stylizeLocalText(chat.affection >= INVITE_THRESHOLD ? '爽快！快啲撳下面掣約實今晚場地出發啦 ✨' : '哈哈咁爽快呀？講多兩句你嘅安排或者興趣聽下啦 😄', style),
+          delta: 9,
+          forceGhost: false
+        };
+      }
+
+      if (/(住邊|邊區|邊度住|屋企)/i.test(t)) {
+        const house = getHousing();
+        return { reply: stylizeLocalText(`我平時喺港島同九龍出沒多～你住${house.short}方唔方便出中環呀？`, style), delta: 6, forceGhost: false };
+      }
+      if (/(做咩工|返咩工|做邊行|咩職業|job|work)/i.test(t) && !/(我做|我係)/.test(t)) {
+        return { reply: stylizeLocalText(`我做${c.job}㗎，平時都幾忙。你呢？`, style), delta: 6, forceGhost: false };
+      }
+      if (/(今晚|聽晚|週末|得唔得閒|出嚟|見面|約你|飲杯|meet|tonight)/i.test(t)) {
+        if (chat.affection >= INVITE_THRESHOLD) {
+          return { reply: stylizeLocalText('好呀！同你傾得咁投契，快啲撳下面掣揀場地約實時間啦 ✨', style), delta: 9, forceGhost: false };
+        }
+        return { reply: stylizeLocalText(`咁快約見面呀？再傾多一兩句睇下夾唔夾先（差 ${INVITE_THRESHOLD - chat.affection} 分好感！）`, style), delta: 5, forceGhost: false };
+      }
+
+      const delta = hasPlayfulCue ? 9 : (t.length >= 8 ? 7 : 5);
+      const fallbackByStyle = {
+        abc_chinglish: [`haha love that vibe tbh ✨ btw what do u think about ${c.turnOn.label}?`, `lowkey interesting! u seem way cooler than most people on here ngl 😏`],
+        central_mix: [`聽落幾 chill 喎～其實我最近好迷${c.turnOn.label}，你有冇興趣呀？`, `haha 你講嘢幾有 point 喎，同你 catch up 應該會好開心 ✨`],
+        local_mk: [`笑死，你講嘢幾有自己風格喎！平時有冇玩開${c.turnOn.label}呀？`, `幾 Firm 喎你，講多啲關於你自己聽下啦！`],
+        cold_short: [`嗯，算你有啲想法。`, `幾好。繼續講。`],
+        sarcastic_tease: [`嘩講得咁好聽，你係咪對個個 Match 都係咁講㗎？😏`, `唔錯喎，比我預期中聰明少少～`],
+        sweet_clingy: [`嘩同你傾計好舒服呀 🥰 你平時係咪都咁識氹人開心㗎？`, `好得意呀你～越傾越想快啲見到你真人添 ✨`],
+        straight_shooter: [`啱我胃口！唔兜圈啦，傾多兩句就約出嚟飲兩杯啦 🔥`, `爽快，我就鍾意你呢種性格！`],
+        artsy_pretentious: [`你嘅睇法幾有層次喎 ✨ 喺呢個咁浮躁嘅城市，難得有人會咁諗。`, `感覺我哋個頻率幾接近，好想一邊飲酒一邊同你慢慢傾 🍷`],
+        busy_boss: [`唔錯，有主見又清晰。我欣賞呢種溝通效率。`, `講得幾好，睇嚟你唔係一般得把口嘅人 🥂`],
+        party_clubber: [`正呀！感覺同你去飲酒一定好 High，今個週末一定要約！🍸`, `Yooo 夠晒好玩，我哋一定要碰返杯 🔥`],
+        mysterious_vibe: [`愈嚟愈好奇你真人係點啦…🌙 你仲有咩驚喜收埋咗？`, `哈哈，你呢句好似特登想吸引我注意咁喎 😏`],
+        soft_poetic: [`聽你咁講覺得好窩心呀 😊 好耐冇遇過咁傾得埋嘅人。`, `嗯嗯，我都係咁諗～同你傾計完全唔會有壓力 🌿`]
+      };
+
+      return {
+        reply: pickUniqueReply(chat, fallbackByStyle[style.id] || fallbackByStyle.central_mix),
+        delta,
+        forceGhost: false
+      };
+    }
+
+    function parseJsonSafely(rawText) {
+      const cleaned = String(rawText || '').replace(/```json|```/gi, '').trim();
+      try {
+        return JSON.parse(cleaned);
+      } catch (_) {
+        const match = cleaned.match(/\{[\s\S]*\}/);
+        if (match) {
+          try { return JSON.parse(match[0]); } catch (_) {}
+        }
+        if (cleaned) return { reply: cleaned.slice(0, 140), delta: 3, forceGhost: false };
+        throw new Error('模型回傳空白');
+      }
+    }
+
+    async function requestGeminiJson(fullPrompt) {
+      if (!geminiApiKey && serverProxyAvailable) {
+        const proxyRes = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt: fullPrompt, model: geminiModel })
+        });
+        if (!proxyRes.ok) {
+          serverProxyAvailable = false;
+          throw new Error('PROXY_UNAVAILABLE');
+        }
+        return await proxyRes.json();
+      }
+
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(geminiModel)}:generateContent?key=${encodeURIComponent(geminiApiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: fullPrompt }] }],
+          generationConfig: { responseMimeType: 'application/json' }
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      return parseJsonSafely(raw);
+    }
+
+    async function callGeminiChat(userText, chat) {
+      const c = chat.candidate;
+      const job = getJob();
+      const house = getHousing();
+      const isOwned = G.ownedHousingIds.includes(G.housingId);
+      const historyText = chat.messages.slice(-12).map(m => `${m.sender === 'me' ? '玩家' : c.name}: ${m.text}`).join('\n');
+
+      const sysPrompt = `你依家喺香港交友模擬遊戲入面扮演 ${c.name}（${c.age} 歲，${c.gender === 'female' ? '女生' : '男生'}，職業：${c.job}，性格原型：${c.type}，興趣：${c.hobby}）。
+【必須嚴格遵守你嘅專屬說話風格】：${c.speechStyle.promptRule}
+【隱藏開關】：如果玩家聊到「${c.turnOn.label}」，你會超開心（delta +12 至 +18）。
+【隱藏地雷】：如果玩家踩中「${c.ick.label}」，你會明顯反感扣分（delta -10 至 -18）。
+【目前狀態】：${chat.isPondChat ? `你同玩家已經開過房（共 ${chat.pondMember?.timesSlept || 1} 次），保持私訊聯絡中，暈船度 ${chat.pondMember?.attachment || 30}%。` : `啱啱 Match 傾計中，目前好感度 ${chat.affection}/100（達 45 先肯應約）。`}
+【玩家真實條件】：職業 ${job.name}（月薪 HK$${getSalary()}），住「${house.district}${isOwned ? '（自置物業）' : ''}」，${G.car === 'super' ? '揸頂級超跑' : G.car === 'benz' ? '揸歐系房車' : '無車'}。如果玩家吹水話住山頂但其實住黃大仙，你可以拆穿或質疑；如果真係住半山／山頂／九龍塘，拜金／KOL／名媛會特別加分。
+【規則】：
+1. 直接回應玩家最新一句，1-2 句為主，絕對唔好問非所答或重複之前講過嘅話。
+2. 嚴格分辨正負面情緒：玩家講無禮貌、粗口、人身攻擊、話你老或醜，必須用你嘅語氣即刻反擊扣分（delta -20 至 -35），嚴重就 forceGhost 設為 true。
+3. 只回傳純 JSON，不要加任何多餘文字：{"reply":"你的回覆","delta":整數,"forceGhost":布林值}`;
+
+      const fullPrompt = `${sysPrompt}\n\n最近對話紀錄：\n${historyText}\n\n請只輸出 JSON：`;
+      const parsed = await requestGeminiJson(fullPrompt);
+      return {
+        reply: String(parsed.reply || '哈哈幾有趣喎～'),
+        delta: clamp(Number(parsed.delta) || 0, -35, 20),
+        forceGhost: Boolean(parsed.forceGhost)
+      };
+    }
+
+    window.sendFreeChatMessage = async function(e) {
+      if (e) e.preventDefault();
+      if (!G || !G.activeChat || G.activeChat.ended || G.activeChat.busy) return;
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = '';
+      const chat = G.activeChat;
+      chat.turnCount++;
+      if (chat.isPondChat && chat.pondMember) {
+        chat.pondMember.turnCount = chat.turnCount;
+        chat.pondMember.lastContactWeek = G.week;
+      }
+      chat.messages.push({ sender: 'me', text, delta: 0 });
+
+      let resp;
+      if (geminiApiKey || serverProxyAvailable) {
+        chat.busy = true;
+        renderChatUI();
+        try {
+          resp = await callGeminiChat(text, chat);
+        } catch (err) {
+          if (geminiApiKey) {
+            const meta = getModelMeta();
+            showToast(`⚠️ ${meta.short} 失敗：${formatFriendlyApiError(err.message)}（暫用本地引擎回覆）`, 'warn');
+          }
+          resp = smartCantoneseReplyEngine(text, chat);
+        } finally {
+          chat.busy = false;
+        }
+      } else {
+        resp = smartCantoneseReplyEngine(text, chat);
+      }
+
+      if (!G || G.activeChat !== chat) return;
+      chat.affection = resp.forceGhost ? 0 : clamp(chat.affection + resp.delta, 0, 100);
+      if (chat.isPondChat && chat.pondMember) {
+        chat.pondMember.affection = chat.affection;
+        if (resp.delta > 0) chat.pondMember.attachment = clamp(chat.pondMember.attachment + 3, 0, 100);
+      }
+      chat.messages.push({ sender: 'them', text: resp.reply, delta: resp.delta });
+
+      if (chat.affection <= 0 || resp.forceGhost) {
+        triggerChatGhost(chat);
+        return;
+      }
+      renderChatUI();
+    };
+
+    function renderChatUI() {
+      const chat = G.activeChat;
+      if (!chat) return;
+      const c = chat.candidate;
+      const meta = getModelMeta();
+      const genderLabel = c.gender === 'female' ? '👩 女生' : '👨 男生';
+      document.getElementById('chat-avatar').textContent = c.avatar;
+      document.getElementById('chat-name').textContent = `${c.name} (${c.age})`;
+      document.getElementById('chat-type-badge').textContent = chat.isPondChat
+        ? `🐟 魚塘聯絡中 · ${genderLabel} · 已約 ${chat.pondMember?.timesSlept || 1} 次`
+        : `${genderLabel} · ${c.type}`;
+      document.getElementById('chat-style-badge').textContent = c.speechStyle ? c.speechStyle.label : '💬 地道廣東話';
+      document.getElementById('chat-affection').textContent = `${chat.affection}/100`;
+      document.getElementById('chat-turn-count').textContent = chat.busy ? '對方輸入中...' : `已傾 ${chat.turnCount || 0} 句`;
+      document.getElementById('chat-goal-hint').innerHTML = chat.isPondChat
+        ? `暈船值 <strong class="text-amber-400">${chat.pondMember?.attachment || 0}%</strong>`
+        : `達 <strong class="text-amber-400">45</strong> 可約開房`;
+
+      const aiBtn = document.getElementById('chat-ai-mode-btn');
+      const tipBar = document.getElementById('chat-ai-tip-bar');
+      const isAiActive = Boolean(geminiApiKey || serverProxyAvailable);
+      aiBtn.textContent = geminiApiKey
+        ? `🤖 ${meta.short}`
+        : (serverProxyAvailable ? `🤖 ${meta.short} (雲端)` : '🧠 本地引擎 · 換真AI');
+      aiBtn.className = isAiActive
+        ? 'text-xs px-2.5 py-1.5 rounded-lg bg-emerald-950 border border-emerald-500/70 text-emerald-300 font-bold cursor-pointer'
+        : 'text-xs px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-pink-500/60 text-pink-300 font-bold cursor-pointer';
+
+      if (tipBar) tipBar.classList.toggle('hidden', isAiActive || chat.ended);
+
+      document.getElementById('chat-back-pond-btn').classList.toggle('hidden', !chat.isPondChat);
+      document.getElementById('chat-unmatch-btn').classList.toggle('hidden', chat.isPondChat);
+
+      const moodEl = document.getElementById('chat-mood');
+      if (chat.ended) { moodEl.textContent = '💢 已封鎖'; moodEl.className = 'font-bold text-rose-400'; }
+      else if (chat.warnCount > 0) { moodEl.textContent = '😒 開始黑面'; moodEl.className = 'font-bold text-amber-400'; }
+      else if (chat.affection >= INVITE_THRESHOLD) { moodEl.textContent = '😍 心動想見你'; moodEl.className = 'font-bold text-pink-400'; }
+      else if (chat.affection >= 30) { moodEl.textContent = '😊 有好感'; moodEl.className = 'font-bold text-emerald-400'; }
+      else { moodEl.textContent = '🙂 觀望中'; moodEl.className = 'font-bold text-zinc-300'; }
+
+      const msgBox = document.getElementById('chat-messages');
+      msgBox.innerHTML = chat.messages.map(m => {
+        if (m.sender === 'me') {
+          return `<div class="flex justify-end"><div class="max-w-[82%] px-3.5 py-2 rounded-2xl grad-tinder text-white">${escapeHtml(m.text)}</div></div>`;
+        }
+        const badge = m.delta ? `<span class="shrink-0 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded ${m.delta > 0 ? 'bg-emerald-950 text-emerald-300 border border-emerald-700/50' : 'bg-rose-950 text-rose-300 border border-rose-700/50'}">${m.delta > 0 ? '+' : ''}${m.delta}</span>` : '';
+        return `<div class="flex justify-start items-end gap-1.5"><div class="max-w-[82%] px-3.5 py-2 rounded-2xl bg-zinc-900 border border-zinc-800 text-zinc-100 leading-relaxed">${escapeHtml(m.text)}</div>${badge}</div>`;
+      }).join('');
+      msgBox.scrollTop = msgBox.scrollHeight;
+
+      const branchEl = document.getElementById('chat-branch-options');
+      const freetextWrap = document.getElementById('chat-freetext-wrap');
+      if (chat.ended) {
+        branchEl.innerHTML = '';
+        freetextWrap.classList.add('hidden');
+      } else {
+        freetextWrap.classList.remove('hidden');
+        const round = chat.rounds[chat.roundIdx % chat.rounds.length];
+        branchEl.innerHTML = `
+          <div class="text-[11px] text-zinc-400 font-bold">💡 懶得打字？亦可直接點選建議回覆：</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            ${round.options.map((opt, idx) => {
+              const preview = resolveDynamicOption(opt);
+              return `
+                <button type="button" onclick="chooseBranchOption(${idx})"
+                  class="w-full text-left px-3 py-2 rounded-xl bg-zinc-950/90 hover:bg-zinc-800 border border-zinc-800 hover:border-pink-500/70 text-xs text-zinc-200 transition cursor-pointer">
+                  <span class="text-pink-400 font-mono font-bold mr-1">${idx + 1}.</span>${escapeHtml(preview.text)}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      const invBtn = document.getElementById('chat-invite-btn');
+      invBtn.textContent = chat.isPondChat
+        ? `🏨 隨時再約 ${c.name} 出嚟開房`
+        : `🏨 好感度達標（≥45）！立即邀約並選擇開房場地`;
+      invBtn.classList.toggle('hidden', (!chat.isPondChat && chat.affection < INVITE_THRESHOLD) || chat.ended);
+    }
+
+    window.openInviteModal = function(fromPond = false) {
+      if (!G) return;
+      const target = fromPond ? currentCandidate : G.activeChat?.candidate;
+      if (!target) return;
+      selectedSafeSex = true;
+      const hotels = [
+        { id: 'clock', name: '時鐘酒店／賓館', cost: 300, bonus: -15, energy: 15, cheap: true },
+        { id: 'boutique', name: '精品酒店／三星級', cost: 900, bonus: 5, energy: 15, cheap: false },
+        { id: 'luxury', name: '五星級酒店／Staycation', cost: 3200, bonus: 30, energy: 10, cheap: false }
+      ];
+      if (G.housingId > 0) {
+        const h = getHousing();
+        let homeBonus = h.bonus;
+        if (h.tier === 1 && (target.archKey === 'golddigger' || target.archKey === 'elite' || target.archKey === 'kol')) {
+          homeBonus = -12;
+        }
+        hotels.unshift({ id: 'home', name: `主場（${h.district}）`, cost: 0, bonus: homeBonus, energy: Math.max(5, 15 - h.energySave), cheap: false });
+      }
+      openModal(`
+        <h3 class="text-lg font-black text-white">🏨 邀約 ${escapeHtml(target.name)} 開房</h3>
+        <div class="space-y-1.5">
+          <div class="text-xs font-bold text-zinc-400">安全措施選擇：</div>
+          <div class="flex gap-2">
+            <button type="button" id="safe-btn-yes" onclick="toggleSafeSex(true)" class="flex-1 py-2 rounded-xl text-xs font-black bg-emerald-600 text-white cursor-pointer">🛡️ 做足安全措施 ($50)</button>
+            <button type="button" id="safe-btn-no" onclick="toggleSafeSex(false)" class="flex-1 py-2 rounded-xl text-xs font-bold bg-zinc-900 text-zinc-400 border border-zinc-700 cursor-pointer">🔥 唔戴博一博 ($0·高風險高分)</button>
+          </div>
+        </div>
+        <div class="space-y-2">
+          ${hotels.map(h => `
+            <button type="button" onclick="confirmDate('${h.id}', ${h.cost}, ${h.bonus}, ${h.energy}, ${h.cheap}, ${fromPond})"
+              class="w-full p-3 rounded-xl bg-zinc-950 hover:bg-zinc-900 border border-zinc-800 flex justify-between items-center text-left cursor-pointer">
+              <div>
+                <div class="font-bold text-sm text-white">${escapeHtml(h.name)}</div>
+                <div class="text-[11px] text-zinc-400">成功率 ${h.bonus >= 0 ? '+' : ''}${h.bonus}% · 體力 -${h.energy}</div>
+              </div>
+              <span class="font-mono font-black text-emerald-400 text-sm">${h.cost === 0 ? '免房費' : fmt(h.cost)}</span>
+            </button>
+          `).join('')}
+        </div>
+      `);
+    };
+
+    window.confirmDate = function(hotelId, cost, bonus, energyCost, isCheap, fromPond) {
+      closeModal();
+      if (!G) return;
+      if (G.pregnantWeeks > 0 || G.stdWeeks > 0) return showToast('🩺 休戰期內未能開房！', 'warn');
+      const target = fromPond ? currentCandidate : G.activeChat?.candidate;
+      if (!target) return;
+      const extraCost = selectedSafeSex ? 50 : 0;
+      if (G.energy < energyCost) return showToast(`⚡ 體力不足 ${energyCost}！`, 'warn');
+      if (G.cash < cost + extraCost) return showToast(`💸 現金不足 ${fmt(cost + extraCost)}！`, 'warn');
+
+      G.energy -= energyCost;
+      G.cash -= (cost + extraCost);
+      G.totalHotelSpend += cost;
+
+      if (target.scammer) {
+        const loss = 12000;
+        G.cash -= loss; G.rep = clamp(G.rep - 20); G.san = clamp(G.san - 15);
+        addLog('🚨 撞正騙徒！', `${target.name} 帶你上尖沙咀美容／投資局呃走 ${fmt(loss)}。`, 'text-rose-400');
+        showToast(`🚨 慘遭騙局，損失 ${fmt(loss)}！`, 'bad');
+        finishDate(fromPond);
+        return;
+      }
+
+      if (hotelId === 'home' && G.pond.length >= 2 && Math.random() < ((G.pond.length - 1) * 0.08)) {
+        const victim = G.pond.shift();
+        G.rep = clamp(G.rep - 35); G.san = clamp(G.san - 20);
+        addLog('💥 主場穿幫！', `${victim?.name || '舊相好'} 喺廁所發現別人橡筋，修羅場爆破，聲譽 -35！`, 'text-rose-400');
+        showToast('💥 主場穿幫！修羅場爆破！', 'bad');
+        finishDate(fromPond);
+        return;
+      }
+
+      if (isCheap && Math.random() < 0.15) {
+        G.rep = clamp(G.rep - 5); G.san = clamp(G.san - 8);
+        showToast('🪳 時鐘酒店撞正曱甴，對方黑面走人！', 'warn');
+        finishDate(fromPond);
+        return;
+      }
+
+      if (Math.random() < 0.15) {
+        openModal(`
+          <div class="text-center space-y-2">
+            <div class="text-4xl">😱</div>
+            <h3 class="text-xl font-black text-rose-400">嚴重照騙盲盒：${escapeHtml(target.name)}</h3>
+            <p class="text-xs text-zinc-300">房錢已付（${fmt(cost)}），但真人同相片判若兩人！</p>
+          </div>
+          <div class="space-y-2">
+            <button type="button" onclick="resolveCatfish('hard', ${fromPond})" class="w-full p-3 rounded-xl bg-zinc-900 border border-zinc-700 text-left text-xs cursor-pointer">
+              <div class="font-bold text-white">1. 錢已俾，硬食照上</div>
+              <div class="text-zinc-400">體力 -10、SAN -25、戰績 +1</div>
+            </button>
+            <button type="button" onclick="resolveCatfish('run', ${fromPond})" class="w-full p-3 rounded-xl bg-zinc-900 border border-zinc-700 text-left text-xs cursor-pointer">
+              <div class="font-bold text-white">2. 借尿遁走人</div>
+              <div class="text-zinc-400">蝕房錢、SAN -5、35% 機率被擺上 Threads 公審</div>
+            </button>
+            <button type="button" onclick="resolveCatfish('dinner', ${fromPond})" class="w-full p-3 rounded-xl bg-zinc-900 border border-zinc-700 text-left text-xs cursor-pointer">
+              <div class="font-bold text-white">3. 紳士降級（請食飯 -$400）</div>
+              <div class="text-zinc-400">SAN -10、社交 +2、零公審風險</div>
+            </button>
+          </div>
+        `);
+        return;
+      }
+
+      completeLay(target, bonus, fromPond);
+    };
+
+    window.resolveCatfish = function(choice, fromPond) {
+      closeModal();
+      const target = fromPond ? currentCandidate : G.activeChat?.candidate;
+      if (choice === 'hard') {
+        G.energy = Math.max(0, G.energy - 10); G.san = clamp(G.san - 25);
+        completeLay(target, 100, fromPond);
+      } else if (choice === 'run') {
+        G.san = clamp(G.san - 5);
+        if (Math.random() < 0.35) {
+          G.rep = clamp(G.rep - 15);
+          addLog('📱 照騙走人被公審', `${target?.name || '對象'} 喺 Threads 鬧你外貌協會。`, 'text-amber-400');
+        }
+        finishDate(fromPond);
+      } else {
+        G.cash -= 400; G.energy = Math.max(0, G.energy - 5); G.san = clamp(G.san - 10); G.charm = clamp(G.charm + 2);
+        finishDate(fromPond);
+      }
+    };
+
+    function completeLay(target, bonus, fromPond) {
+      const prob = clamp(58 + bonus + (getEffectiveCharm() - 55) * 0.3 - (target.picky || 0), 18, 96) / 100;
+      if (Math.random() > prob) {
+        showToast(`😅 臨門撻 Q，${target.name} 臨尾反口走咗。`, 'warn');
+        finishDate(fromPond);
+        return;
+      }
+
+      const rawBonus = selectedSafeSex ? 1 : 1.3;
+      const gain = Math.round((target.mult || 1) * 250 * rawBonus);
+      G.bodyCount++; G.score += gain; G.san = clamp(G.san + 5);
+
+      const pregChance = selectedSafeSex ? 0.005 : 0.12;
+      const stdChance = selectedSafeSex ? 0.005 : 0.05;
+
+      if (G.orientation !== 'gay' && target.gender !== G.gender && Math.random() < pregChance) {
+        G.kids++;
+        if (G.gender === 'female') { G.pregnantWeeks = 36; G.childCareMonths += 12; }
+        else { G.supportSalaryPct = Math.min(60, G.supportSalaryPct + 30); }
+        addLog('👶 意外中獎！', `同 ${target.name} 造人成功！現金流與體力面臨核爆！`, 'text-amber-400');
+        showToast('👶 意外中獎！財務／體力壓力急升！', 'warn');
+      } else if (Math.random() < stdChance) {
+        const med = (G.jobId === 'doctor' || G.jobId === 'nurse') ? 1500 : 3000;
+        G.cash -= med; G.stdWeeks = 4;
+        addLog('🩺 中招休戰', `睇私家醫生花 ${fmt(med)}，強制停戰 4 週。`, 'text-rose-400');
+      }
+
+      const existing = G.pond.find(p => p.id === target.id);
+      const attachAdd = selectedSafeSex ? 15 : 25;
+      const postMsg = target.speechStyle?.id === 'abc_chinglish'
+        ? 'last night was lowkey amazing 😈 text me when ur free next time ok?'
+        : pick([
+            '尋晚同你一齊好正喎 😈 返到屋企未呀？下次幾時再搵我？',
+            '啱啱瞓醒仲回味緊尋晚 ✨ 有時間記住要覆我機，唔好玩完就消失呀！',
+            '同你相處好舒服 🥺 下次約記得搵我呀！'
+          ]);
+
+      if (existing) {
+        existing.attachment = clamp(existing.attachment + attachAdd);
+        existing.timesSlept = (existing.timesSlept || 1) + 1;
+        existing.lastContactWeek = G.week;
+        if (!existing.messages) existing.messages = [];
+        existing.messages.push({ sender: 'them', text: postMsg, delta: 0 });
+      } else {
+        const savedMsgs = (G.activeChat && G.activeChat.candidate.id === target.id) ? [...G.activeChat.messages] : [];
+        savedMsgs.push({ sender: 'them', text: postMsg, delta: 0 });
+        G.pond.push({
+          ...target,
+          attachment: 25,
+          affection: Math.max(60, G.activeChat?.affection || 60),
+          timesSlept: 1,
+          lastContactWeek: G.week,
+          turnCount: G.activeChat?.turnCount || 0,
+          messages: savedMsgs,
+          usedReplies: new Set(savedMsgs.map(m => m.text))
+        });
+        G.maxPondSize = Math.max(G.maxPondSize, G.pond.length);
+      }
+
+      addLog('🔥 戰績 +1（已入魚塘）', `成功同 ${target.name} 開房（+${gain} 分），已直接加入魚塘可隨時私訊保持聯絡！`, 'text-pink-400');
+      showToast(`🔥 戰績 +1！${target.name} 已直接加入魚塘，可以去魚塘 DM 保持聯絡！`, 'good');
+      finishDate(fromPond);
+    }
+
+    function finishDate(fromPond) {
+      if (fromPond) {
+        if (G.activeChat && G.activeChat.isPondChat) renderChatUI();
+        renderPond();
+      } else {
+        abortChat();
+      }
+      updateHUD();
+      checkBankruptcy();
+    }
+
+    function renderPond() {
+      const el = document.getElementById('pond-list');
+      if (!G.pond.length) {
+        el.innerHTML = `<div class="text-sm text-zinc-500 text-center py-8">魚塘未有人，去開房之後對象就會自動加入魚塘！</div>`;
+        return;
+      }
+      el.innerHTML = G.pond.map((p, idx) => {
+        const weeksAgo = Math.max(0, G.week - (p.lastContactWeek || G.week));
+        const contactBadge = weeksAgo >= 2
+          ? `<span class="text-[11px] px-1.5 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-700/50">⚠️ ${weeksAgo} 週冇搵</span>`
+          : `<span class="text-[11px] px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700/50">💬 保持聯絡中</span>`;
+        const lastMsg = p.messages && p.messages.length ? p.messages[p.messages.length - 1].text : '等你搵我～';
+        return `
+        <div class="p-4 rounded-2xl bg-zinc-950/80 border border-zinc-800 flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <div class="font-black text-white flex items-center gap-1.5 flex-wrap">
+              <span>${escapeHtml(p.name)} (${p.age})</span>
+              <span class="text-[11px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200">${p.gender === 'female' ? '👩 女生' : '👨 男生'}</span>
+              <span class="text-[11px] px-1.5 py-0.5 rounded bg-indigo-950 text-indigo-300">${escapeHtml(p.speechStyle?.label || '')}</span>
+              ${contactBadge}
+            </div>
+            <div class="text-xs text-zinc-400 mt-1">
+              ${escapeHtml(p.type)} · 已約 <span class="font-mono font-bold text-pink-400">${p.timesSlept || 1}</span> 次 · 暈船值：<span class="font-mono font-bold text-amber-400">${p.attachment}%</span>
+            </div>
+            <div class="text-xs text-zinc-500 mt-1 truncate">最新訊息：「${escapeHtml(lastMsg)}」</div>
+          </div>
+          <div class="flex gap-2 flex-wrap">
+            <button type="button" onclick="openPondChat(${idx})" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black cursor-pointer">💬 傾計聯絡</button>
+            <button type="button" onclick="datePondMember(${idx})" class="px-3.5 py-2 rounded-xl grad-tinder text-white text-xs font-black cursor-pointer">🔥 再約開房</button>
+            <button type="button" onclick="cutPondMember(${idx})" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-rose-950 text-zinc-300 text-xs font-bold cursor-pointer">✂️ 斬纜</button>
+          </div>
+        </div>
+      `;
+      }).join('');
+    }
+
+    window.datePondMember = function(idx) {
+      currentCandidate = G.pond[idx];
+      if (currentCandidate) openInviteModal(true);
+    };
+
+    window.cutPondMember = function(idx) {
+      const p = G.pond[idx];
+      if (!p) return;
+      G.pond.splice(idx, 1);
+      if (Math.random() < p.attachment * 0.005) {
+        G.rep = clamp(G.rep - 30); G.san = clamp(G.san - 20);
+        addLog('恐怖情人報復', `${p.name} 斬纜後起底公審，聲譽 -30。`, 'text-rose-400');
+        showToast('😱 斬纜觸發報復！聲譽 -30', 'bad');
+      } else {
+        showToast(`✂️ 已斬纜 ${p.name}`, 'info');
+      }
+      renderPond(); updateHUD();
+    };
+
+    function renderShop() {
+      const job = getJob();
+      const photoCost = job.id === 'creator' ? 0 : 4000;
+      const rentMult = job.id === 'agent' ? 0.85 : 1;
+
+      document.getElementById('shop-self-list').innerHTML = `
+        <button type="button" onclick="buyGym()" class="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 text-left cursor-pointer">
+          <div class="font-black text-sm text-white">🏋️ Gym 操肌（1 個月）</div>
+          <div class="text-xs text-emerald-400 font-mono mt-0.5">${job.id === 'athlete' || job.id === 'pt' ? '免費' : '$600'} · 魅力 +4、體力上限 +3</div>
+        </button>
+        <button type="button" onclick="buyPhoto(${photoCost})" class="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 text-left cursor-pointer">
+          <div class="font-black text-sm text-white">📷 影樓 Profile 相 ${G.hasPhoto ? '✅' : ''}</div>
+          <div class="text-xs text-emerald-400 font-mono mt-0.5">${G.hasPhoto ? '已擁有' : fmt(photoCost) + ' · 魅力 +15'}</div>
+        </button>
+        <button type="button" onclick="buyVip()" class="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 text-left cursor-pointer">
+          <div class="font-black text-sm text-white">⚡ App VIP + Boost（1 個月）</div>
+          <div class="text-xs text-emerald-400 font-mono mt-0.5">$500 · 配對率 x1.8（剩 ${G.vipMonths} 月）</div>
+        </button>
+      `;
+
+      document.getElementById('shop-housing-list').innerHTML = HOUSING.map(h => {
+        const rent = Math.round(h.rent * rentMult);
+        const isCurrent = G.housingId === h.id;
+        const isOwned = G.ownedHousingIds.includes(h.id);
+        return `
+          <div class="p-3.5 rounded-2xl bg-zinc-950 border ${isCurrent ? 'border-amber-500' : 'border-zinc-800'} space-y-2">
+            <div class="flex items-center justify-between gap-1">
+              <div class="font-black text-sm text-white">${escapeHtml(h.district)} ${isCurrent ? '✅' : ''}</div>
+              ${isOwned ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 font-bold">已買斷免租</span>` : ''}
+            </div>
+            <div class="text-[11px] text-zinc-400">${escapeHtml(h.desc)}</div>
+            <div class="text-xs text-amber-400 font-mono">魅力 +${h.looksBonus} · 主場 +${h.bonus}%</div>
+            ${h.id === 0 ? `
+              <button type="button" onclick="rentHousing(0)" class="w-full py-1.5 rounded-lg bg-zinc-800 text-zinc-200 text-xs font-bold cursor-pointer">${isCurrent ? '目前居住中' : '搬返屋企（家用 $5,000/月）'}</button>
+            ` : `
+              <div class="grid grid-cols-2 gap-1.5 pt-1">
+                <button type="button" onclick="rentHousing(${h.id})" class="py-1.5 px-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-100 text-[11px] font-bold cursor-pointer">
+                  ${isOwned ? (isCurrent ? '居住中' : '搬入自置物業') : `租住 (按金${fmt(h.deposit)} / 月${fmt(rent)})`}
+                </button>
+                <button type="button" onclick="buyHousingFull(${h.id})" ${isOwned ? 'disabled' : ''} class="py-1.5 px-2 rounded-lg ${isOwned ? 'bg-emerald-950 text-emerald-400 cursor-default' : 'grad-gold text-zinc-950 cursor-pointer'} text-[11px] font-black">
+                  ${isOwned ? '🏠 已買斷' : `買斷 ${fmt(h.buyPrice)}`}
+                </button>
+              </div>
+            `}
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('shop-luxury-list').innerHTML = `
+        <button type="button" onclick="buyCar('benz', 180000)" class="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 text-left cursor-pointer">
+          <div class="font-black text-sm text-white">🚗 二手歐系房車 ${G.car === 'benz' ? '✅' : ''}</div>
+          <div class="text-xs text-pink-400 font-mono mt-0.5">$180,000 · 月養 $8,000 · 魅力 +15</div>
+        </button>
+        <button type="button" onclick="buyCar('super', 600000)" class="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 text-left cursor-pointer">
+          <div class="font-black text-sm text-white">🏎️ 頂級超跑 ${G.car === 'super' ? '✅' : ''}</div>
+          <div class="text-xs text-pink-400 font-mono mt-0.5">$600,000 · 月供 $28,000 · 魅力 +35</div>
+        </button>
+        <button type="button" onclick="buyWatch()" class="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 text-left cursor-pointer">
+          <div class="font-black text-sm text-white">⌚ 名錶行頭 ${G.hasWatch ? '✅' : ''}</div>
+          <div class="text-xs text-pink-400 font-mono mt-0.5">$220,000 · 社交 +15（可 7 折典當）</div>
+        </button>
+        <button type="button" onclick="buyClub()" class="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 text-left cursor-pointer">
+          <div class="font-black text-sm text-white">🥂 中環私人會籍 ${G.hasClub ? '✅' : ''}</div>
+          <div class="text-xs text-pink-400 font-mono mt-0.5">$50,000 · 月費 $5,000</div>
+        </button>
+      `;
+    }
+
+    window.buyGym = function() {
+      const job = getJob();
+      const cost = (job.id === 'athlete' || job.id === 'pt') ? 0 : 600;
+      if (G.cash < cost) return showToast('現金不足！', 'warn');
+      G.cash -= cost; G.gymMonths++; G.looks = clamp(G.looks + 4); G.maxEnergy += 3; G.energy = Math.min(G.maxEnergy, G.energy + 3);
+      updateHUD(); renderShop(); showToast('🏋️ 操肌完成！', 'good');
+    };
+    window.buyPhoto = function(cost) {
+      if (G.hasPhoto || G.cash < cost) return showToast('未能購買！', 'warn');
+      G.cash -= cost; G.hasPhoto = true; G.looks = clamp(G.looks + 15);
+      updateHUD(); renderShop(); showToast('📷 影樓相解鎖！', 'good');
+    };
+    window.buyVip = function() {
+      if (G.cash < 500) return showToast('現金不足！', 'warn');
+      G.cash -= 500; G.vipMonths += 1;
+      updateHUD(); renderShop(); showToast('⚡ VIP +1 個月！', 'good');
+    };
+    window.rentHousing = function(id) {
+      const h = HOUSING[id];
+      if (!h || G.housingId === id) return;
+      const isOwned = G.ownedHousingIds.includes(id);
+      if (!isOwned && G.cash < h.deposit) return showToast(`按金不足 ${fmt(h.deposit)}！`, 'warn');
+      if (!isOwned) G.cash -= h.deposit;
+      G.housingId = id;
+      updateHUD(); renderShop();
+      showToast(`🏠 已搬入 ${h.district}！`, 'good');
+    };
+    window.buyHousingFull = function(id) {
+      const h = HOUSING[id];
+      if (!h || h.id === 0 || G.ownedHousingIds.includes(id)) return;
+      if (G.cash < h.buyPrice) return showToast(`現金不足買斷 ${fmt(h.buyPrice)}！`, 'warn');
+      G.cash -= h.buyPrice;
+      G.ownedHousingIds.push(id);
+      G.housingId = id;
+      addLog('🏙️ 成功上車買斷！', `豪擲 ${fmt(h.buyPrice)} 買入「${h.district}」，從此免月租兼魅力大升！`, 'text-amber-400');
+      updateHUD(); renderShop();
+      showToast(`🎉 恭喜買斷 ${h.district}！`, 'good');
+    };
+    window.buyCar = function(type, cost) {
+      if (G.car === type || G.cash < cost) return showToast('未能買車！', 'warn');
+      G.cash -= cost; G.car = type;
+      updateHUD(); renderShop(); showToast('🏎️ 買車成功！', 'good');
+    };
+    window.buyWatch = function() {
+      if (G.hasWatch) {
+        G.hasWatch = false; G.cash += 154000;
+        updateHUD(); renderShop(); showToast('⌚ 已 7 折典當名錶套現 $154,000！', 'info');
+        return;
+      }
+      if (G.cash < 220000) return showToast('現金不足！', 'warn');
+      G.cash -= 220000; G.hasWatch = true;
+      updateHUD(); renderShop(); showToast('⌚ 名錶入手！', 'good');
+    };
+    window.buyClub = function() {
+      if (G.hasClub || G.cash < 50000) return showToast('未能入會！', 'warn');
+      G.cash -= 50000; G.hasClub = true;
+      updateHUD(); renderShop(); showToast('🥂 成功加入中環會所！', 'good');
+    };
+
+    function getCurrentMonthlyRent() {
+      const job = getJob();
+      const h = getHousing();
+      if (G.ownedHousingIds.includes(G.housingId)) return 0;
+      return Math.round(h.rent * (job.id === 'agent' ? 0.85 : 1));
+    }
+
+    function renderFinance() {
+      const job = getJob();
+      document.getElementById('career-level-badge').textContent = `Lv.${G.careerLevel}/3`;
+      if (G.careerLevel < 3) {
+        const nextSalary = job.salaries[G.careerLevel];
+        document.getElementById('career-content').innerHTML = `
+          <div class="text-xs text-zinc-300">晉升至 <strong>${escapeHtml(job.titles[G.careerLevel])}</strong>（月薪 ${fmt(nextSalary)}），需聲譽 ≥ 70 且消耗 25 體力。</div>
+          <button type="button" onclick="promoteCareer()" class="px-4 py-2 rounded-xl grad-gold text-zinc-950 text-xs font-black cursor-pointer">💼 拚搏升職</button>
+        `;
+      } else {
+        document.getElementById('career-content').innerHTML = `<div class="text-xs text-emerald-400 font-bold">已達職涯天花板！</div>`;
+      }
+
+      const markets = [
+        { k: 'hk', name: '🇭🇰 港股 ETF' },
+        { k: 'us', name: '🇺🇸 美股科技' },
+        { k: 'crypto', name: '🪙 幣圈' }
+      ];
+      document.getElementById('stock-list').innerHTML = markets.map(m => `
+        <div class="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 space-y-2">
+          <div class="font-bold text-xs text-white">${m.name}</div>
+          <div class="text-sm font-mono text-amber-400">價格 ${G.prices[m.k]} · 持倉 ${G.stocks[m.k]}</div>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="tradeStock('${m.k}', 1)" class="flex-1 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-bold cursor-pointer">買</button>
+            <button type="button" onclick="tradeStock('${m.k}', -1)" class="flex-1 py-1.5 rounded-lg bg-rose-700 text-white text-xs font-bold cursor-pointer">賣</button>
+          </div>
+        </div>
+      `).join('');
+
+      const rent = getCurrentMonthlyRent();
+      const carFee = G.car === 'super' ? 28000 : (G.car === 'benz' ? 8000 : 0);
+      const clubFee = G.hasClub ? 5000 : 0;
+      const support = Math.round(getSalary() * (G.supportSalaryPct / 100));
+      const child = G.childCareMonths > 0 ? 8000 : 0;
+      document.getElementById('cashflow-summary').innerHTML = `
+        <div class="text-zinc-300 font-bold">每月固定支出估算：${fmt(rent + carFee + clubFee + support + child)}</div>
+        <div class="text-zinc-500">租金/家用 ${fmt(rent)} · 車費 ${fmt(carFee)} · 會籍 ${fmt(clubFee)} · 贍養/育兒 ${fmt(support + child)}</div>
+      `;
+    }
+
+    window.promoteCareer = function() {
+      if (G.careerLevel >= 3) return;
+      if (G.rep < 70) return showToast('聲譽需 ≥ 70 才可升職！', 'warn');
+      if (G.energy < 25) return showToast('體力不足 25！', 'warn');
+      G.energy -= 25; G.careerLevel++;
+      updateHUD(); renderFinance();
+      showToast(`💼 升職成功！月薪升至 ${fmt(getSalary())}！`, 'good');
+    };
+
+    window.tradeStock = function(k, dir) {
+      const lot = 10000;
+      if (dir > 0) {
+        if (G.cash < lot) return showToast('現金不足 $10,000！', 'warn');
+        G.cash -= lot;
+        G.stocks[k] += +(lot / G.prices[k]).toFixed(2);
+      } else {
+        if (G.stocks[k] <= 0) return showToast('冇持倉！', 'warn');
+        const sellQty = Math.min(G.stocks[k], +(lot / G.prices[k]).toFixed(2));
+        G.stocks[k] = +(G.stocks[k] - sellQty).toFixed(2);
+        G.cash += Math.round(sellQty * G.prices[k]);
+      }
+      updateHUD(); renderFinance();
+    };
+
+    window.nextWeek = function() {
+      if (!G || G.gameOver) return;
+      G.week++;
+
+      ['hk','us','crypto'].forEach(k => {
+        const drift = (100 - G.prices[k]) * 0.08;
+        const swing = (Math.random() - 0.5) * 24;
+        G.prices[k] = Math.max(20, Math.round(G.prices[k] + drift + swing));
+      });
+
+      if (G.pregnantWeeks > 0) G.pregnantWeeks--;
+      if (G.stdWeeks > 0) G.stdWeeks--;
+
+      if (G.week % 4 === 1) {
+        const salary = getSalary();
+        const rent = getCurrentMonthlyRent();
+        const carFee = G.car === 'super' ? 28000 : (G.car === 'benz' ? 8000 : 0);
+        const clubFee = G.hasClub ? 5000 : 0;
+        const support = Math.round(salary * (G.supportSalaryPct / 100));
+        const child = G.childCareMonths > 0 ? 8000 : 0;
+        if (G.childCareMonths > 0) G.childCareMonths--;
+        if (G.vipMonths > 0) G.vipMonths--;
+
+        const net = salary - rent - carFee - clubFee - support - child;
+        G.cash += net;
+        addLog('月度結算', `出糧 ${fmt(salary)}，扣固定開支後淨變動 ${net >= 0 ? '+' : ''}${fmt(net)}。`, net >= 0 ? 'text-emerald-400' : 'text-rose-400');
+      }
+
+      const pondEnergy = G.pond.length * 5;
+      let regen = G.maxEnergy - pondEnergy;
+      if (G.pregnantWeeks > 0) regen = Math.round(regen * 0.5);
+      if (G.san < 30) regen = Math.round(regen * 0.5);
+      G.energy = clamp(G.energy + Math.max(10, regen), 0, G.maxEnergy);
+
+      G.pond.forEach(p => {
+        if (G.week - (p.lastContactWeek || G.week) >= 2) {
+          if (!p.messages) p.messages = [];
+          const chaseMsg = p.speechStyle?.id === 'abc_chinglish'
+            ? 'hello?? u ghosting me after that night 嗎? 🙄'
+            : '喂你失蹤咗咁耐，係咪玩完就當唔識我呀？😒';
+          p.messages.push({ sender: 'them', text: chaseMsg, delta: 0 });
+          p.attachment = clamp(p.attachment + 6);
+        }
+      });
+
+      const clingy = G.pond.find(p => p.attachment >= 80);
+      if (clingy) {
+        openModal(`
+          <h3 class="text-lg font-black text-amber-400">💔 暈船逼宮：${escapeHtml(clingy.name)}</h3>
+          <p class="text-xs text-zinc-300">「我哋依家算係咩關係？」暈船值 ${clingy.attachment}%。</p>
+          <div class="space-y-2">
+            <button type="button" onclick="resolveClingy('gift')" class="w-full p-3 rounded-xl bg-zinc-900 border border-zinc-700 text-left text-xs cursor-pointer">送禮安撫（-$2,500，暈船 -30）</button>
+            <button type="button" onclick="resolveClingy('cut')" class="w-full p-3 rounded-xl bg-zinc-900 border border-zinc-700 text-left text-xs cursor-pointer">狠心斬纜（移出魚塘，有報復風險）</button>
+          </div>
+        `);
+      }
+
+      updateHUD();
+      checkBankruptcy();
+    };
+
+    window.resolveClingy = function(mode) {
+      closeModal();
+      const idx = G.pond.findIndex(p => p.attachment >= 80);
+      if (idx === -1) return;
+      if (mode === 'gift') {
+        if (G.cash < 2500) return showToast('現金不足 $2,500！', 'warn');
+        G.cash -= 2500;
+        G.pond[idx].attachment = clamp(G.pond[idx].attachment - 30);
+      } else {
+        G.pond.splice(idx, 1);
+        G.rep = clamp(G.rep - 20);
+      }
+      renderPond(); updateHUD();
+    };
+
+    function checkBankruptcy() {
+      if (G.cash < -50000) openEndingModal('資不抵債破產收場');
+    }
+
+    window.openEndingModal = function(reason) {
+      if (!G) return;
+      G.gameOver = true;
+      const stockVal = (G.stocks.hk * G.prices.hk) + (G.stocks.us * G.prices.us) + (G.stocks.crypto * G.prices.crypto);
+      const propertyVal = G.ownedHousingIds.reduce((sum, id) => sum + (HOUSING[id]?.buyPrice || 0), 0);
+      const netWorth = Math.round(G.cash + stockVal + propertyVal + (G.hasWatch ? 154000 : 0));
+      const cpl = G.bodyCount > 0 ? fmt(G.totalHotelSpend / G.bodyCount) : '$0';
+
+      const ach = [];
+      if (G.bodyCount >= 10) ach.push('🔥 十人斬');
+      if (G.maxPondSize >= 3) ach.push('🐟 時間管理大師');
+      if (G.kids >= 1) ach.push('👶 人類繁衍貢獻獎');
+      if (G.housingId >= 5) ach.push('🏔️ 半山山頂大亨');
+      if (G.ownedHousingIds.length >= 1) ach.push('🏠 成功上車業主');
+      if (!ach.length) ach.push('🌱 初出茅廬');
+
+      document.getElementById('end-reason').textContent = `${reason} · 共存活 ${G.week} 週`;
+      document.getElementById('end-bodycount').textContent = `${G.bodyCount} 人`;
+      document.getElementById('end-cpl').textContent = cpl;
+      document.getElementById('end-hotel-spend').textContent = fmt(G.totalHotelSpend);
+      document.getElementById('end-max-pond').textContent = `${G.maxPondSize} 人`;
+      document.getElementById('end-kids').textContent = `${G.kids} 個`;
+      document.getElementById('end-networth').textContent = fmt(netWorth);
+      document.getElementById('end-achievements').innerHTML = ach.map(a =>
+        `<span class="px-3 py-1 rounded-full bg-amber-950 border border-amber-600/50 text-amber-300 text-xs font-bold">${escapeHtml(a)}</span>`
+      ).join('');
+      document.getElementById('ending-modal').classList.remove('hidden');
+    };
+
+    window.onload = function() {
+      renderSetupJobs();
+      setSetup('gender', setupState.gender);
+      setSetup('orientation', setupState.orientation);
+    };
+  </script>
+</body>
+</html>
