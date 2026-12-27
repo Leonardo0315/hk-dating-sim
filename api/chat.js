@@ -1,12 +1,13 @@
 // Vercel Serverless Function: /api/chat
-// 1. 關閉 2.5 模型 Thinking，回覆速度由 10+ 秒壓縮至 ~1 秒，徹底解決 Vercel 10 秒超時
-// 2. 多模型自動接力（每個模型獨立免費額度，撞 429 即刻換下一個模型頂上）
-// 3. 支援多條 GEMINI_API_KEY（用逗號分隔 KEY1,KEY2,KEY3）自動輪流分流
+// 1. 使用 2026 年底最新免費支援模型：gemini-helium → gemini-3.5-flash-lite → gemini-3.8-flash → gemini-3.6-flash
+// 2. 用 thinkingLevel: "MINIMAL" / "LOW" 壓縮思考時間至 ~1 秒，避免撞爆 Vercel 10 秒超時
+// 3. 移除 Gemini 3/4 不支援嘅舊參數（temperature / thinkingBudget），避免 400 錯誤
 
 const MODEL_CASCADE = [
-  'gemini-2.5-flash-lite',
-  'gemini-2.5-flash',
-  'gemini-2.0-flash'
+  { id: 'gemini-helium', thinkingLevel: 'MINIMAL' },
+  { id: 'gemini-3.5-flash-lite', thinkingLevel: 'LOW' },
+  { id: 'gemini-3.8-flash', thinkingLevel: 'LOW' },
+  { id: 'gemini-3.6-flash', thinkingLevel: 'LOW' }
 ];
 
 export default async function handler(req, res) {
@@ -26,31 +27,20 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Missing prompt' });
     }
 
-    // 隨機揀一條起始 Key 做分流，撞錯就輪去下一條
     const startKeyIdx = Math.floor(Math.random() * apiKeys.length);
     let lastStatus = 500;
     let lastDetail = '';
 
     for (let mIdx = 0; mIdx < MODEL_CASCADE.length; mIdx++) {
-      const upstreamModel = MODEL_CASCADE[mIdx];
+      const { id: upstreamModel, thinkingLevel } = MODEL_CASCADE[mIdx];
 
       for (let kOffset = 0; kOffset < apiKeys.length; kOffset++) {
         const apiKey = apiKeys[(startKeyIdx + kOffset) % apiKeys.length];
         const controller = new AbortController();
-        // 每次嘗試最多等 6 秒，確保有時間切去後備模型而唔會撞爆 Vercel 10 秒限制
+        // 每個模型最多等 6 秒，確保有時間切去後備模型而唔會觸發 Vercel 504
         const timeoutId = setTimeout(() => controller.abort(), 6000);
 
         try {
-          const generationConfig = {
-            responseMimeType: 'application/json',
-            maxOutputTokens: 220,
-            temperature: 0.9
-          };
-          // 關鍵：關閉 Gemini 2.5 思考模式，回覆即刻變快 5–10 倍
-          if (upstreamModel.startsWith('gemini-2.5')) {
-            generationConfig.thinkingConfig = { thinkingBudget: 0 };
-          }
-
           const response = await fetch(
             `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(upstreamModel)}:generateContent?key=${encodeURIComponent(apiKey)}`,
             {
@@ -59,14 +49,21 @@ export default async function handler(req, res) {
               signal: controller.signal,
               body: JSON.stringify({
                 contents: [{ role: 'user', parts: [{ text: prompt.slice(0, 6000) }] }],
-                generationConfig
+                generationConfig: {
+                  responseMimeType: 'application/json',
+                  maxOutputTokens: 1024,
+                  thinkingConfig: { thinkingLevel }
+                }
               })
             }
           );
 
           if (response.ok) {
             const data = await response.json();
-            const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            const parts = data?.candidates?.[0]?.content?.parts || [];
+            // 跳過 thought 區塊，只攞真正輸出文字
+            const textPart = parts.find(p => p.text && !p.thought) || parts[0];
+            const raw = textPart?.text || '';
             const cleaned = raw.replace(/```json|```/gi, '').trim();
 
             let parsed;
@@ -86,11 +83,10 @@ export default async function handler(req, res) {
           }
 
           lastStatus = response.status;
-          lastDetail = await response.text();
-          // 400 / 403 / 404 / 429 / 5xx 全部繼續試下一條 Key 或下一個模型
+          lastDetail = `[${upstreamModel}] ${await response.text()}`;
         } catch (err) {
           lastStatus = 504;
-          lastDetail = err.message || 'Timeout';
+          lastDetail = `[${upstreamModel}] ${err.message || 'Timeout'}`;
         } finally {
           clearTimeout(timeoutId);
         }
@@ -98,7 +94,7 @@ export default async function handler(req, res) {
     }
 
     return res.status(lastStatus).json({
-      error: 'All Gemini models/keys failed',
+      error: 'All Gemini models failed',
       detail: lastDetail.slice(0, 300)
     });
   } catch (err) {
