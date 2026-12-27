@@ -207,7 +207,7 @@
 
             <!-- AI Upgrade Tip Bar -->
             <div id="chat-ai-tip-bar" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-[11px] text-emerald-200">
-              <span>💡 接上 Vercel／免費 <strong>Gemini Helium</strong> 後，12 種語氣同獨立開場白會由真 AI 100% 即場演繹！</span>
+              <span>💡 接上 Vercel／免費 <strong>Gemini Helium</strong> 後，12 種語氣同對話會由真 AI 100% 即場演繹！</span>
               <button type="button" onclick="openApiModal()" class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-black cursor-pointer">設定</button>
             </div>
 
@@ -350,11 +350,9 @@
     const INVITE_THRESHOLD = 45;
 
     const AI_MODELS = [
-      { id: 'gemini-helium', label: '⚡ Gemini Helium（免費推薦 · 最快最自然）', short: 'Gemini Helium', paid: false },
-      { id: 'gemini-3.5-flash-lite', label: '🚀 Gemini 3.5 Flash-Lite（極速免費備用）', short: 'Flash-Lite', paid: false },
-      { id: 'gemini-2.5-flash', label: '✨ Gemini 2.5 Flash（經典穩定免費）', short: '2.5 Flash', paid: false },
-      { id: 'gemini-4-neon', label: '🧠 Gemini 4 Neon（最似真人撩人 · 需付費 Key）', short: 'Gemini 4 Neon', paid: true },
-      { id: 'gemini-4-carbon', label: '💎 Gemini 4 Carbon（頂級推理 · 需付費 Key）', short: 'Gemini 4 Carbon', paid: true }
+      { id: 'gemini-2.5-flash-lite', label: '⚡ Gemini 2.5 Flash-Lite（極速免費推薦 · 1 秒回）', short: 'Flash-Lite', paid: false },
+      { id: 'gemini-2.5-flash', label: '✨ Gemini 2.5 Flash（自然廣東話 · 自動降級）', short: '2.5 Flash', paid: false },
+      { id: 'gemini-2.0-flash', label: '🚀 Gemini 2.0 Flash（高頻穩定備用）', short: '2.0 Flash', paid: false }
     ];
 
     function escapeHtml(str) {
@@ -385,7 +383,6 @@
       { id: 'blue', cat: '基層／白領', name: '藍領／外賣', salary: 16000, energy: 100, looksBonus: -6, charmBonus: -2, highStatus: false, perk: '體力怪獸', titles: ['Worker','Tech','Foreman'], salaries: [16000,23000,32000] }
     ];
 
-    // ==================== HONG KONG DISTRICT HOUSING (RENT & BUY) ====================
     const HOUSING = [
       { id: 0, district: '住屋企（同屋企人住）', short: '住屋企', tier: 0, deposit: 0, rent: 5000, buyPrice: 0, looksBonus: 0, bonus: 0, energySave: 0, desc: '每月家用 $5,000，無主場，約人要訂酒店。' },
       { id: 1, district: '黃大仙 / 深水埗 劏房', short: '黃大仙', tier: 1, deposit: 18000, rent: 9000, buyPrice: 280000, looksBonus: 2, bonus: 15, energySave: 8, desc: '平價主場免房費，但拜金／名媛會嫌遠同細。' },
@@ -396,12 +393,10 @@
       { id: 6, district: '山頂 The Peak 獨立屋', short: '山頂 The Peak', tier: 6, deposit: 280000, rent: 125000, buyPrice: 6500000, looksBonus: 38, bonus: 60, energySave: 14, desc: '香港頂級財富密碼！魅力 +38，名媛都會主動貼埋嚟。' }
     ];
 
-    // ==================== 12 DISTINCT HONG KONG AI SPEECH STYLES ====================
     const SPEECH_STYLES = [
       {
         id: 'abc_chinglish', label: '🌐 ABC Chinglish',
         promptRule: '你係國際學校/外國回流 ABC 風格：講嘢 70% 英文夾 30% 廣東話（例如 "omg", "lowkey", "vibe", "tbh", "ngl", "down for drinks 嗎？", "好 chill 喎"），語氣鬼妹/鬼仔 feel，自然唔造作。',
-        suffixes: [' ngl 😏', ' lowkey a vibe ✨', ' tbh 😂', ' u know?'],
         openers: [
           'omg ur profile is lowkey a vibe ✨ what do u usually do on weekends 呀？',
           'hihi! ngl I barely swipe right on this app, but u caught my eye 😏',
@@ -414,7 +409,6 @@
       {
         id: 'central_mix', label: '💼 中環中英夾雜',
         promptRule: '你係典型香港中環專業人士／OL 風格：地道廣東話自然夾雜職場英文詞（例如 chur、chill、catch up、vibe、program、work-life balance、asap、healing），語氣醒目都市化。',
-        suffixes: [' 好 chill 呀', ' 你點睇？', ' haha', ' ✨'],
         openers: [
           'Hi～啱啱放工 chur 到爆，想搵個人 chill 下傾計。你平時收工有咩 program？',
           'Hey！見到你個 Profile 幾有品味喎，你平時放假多數點 relax 呀？☕',
@@ -427,7 +421,6 @@
       {
         id: 'local_mk', label: '🔥 貼地港式潮語',
         promptRule: '你係極度貼地嘅香港本土年輕人語氣：純廣東話夾大量香港潮語（例如 世一、Firm、cls、咩料、勁正、掂呀、笑死、Ching、真定假呀），直接豪爽唔扮嘢。',
-        suffixes: [' 哈哈', ' cls 😂', ' 勁正', ' 咩料呀'],
         openers: [
           '喂睇落幾正喎！你張相邊度影㗎，好似幾 Firm 咁 😏',
           'Hi！上嚟呢個 App 滑到手指痛，終於有個正常人 cls 😂 你今晚做緊咩？',
@@ -440,7 +433,6 @@
       {
         id: 'cold_short', label: '🧊 高冷惜字如金',
         promptRule: '你極度高冷傲慢：每次回覆非常簡短（通常 5-18 字），極少用 Emoji，帶點挑剔同居高臨下感，要對方講得好先會稍微軟化。',
-        suffixes: ['。', ' 😒', ' 嗯', ' 睇下先'],
         openers: [
           'Hi。見你順眼先 Like，唔好第一句就講廢話。',
           '嗯，Match 咗。你有咩想講？',
@@ -453,7 +445,6 @@
       {
         id: 'sarcastic_tease', label: '😈 毒舌推拉串嘴',
         promptRule: '你鍾意用開玩笑、輕度串嘴、反話同推拉（push-pull）去撩人，聰明機智、嘴賤但唔係真係惡意，鍾意對方接得住你啲串嘴。',
-        suffixes: [' 😏', ' 哈哈', ' 你話呢？', ' 😜'],
         openers: [
           '嘩，睇你個樣都似係啲好識氹人嘅海王／海后喎，老實講你同時傾緊幾個？😏',
           'Match 到你係我運氣好，定係你其實係右滑所有人嘅廣撒網專家呀？😂',
@@ -466,7 +457,6 @@
       {
         id: 'sweet_clingy', label: '🍓 撒嬌軟萌甜心',
         promptRule: '你語氣超級溫柔撒嬌、容易開心、鍾意用「呀～、嘛、啦、🥰、🥺、✨」同疊字，好睇重對方有冇俾情緒價值同氹你。',
-        suffixes: [' 🥰', ' 呀～', ' 🥺', ' ✨'],
         openers: [
           '呀～好開心 Match 到你呀！見你張相笑得好暖好有安全感 🥰 你食咗飯未呀？',
           'Hihi～我其實係新手第一次認真玩呢個 App，你好似好溫柔咁，可唔可以帶下我呀 🥺',
@@ -479,7 +469,6 @@
       {
         id: 'straight_shooter', label: '⚡ 直球豪邁爽快',
         promptRule: '你講嘢極度直接爽快、唔兜圈、唔玩曖昧猜謎，鍾意直接講自己想點、今晚得唔得閒、夾唔夾。',
-        suffixes: [' 🔥', ' 爽快啲！', ' 😈', ''],
         openers: [
           '唔兜圈啦，見你身形同個樣都啱我胃口。今晚定聽晚得閒飲兩杯？😈',
           '我唔鍾意喺 App 傾成個月都唔見面，夾嘅不如直接約出嚟食飯飲酒？',
@@ -492,7 +481,6 @@
       {
         id: 'artsy_pretentious', label: '🎞️ 離地文青品味控',
         promptRule: '你極度講究生活美學同小眾品味，成日提手沖咖啡、Oat Milk、菲林相、A24 電影、黑膠、建築或葡萄酒，講嘢帶點優雅文藝同輕微優越感。',
-        suffixes: [' ✨', ' ☕', ' 你懂嗎？', ''],
         openers: [
           'Hi～見到你 Profile 嘅色調幾舒服，唔似呢度大部分人咁千篇一律。你平時聽開咩音樂？🎧',
           '啱啱喺西九睇完個展覽，突然好想搵個有共鳴嘅人飲杯手沖。你最近有冇睇過邊套好戲？🎞️',
@@ -505,7 +493,6 @@
       {
         id: 'busy_boss', label: '👔 霸道精英效率型',
         promptRule: '你係高壓精英／管理層／老闆性格，講求效率、邏輯同分寸感，說話自信果斷，欣賞聰明、有野心同識做人嘅對象。',
-        suffixes: ['。', ' 🥂', ' 講重點', ''],
         openers: [
           'Hi，我平時行程比較滿，好少花時間喺 App。你個 Profile 幾出眾，介紹下你自己？',
           '啱啱開完會得十幾分鐘空檔。睇你似係有腦又有品味嘅人，平時喺邊區活動多？',
@@ -517,7 +504,6 @@
       {
         id: 'party_clubber', label: '🪩 LKF 夜蒲派對狂',
         promptRule: '你係夜生活達人，熱愛蘭桂坊、音樂節、Cocktail、Afterparty 同即興玩樂，語氣亢奮貪玩，成日提飲酒同今個週末有咩局。',
-        suffixes: [' 🍸', ' 🔥', ' let’s go!', ' 🪩'],
         openers: [
           'Yooo！你睇落好識玩喎，今個 Friday night 有冇局呀？蘭桂坊定 Soho 見？🍸',
           '終於有個唔似書呆子嘅 Match 啦！你酒量點先，飲 Tequila 定 Whisky 多？🔥',
@@ -529,7 +515,6 @@
       {
         id: 'mysterious_vibe', label: '🌙 神秘曖昧推拉型',
         promptRule: '你講嘢充滿神秘感同曖昧張力，鍾意用反問句引導對方、若即若離，令對方好想了解你，帶點微醺誘惑感。',
-        suffixes: [' 🌙', ' 😏', ' 你估下？', '…'],
         openers: [
           '你知唔知，我其實好少第一時間覆人…但你張相令我停低咗三秒 🌙',
           '如果今晚我哋兩個喺酒吧偶遇，你第一句會點樣同我搭訕？😏',
@@ -541,7 +526,6 @@
       {
         id: 'soft_poetic', label: '🌿 溫柔感性治癒型',
         promptRule: '你係溫柔體貼、真誠傾聽型，說話溫暖自然、重視舒服嘅相處感覺，唔會太急進，鍾意聊生活小事同內心感受。',
-        suffixes: [' 😊', ' ～', ' 🌿', ''],
         openers: [
           'Hi～今日過得點呀？睇你張相覺得你係個好真誠嘅人，好想慢慢認識你 😊',
           '香港生活節奏太快啦，有時只係想搵個傾得埋嘅人食餐舒服嘅飯。你最近有冇咩開心事？',
@@ -552,7 +536,6 @@
       }
     ];
 
-    // ==================== HIDDEN TURN-ONS & ICKS ====================
     const HIDDEN_TRAITS = {
       turnOns: [
         { id: 'whisky', label: '威士忌／紅酒品酒', re: /(威士忌|whisky|whiskey|紅酒|burgundy|香檳|cocktail|雞尾酒|品酒|微醺)/i, praise: '嘩你居然都鍾意飲酒品酒！完全講中我心頭好 🥃' },
@@ -769,12 +752,19 @@
     let ghostTimer = null;
     let selectedSafeSex = true;
     let geminiApiKey = '';
-    let geminiModel = 'gemini-helium';
+    let geminiModel = 'gemini-2.5-flash-lite';
     try {
       geminiApiKey = (localStorage.getItem('hk_dating_gemini_key') || '').trim();
-      geminiModel = localStorage.getItem('hk_dating_gemini_model') || 'gemini-helium';
+      const savedModel = localStorage.getItem('hk_dating_gemini_model');
+      if (savedModel && AI_MODELS.some(m => m.id === savedModel)) geminiModel = savedModel;
     } catch (_) {}
     let serverProxyAvailable = location.protocol.startsWith('http') && !location.hostname.includes('googleusercontent') && !location.hostname.includes('google.com');
+    let proxyCooldownUntil = 0;
+
+    function canUseServerProxy() {
+      if (!serverProxyAvailable) return false;
+      return Date.now() >= proxyCooldownUntil;
+    }
 
     function getModelMeta() {
       return AI_MODELS.find(m => m.id === geminiModel) || AI_MODELS[0];
@@ -818,19 +808,19 @@
     function formatFriendlyApiError(errMsg) {
       const m = String(errMsg || '');
       if (/location is not supported/i.test(m)) {
-        return '香港 IP 被 Google API 擋區（User location is not supported）！請開 VPN（台灣／日本／美國／英國）或使用 Vercel 雲端部署。';
+        return '香港 IP 被 Google API 擋區（User location is not supported）！請開 VPN（台灣／日本／美國／英國）或確認 Vercel Region 唔係香港。';
       }
       if (/API_KEY_INVALID|API key not valid/i.test(m)) {
         return 'API Key 無效，請確認係 AIza 開頭而且無多餘空格。';
       }
       if (/404|not found|not supported for generateContent/i.test(m)) {
-        return '呢個模型 ID 暫時未開放畀你條 Key，建議轉用 Gemini 2.5 Flash 或 Flash-Lite。';
+        return '呢個模型 ID 暫時未開放畀你條 Key，建議轉用 Flash-Lite。';
       }
       if (/429|quota|RESOURCE_EXHAUSTED/i.test(m)) {
-        return '免費額度暫時爆咗（429），等 1 分鐘或轉用 Flash-Lite 再試。';
+        return '免費額度暫時爆咗（429），等幾秒再發送會自動重試。';
       }
       if (/Failed to fetch|NetworkError|Load failed/i.test(m)) {
-        return '網絡連線失敗或被預覽沙盒攔截，請透過 Vercel 網址遊玩或檢查網絡。';
+        return '網絡連線失敗，請檢查網絡。';
       }
       return m.slice(0, 140);
     }
@@ -838,26 +828,18 @@
     window.openApiModal = function() {
       openModal(`
         <div class="space-y-1">
-          <h3 class="text-lg font-black text-white">🤖 30 秒解鎖 12 種語氣真人廣東話 AI</h3>
-          <p class="text-xs text-zinc-400">如果已經擺上 Vercel，會自動使用雲端 AI；如果想用自己 Key 或切換模型，可喺度設定：</p>
-        </div>
-        <div class="p-3.5 rounded-2xl bg-emerald-950/50 border border-emerald-500/40 space-y-2 text-xs text-emerald-100">
-          <div class="font-black text-emerald-300">✨ 免費攞 Key（唔使綁信用卡）：</div>
-          <ol class="list-decimal pl-4 space-y-1 text-zinc-200 leading-relaxed">
-            <li>去 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="underline text-amber-300 font-bold">aistudio.google.com/apikey ↗</a> 登入 Google</li>
-            <li>撳 <strong>「Create API key」</strong> 複製 <code class="px-1 py-0.5 rounded bg-zinc-900 text-pink-300">AIza...</code></li>
-            <li>貼落下面再撳 <strong>「🔍 測試連線」</strong>（香港直連需開 VPN，用 Vercel 網址則免 VPN！）</li>
-          </ol>
+          <h3 class="text-lg font-black text-white">🤖 雲端真人廣東話 AI 設定</h3>
+          <p class="text-xs text-zinc-400">Vercel 網址已自動啟用極速雲端 AI（多模型自動接力），無需填 Key 亦可直接玩。</p>
         </div>
         <div class="space-y-1.5">
-          <label class="text-xs font-bold text-zinc-300">1. 選擇 AI 模型：</label>
+          <label class="text-xs font-bold text-zinc-300">1. 選擇 AI 模型（自訂 Key 時生效）：</label>
           <select id="modal-ai-model-select" class="w-full bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-pink-400">
             ${AI_MODELS.map(m => `<option value="${m.id}" ${m.id === geminiModel ? 'selected' : ''}>${escapeHtml(m.label)}</option>`).join('')}
           </select>
         </div>
         <div class="space-y-1.5">
-          <label class="text-xs font-bold text-zinc-300">2. Gemini API Key（Vercel 雲端版可留空）：</label>
-          <input id="modal-api-key-input" type="password" value="${escapeHtml(geminiApiKey)}" placeholder="貼上 AIza...（留空則用雲端代理／本地引擎）"
+          <label class="text-xs font-bold text-zinc-300">2. 自訂 Gemini API Key（Vercel 雲端版可留空）：</label>
+          <input id="modal-api-key-input" type="password" value="${escapeHtml(geminiApiKey)}" placeholder="留空則使用 Vercel 雲端極速代理"
             class="w-full bg-zinc-950 border border-pink-500/60 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-pink-400" />
         </div>
         <div id="api-test-result" class="hidden p-3 rounded-xl text-xs font-bold border break-words"></div>
@@ -865,24 +847,36 @@
           <button type="button" onclick="testApiConnection()" class="px-3.5 py-2 rounded-xl bg-sky-900 hover:bg-sky-800 border border-sky-500/50 text-sky-100 text-xs font-black cursor-pointer">🔍 測試連線</button>
           ${geminiApiKey ? `<button type="button" onclick="clearApiKey()" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-rose-950 text-rose-300 text-xs font-bold cursor-pointer">清除 Key</button>` : ''}
           <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-zinc-800 text-zinc-300 text-xs font-bold cursor-pointer">取消</button>
-          <button type="button" onclick="saveApiKey()" class="px-4 py-2 rounded-xl grad-tinder text-white text-xs font-black cursor-pointer">💾 儲存啟用</button>
+          <button type="button" onclick="saveApiKey()" class="px-4 py-2 rounded-xl grad-tinder text-white text-xs font-black cursor-pointer">💾 儲存</button>
         </div>
       `);
     };
 
     window.testApiConnection = async function() {
       const key = (document.getElementById('modal-api-key-input')?.value || '').trim();
-      const model = document.getElementById('modal-ai-model-select')?.value || 'gemini-helium';
+      const model = document.getElementById('modal-ai-model-select')?.value || 'gemini-2.5-flash-lite';
       const box = document.getElementById('api-test-result');
       if (!box) return;
-      if (!key) {
-        box.className = 'p-3 rounded-xl text-xs font-bold border bg-amber-950/80 border-amber-500 text-amber-200';
-        box.textContent = '⚠️ 請先貼上 AIza... 開頭嘅 Gemini API Key。';
-        return;
-      }
       box.className = 'p-3 rounded-xl text-xs font-bold border bg-zinc-900 border-zinc-700 text-zinc-300';
-      box.textContent = `⏳ 正在測試連線至 ${model}...`;
+      box.textContent = '⏳ 正在測試連線...';
       try {
+        if (!key && serverProxyAvailable) {
+          const res = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prompt: '只輸出純 JSON：{"reply":"得啦","delta":0,"forceGhost":false}' })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data?.detail || data?.error || `HTTP ${res.status}`);
+          box.className = 'p-3 rounded-xl text-xs font-bold border bg-emerald-950/80 border-emerald-500 text-emerald-200';
+          box.textContent = `✅ Vercel 雲端連線成功（${data.modelUsed || 'Gemini'}）！回覆：「${data.reply}」`;
+          return;
+        }
+        if (!key) {
+          box.className = 'p-3 rounded-xl text-xs font-bold border bg-amber-950/80 border-amber-500 text-amber-200';
+          box.textContent = '⚠️ 請先貼上 AIza... 開頭嘅 Gemini API Key。';
+          return;
+        }
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -892,7 +886,7 @@
         if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
         const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'OK';
         box.className = 'p-3 rounded-xl text-xs font-bold border bg-emerald-950/80 border-emerald-500 text-emerald-200';
-        box.textContent = `✅ 連線成功！${model} 回覆：「${reply.trim().slice(0, 40)}」——請撳「💾 儲存啟用」！`;
+        box.textContent = `✅ 連線成功！${model} 回覆：「${reply.trim().slice(0, 40)}」`;
       } catch (err) {
         box.className = 'p-3 rounded-xl text-xs font-bold border bg-rose-950/80 border-rose-500 text-rose-200';
         box.textContent = `❌ 失敗原因：${formatFriendlyApiError(err.message)}`;
@@ -901,7 +895,7 @@
 
     window.saveApiKey = function() {
       const val = (document.getElementById('modal-api-key-input')?.value || '').trim();
-      const modelVal = document.getElementById('modal-ai-model-select')?.value || 'gemini-helium';
+      const modelVal = document.getElementById('modal-ai-model-select')?.value || 'gemini-2.5-flash-lite';
       geminiApiKey = val;
       geminiModel = modelVal;
       try {
@@ -910,8 +904,7 @@
       } catch (_) {}
       closeModal();
       if (G && G.activeChat) renderChatUI();
-      const meta = getModelMeta();
-      showToast(val ? `🤖 已啟用 ${meta.short}（12 種語氣＋動態開場白）！` : '🧠 已更新模型設定。', val ? 'good' : 'info');
+      showToast('✅ AI 設定已儲存！', 'good');
     };
 
     window.clearApiKey = function() {
@@ -919,7 +912,7 @@
       try { localStorage.removeItem('hk_dating_gemini_key'); } catch (_) {}
       closeModal();
       if (G && G.activeChat) renderChatUI();
-      showToast('🧠 已清除自訂 Key。', 'info');
+      showToast('🧠 已清除自訂 Key，改用雲端代理。', 'info');
     };
 
     window.setSetup = function(key, val) {
@@ -1132,14 +1125,12 @@
       drawCandidate();
     };
 
-    // ==================== DYNAMIC OPENING COMPOSER (70+ VARIATIONS) ====================
     function buildDynamicLocalOpener(candidate) {
       const style = candidate.speechStyle;
       const job = getJob();
       const house = getHousing();
       const contextualOpeners = [];
 
-      // React to player's luxury district
       if (house.tier >= 5) {
         if (style.id === 'abc_chinglish') contextualOpeners.push(`wait u live in ${house.short}?! omg rich kid vibe 😂 coffee or rooftop drinks tonight?`);
         else if (style.id === 'cold_short') contextualOpeners.push(`住${house.short}。起碼唔使搭車去山旮旯。你平時做咩？`);
@@ -1148,24 +1139,20 @@
         contextualOpeners.push(`Hi～見你幾順眼，不過你住${house.short}會唔會好遠呀？我平時好少過海／入嗰邊喎 😅`);
       }
 
-      // React to player's supercar
       if (G.car === 'super') {
         if (style.id === 'abc_chinglish') contextualOpeners.push(`yo nice supercar in ur pic 🏎️ u gonna take me for a night drive or what? 😏`);
         else contextualOpeners.push(`嘩你張相後面架超跑係你嘅？今晚有冇興趣兜下風飲杯嘢呀 🏎️✨`);
       }
 
-      // React to high-status jobs
       if (job.highStatus) {
         if (style.id === 'central_mix') contextualOpeners.push(`Hey！原來你係${job.name}，平時係咪 chur 到冇時間拍拖呀？haha`);
         else if (style.id === 'sarcastic_tease') contextualOpeners.push(`${job.name}喎，係咪好似劇集咁成日 OT 到凌晨先得閒覆機呀？😏`);
       }
 
-      // React to candidate's hidden turn-on
       if (Math.random() < 0.35) {
         contextualOpeners.push(`Hi～我係${candidate.job}，平時最愛${candidate.turnOn.label}！你呢，有冇啲咩一講起就會兩眼發光嘅興趣？`);
       }
 
-      // Combine contextual + style openers so every person feels fresh
       if (contextualOpeners.length && Math.random() < 0.45) {
         return pick(contextualOpeners);
       }
@@ -1195,7 +1182,6 @@
       else if (G.pool === 'elite') { archKey = 'elite'; mult = 5; }
 
       const arch = ARCHETYPES[archKey];
-      // 70% chance pick from archetype's natural styles, 30% wildcard from all 12 styles for maximum surprise!
       const styleId = (Math.random() < 0.7 && arch.preferredStyles)
         ? pick(arch.preferredStyles)
         : pick(SPEECH_STYLES).id;
@@ -1235,29 +1221,6 @@
       `;
     }
 
-    async function generateAiOpenerForMatch(chat) {
-      const c = chat.candidate;
-      const job = getJob();
-      const house = getHousing();
-      const isOwned = G.ownedHousingIds.includes(G.housingId);
-      const prompt = `你依家喺香港 Dating App 啱啱同玩家 Match 咗，請扮演 ${c.name}（${c.age} 歲，${c.gender === 'female' ? '女生' : '男生'}，職業：${c.job}，性格：${c.type}，興趣：${c.hobby}，隱藏最愛：${c.turnOn.label}）。
-你嘅專屬說話風格（必須嚴格遵守）：${c.speechStyle.promptRule}
-你睇到玩家 Profile 顯示：職業係「${job.name}」、住喺「${house.district}${isOwned ? '（自置物業）' : ''}」、${G.car === 'super' ? '揸頂級超跑' : G.car === 'benz' ? '揸歐系房車' : '冇車'}、外貌評分 ${getEffectiveLooks()}/100。
-請寫一句**完全原創、自然、有性格、絕對唔罐頭**嘅開場白（1-2 句），可以自然提及玩家嘅職業／住區／車，或者拋出一個有趣問題破冰。
-只輸出純 JSON：{"reply":"開場白內容","delta":0,"forceGhost":false}`;
-
-      try {
-        const res = await requestGeminiJson(prompt);
-        if (res && res.reply && G && G.activeChat === chat && chat.messages.length === 1 && chat.turnCount === 0) {
-          chat.messages[0].text = res.reply;
-          chat.usedReplies.add(res.reply);
-          renderChatUI();
-        }
-      } catch (_) {
-        // Silently keep the dynamic local opener
-      }
-    }
-
     window.swipeRightMatch = function() {
       if (!G || !currentCandidate) return;
       if (ghostTimer) { clearTimeout(ghostTimer); ghostTimer = null; }
@@ -1281,8 +1244,6 @@
         warnCount: 0,
         isPondChat: false,
         pondMember: null,
-        lastTopic: 'opener',
-        pendingTopic: 'opener',
         usedReplies: new Set([initialOpener]),
         ended: false,
         busy: false,
@@ -1293,11 +1254,6 @@
       document.getElementById('swipe-area').classList.remove('hidden');
       document.getElementById('chat-area').classList.remove('hidden');
       renderChatUI();
-
-      // If real AI is available, silently upgrade the opening to a 100% bespoke AI-crafted opener!
-      if (geminiApiKey || serverProxyAvailable) {
-        generateAiOpenerForMatch(G.activeChat);
-      }
     };
 
     window.abortChat = function() {
@@ -1350,8 +1306,6 @@
         warnCount: 0,
         isPondChat: true,
         pondMember: p,
-        lastTopic: 'post_sex',
-        pendingTopic: 'post_sex',
         usedReplies: p.usedReplies,
         ended: false,
         busy: false,
@@ -1515,7 +1469,6 @@
       return text;
     }
 
-    // ==================== LOCAL CANTONESE FALLBACK ENGINE ====================
     function smartCantoneseReplyEngine(rawText, chat) {
       const c = chat.candidate;
       const k = c.archKey;
@@ -1558,7 +1511,6 @@
         return { reply: pickUniqueReply(chat, ['哼，睇在你識認錯份上原諒你一次啦，下次唔好再咁講嘢 😒', '好啦好啦，知道你講笑啫。']), delta: 8, forceGhost: false };
       }
 
-      // Check Hidden Turn-on & Ick!
       if (c.ick && c.ick.re.test(t)) {
         return { reply: stylizeLocalText(c.ick.reaction, style), delta: -12, forceGhost: false };
       }
@@ -1636,17 +1588,28 @@
     }
 
     async function requestGeminiJson(fullPrompt) {
-      if (!geminiApiKey && serverProxyAvailable) {
-        const proxyRes = await fetch('/api/chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ prompt: fullPrompt, model: geminiModel })
-        });
-        if (!proxyRes.ok) {
-          serverProxyAvailable = false;
-          throw new Error('PROXY_UNAVAILABLE');
+      if (!geminiApiKey && canUseServerProxy()) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 14000);
+        try {
+          const proxyRes = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: controller.signal,
+            body: JSON.stringify({ prompt: fullPrompt, model: geminiModel })
+          });
+          if (!proxyRes.ok) {
+            proxyCooldownUntil = Date.now() + 3000;
+            throw new Error(`HTTP_${proxyRes.status}`);
+          }
+          proxyCooldownUntil = 0;
+          return await proxyRes.json();
+        } catch (err) {
+          if (!proxyCooldownUntil) proxyCooldownUntil = Date.now() + 3000;
+          throw err;
+        } finally {
+          clearTimeout(timer);
         }
-        return await proxyRes.json();
       }
 
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(geminiModel)}:generateContent?key=${encodeURIComponent(geminiApiKey)}`, {
@@ -1654,7 +1617,11 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           contents: [{ role: 'user', parts: [{ text: fullPrompt }] }],
-          generationConfig: { responseMimeType: 'application/json' }
+          generationConfig: {
+            responseMimeType: 'application/json',
+            maxOutputTokens: 220,
+            ...(geminiModel.startsWith('gemini-2.5') ? { thinkingConfig: { thinkingBudget: 0 } } : {})
+          }
         })
       });
       const data = await res.json().catch(() => ({}));
@@ -1668,18 +1635,18 @@
       const job = getJob();
       const house = getHousing();
       const isOwned = G.ownedHousingIds.includes(G.housingId);
-      const historyText = chat.messages.slice(-12).map(m => `${m.sender === 'me' ? '玩家' : c.name}: ${m.text}`).join('\n');
+      const historyText = chat.messages.slice(-8).map(m => `${m.sender === 'me' ? '玩家' : c.name}: ${m.text}`).join('\n');
 
       const sysPrompt = `你依家喺香港交友模擬遊戲入面扮演 ${c.name}（${c.age} 歲，${c.gender === 'female' ? '女生' : '男生'}，職業：${c.job}，性格原型：${c.type}，興趣：${c.hobby}）。
 【必須嚴格遵守你嘅專屬說話風格】：${c.speechStyle.promptRule}
 【隱藏開關】：如果玩家聊到「${c.turnOn.label}」，你會超開心（delta +12 至 +18）。
 【隱藏地雷】：如果玩家踩中「${c.ick.label}」，你會明顯反感扣分（delta -10 至 -18）。
 【目前狀態】：${chat.isPondChat ? `你同玩家已經開過房（共 ${chat.pondMember?.timesSlept || 1} 次），保持私訊聯絡中，暈船度 ${chat.pondMember?.attachment || 30}%。` : `啱啱 Match 傾計中，目前好感度 ${chat.affection}/100（達 45 先肯應約）。`}
-【玩家真實條件】：職業 ${job.name}（月薪 HK$${getSalary()}），住「${house.district}${isOwned ? '（自置物業）' : ''}」，${G.car === 'super' ? '揸頂級超跑' : G.car === 'benz' ? '揸歐系房車' : '無車'}。如果玩家吹水話住山頂但其實住黃大仙，你可以拆穿或質疑；如果真係住半山／山頂／九龍塘，拜金／KOL／名媛會特別加分。
+【玩家真實條件】：職業 ${job.name}（月薪 HK$${getSalary()}），住「${house.district}${isOwned ? '（自置物業）' : ''}」，${G.car === 'super' ? '揸頂級超跑' : G.car === 'benz' ? '揸歐系房車' : '無車'}。
 【規則】：
-1. 直接回應玩家最新一句，1-2 句為主，絕對唔好問非所答或重複之前講過嘅話。
-2. 嚴格分辨正負面情緒：玩家講無禮貌、粗口、人身攻擊、話你老或醜，必須用你嘅語氣即刻反擊扣分（delta -20 至 -35），嚴重就 forceGhost 設為 true。
-3. 只回傳純 JSON，不要加任何多餘文字：{"reply":"你的回覆","delta":整數,"forceGhost":布林值}`;
+1. 直接回應玩家最新一句，1-2 句為主，自然地道。
+2. 玩家講無禮貌、粗口、人身攻擊、話你老或醜，即刻反擊扣分（delta -20 至 -35），嚴重就 forceGhost 設為 true。
+3. 只回傳純 JSON：{"reply":"你的回覆","delta":整數,"forceGhost":布林值}`;
 
       const fullPrompt = `${sysPrompt}\n\n最近對話紀錄：\n${historyText}\n\n請只輸出 JSON：`;
       const parsed = await requestGeminiJson(fullPrompt);
@@ -1707,7 +1674,7 @@
       chat.messages.push({ sender: 'me', text, delta: 0 });
 
       let resp;
-      if (geminiApiKey || serverProxyAvailable) {
+      if (geminiApiKey || canUseServerProxy()) {
         chat.busy = true;
         renderChatUI();
         try {
@@ -1715,7 +1682,9 @@
         } catch (err) {
           if (geminiApiKey) {
             const meta = getModelMeta();
-            showToast(`⚠️ ${meta.short} 失敗：${formatFriendlyApiError(err.message)}（暫用本地引擎回覆）`, 'warn');
+            showToast(`⚠️ ${meta.short} 失敗：${formatFriendlyApiError(err.message)}`, 'warn');
+          } else {
+            showToast(`⏳ 雲端繁忙 (${err.message})，今句用本地引擎，下句會自動重連！`, 'warn');
           }
           resp = smartCantoneseReplyEngine(text, chat);
         } finally {
@@ -1763,7 +1732,7 @@
       const isAiActive = Boolean(geminiApiKey || serverProxyAvailable);
       aiBtn.textContent = geminiApiKey
         ? `🤖 ${meta.short}`
-        : (serverProxyAvailable ? `🤖 ${meta.short} (雲端)` : '🧠 本地引擎 · 換真AI');
+        : (serverProxyAvailable ? `🤖 極速雲端 AI` : '🧠 本地引擎 · 換真AI');
       aiBtn.className = isAiActive
         ? 'text-xs px-2.5 py-1.5 rounded-lg bg-emerald-950 border border-emerald-500/70 text-emerald-300 font-bold cursor-pointer'
         : 'text-xs px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-pink-500/60 text-pink-300 font-bold cursor-pointer';
