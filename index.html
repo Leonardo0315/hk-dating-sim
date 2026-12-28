@@ -95,19 +95,19 @@
 
   <!-- ==================== 2. GAME SCREEN ==================== -->
   <div id="game-screen" class="hidden flex-1 flex flex-col">
-    <header class="bg-zinc-950/95 border-b border-zinc-800 sticky top-0 z-30">
-      <div class="max-w-7xl mx-auto px-4 py-3 space-y-3">
+    <header class="bg-zinc-950/95 border-b border-zinc-800 lg:sticky lg:top-0 z-30">
+      <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 space-y-2 sm:space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5">
-            <span id="hud-avatar" class="text-2xl">😎</span>
-            <div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <span id="hud-job-title" class="font-black text-white text-sm sm:text-base">投行精英 Lv.1</span>
-                <span id="hud-ori-badge" class="text-[11px] px-2 py-0.5 rounded bg-pink-950 text-pink-300 border border-pink-700/50">直男/女</span>
-                <span id="hud-house-badge" class="text-[11px] px-2 py-0.5 rounded bg-zinc-800 text-amber-300 border border-zinc-700">🏠 住屋企</span>
-                <span id="hud-status-badge" class="hidden text-[11px] px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-700/50"></span>
+          <div class="flex items-center gap-2 min-w-0 flex-1">
+            <span id="hud-avatar" class="text-xl sm:text-2xl shrink-0">😎</span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span id="hud-job-title" class="font-black text-white text-xs sm:text-base leading-snug break-words">投行精英 Lv.1</span>
+                <span id="hud-ori-badge" class="text-[10px] sm:text-[11px] px-1.5 sm:px-2 py-0.5 rounded bg-pink-950 text-pink-300 border border-pink-700/50">直男/女</span>
+                <span id="hud-house-badge" class="text-[10px] sm:text-[11px] px-1.5 sm:px-2 py-0.5 rounded bg-zinc-800 text-amber-300 border border-zinc-700">🏠 住屋企</span>
+                <span id="hud-status-badge" class="hidden text-[10px] sm:text-[11px] px-1.5 sm:px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-700/50"></span>
               </div>
-              <div id="hud-time" class="text-xs text-zinc-400 font-mono">第 1 週（第 1 個月）· 月薪 $68,000</div>
+              <div id="hud-time" class="text-[11px] sm:text-xs text-zinc-400 font-mono">第 1 週（第 1 個月）· 月薪 $58,000</div>
             </div>
           </div>
           <div class="flex items-center gap-1.5 sm:gap-2">
@@ -176,7 +176,7 @@
               <div class="flex flex-wrap gap-1.5">
                 <button type="button" id="pool-normal" onclick="setPool('normal')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-pink-600 text-white cursor-pointer">📱 普通 App</button>
                 <button type="button" id="pool-kol" onclick="setPool('kol')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-400 cursor-pointer">📸 KOL 圈層</button>
-                <button type="button" id="pool-elite" onclick="setPool('elite')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-400 cursor-pointer">🥂 中環名媛會所</button>
+                <button type="button" id="pool-elite" onclick="setPool('elite')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-400 cursor-pointer">🥂 中環頂級私人會所</button>
               </div>
               <span id="pool-warning" class="text-[11px] text-amber-400"></span>
             </div>
@@ -380,7 +380,7 @@
 
     const JOBS = [
       { id: 'ib', cat: '金融／專業', name: '投行精英', salary: 58000, energy: 45, looksBonus: 15, charmBonus: 10, highStatus: true, perk: '高薪高花紅但常 OT', titles: ['Intern','Analyst','Associate','VP','Executive Director','Managing Director','Partner'], salaries: [58000,75000,98000,130000,175000,240000,330000] },
-      { id: 'doctor', cat: '醫療／公職／航空', name: '公立醫院醫生', salary: 64000, energy: 50, looksBonus: 12, charmBonus: 10, highStatus: true, perk: '醫療費半價', titles: ['Houseman','MO','Senior MO','Associate Consultant','Consultant','COS 部門主管','私家名醫'], salaries: [64000,82000,108000,140000,185000,240000,320000] },
+      { id: 'doctor', cat: '醫療／公職／航空', name: '公立醫院醫生', salary: 39000, energy: 50, looksBonus: 12, charmBonus: 10, highStatus: true, perk: '醫療費半價', titles: ['Houseman','MO','Senior MO','Associate Consultant','Consultant','COS 部門主管','私家名醫'], salaries: [39000,66000,98000,138000,185000,245000,320000] },
       { id: 'lawyer', cat: '金融／專業', name: '執業律師', salary: 54000, energy: 55, looksBonus: 10, charmBonus: 14, highStatus: true, perk: '賠償 8 折', titles: ['Trainee','Junior Associate','Associate','Senior Associate','Counsel','Partner','Managing Partner'], salaries: [54000,72000,95000,125000,165000,225000,310000] },
       { id: 'pilot', cat: '醫療／公職／航空', name: '民航機師', salary: 72000, energy: 60, looksBonus: 20, charmBonus: 10, highStatus: true, perk: '光環極高', titles: ['Cadet','Second Officer','First Officer','Senior FO','Captain','Training Captain','Chief Pilot'], salaries: [72000,92000,118000,148000,190000,235000,295000] },
       { id: 'engineer', cat: '金融／專業', name: '註冊工程師', salary: 38000, energy: 65, looksBonus: 4, charmBonus: 4, highStatus: false, perk: '穩定專業', titles: ['Graduate','Assistant Eng','Engineer','Senior Eng','Chartered Eng','Principal','Technical Director'], salaries: [38000,48000,62000,80000,105000,138000,180000] },
@@ -394,7 +394,7 @@
       { id: 'insurance', cat: '運動／銷售／創作', name: '保險理財顧問', salary: 25000, energy: 80, looksBonus: 8, charmBonus: 12, highStatus: false, perk: '人脈廣＋MDRT 獎金', titles: ['Agent','Senior Agent','MDRT','COT','TOT','區域總監','資深區域總監'], salaries: [25000,38000,58000,88000,130000,185000,265000] },
       { id: 'creator', cat: '運動／銷售／創作', name: '自由創作者', salary: 22000, energy: 85, looksBonus: 10, charmBonus: 10, highStatus: false, perk: '免影相費＋業配外快', titles: ['素人','微網紅','全職 KOL','人氣 YouTuber','十萬訂閱主','品牌主理人','頂流媒體老闆'], salaries: [22000,34000,52000,78000,115000,165000,240000] },
       { id: 'office', cat: '基層／白領', name: '普通白領', salary: 20000, energy: 75, looksBonus: 3, charmBonus: 4, highStatus: false, perk: '平衡開局', titles: ['Clerk','Officer','Senior Officer','Assistant Mgr','Manager','Senior Mgr','General Manager'], salaries: [20000,27000,36000,48000,66000,92000,135000] },
-      { id: 'blue', cat: '基層／白領', name: '藍領／外賣', salary: 16000, energy: 100, looksBonus: -6, charmBonus: -2, highStatus: false, perk: '體力怪獸', titles: ['外賣仔','學徒','技工','師傅','判頭','工程老闆','物流大亨'], salaries: [16000,22000,31000,45000,68000,105000,165000] }
+      { id: 'blue', cat: '基層／白領', name: '藍領／外賣', salary: 16000, energy: 100, looksBonus: -6, charmBonus: -2, highStatus: false, perk: '體力怪獸', titles: ['外賣專員','學徒','技工','師傅','判頭','工程老闆','物流大亨'], salaries: [16000,22000,31000,45000,68000,105000,165000] }
     ];
 
     const FLIRT_TRAITS = [
@@ -479,12 +479,12 @@
         id: 'sarcastic_tease', label: '😈 毒舌推拉串嘴',
         promptRule: '你鍾意用開玩笑、輕度串嘴、反話同推拉（push-pull）去撩人，聰明機智、嘴賤但唔係真係惡意，鍾意對方接得住你啲串嘴。',
         openers: [
-          '嘩，睇你個樣都似係啲好識氹人嘅海王／海后喎，老實講你同時傾緊幾個？😏',
+          '嘩，睇你個樣都似係啲好識氹人嘅{playboy}喎，老實講你同時傾緊幾個？😏',
           'Match 到你係我運氣好，定係你其實係右滑所有人嘅廣撒網專家呀？😂',
           '你張相 P 咗幾多成先？講真話我可能會加返啲分喎 😜',
           '睇你 Profile 好似好正經咁，其實私底下係咪勁反差、勁癲嗰種？',
           '俾個機會你用一句話令我記住你，如果講「食咗飯未」即刻扣 50 分 😏',
-          '係咪覺得自己好靚仔／好靚女先？咁有自信，講下你有咩本事啦～'
+          '係咪覺得自己好{goodLooking}先？咁有自信，講下你有咩本事啦～'
         ]
       },
       {
@@ -571,13 +571,13 @@
 
     const HIDDEN_TRAITS = {
       turnOns: [
-        { id: 'whisky', label: '威士忌／紅酒品酒', re: /(威士忌|whisky|whiskey|紅酒|burgundy|香檳|cocktail|雞尾酒|品酒|微醺)/i, praise: '嘩你居然都鍾意飲酒品酒！完全講中我心頭好 🥃' },
-        { id: 'cats', label: '貓奴／小動物', re: /(貓|狗|寵物|主子|cat|dog|pet|毛孩)/i, praise: '天呀你都有養寵物／鍾意小動物？！即刻好感度爆燈 🐱✨' },
-        { id: 'travel', label: '日本旅行／滑雪', re: /(日本|東京|大阪|京都|滑雪|二世古|旅行|飛|travel|japan|ski)/i, praise: '講起去日本同旅行我就雙眼發光！下次不如一齊飛？✈️' },
-        { id: 'music', label: 'Live Music／黑膠／演唱會', re: /(音樂|歌|concert|演唱會|黑膠|live|jazz|聽歌|band)/i, praise: '估唔到我哋音樂品味咁夾喎！好想同你一齊去聽 Live 🎧' },
-        { id: 'foodie', label: '隱世美食／Omakase／咖啡', re: /(omakase|手沖|cafe|咖啡|拉麵|燒肉|食好西|私房菜|甜品|brunch)/i, praise: '你真係識食！講到我都流晒口水，今晚帶我去食啦 😋' },
-        { id: 'fitness', label: '行山／健身／跑步', re: /(gym|操肌|跑步|行山|瑜珈|yoga|hyrox|游水|運動|fit)/i, praise: '有做開運動咁自律真係超加分！身體同精神狀態都唔同啲 💪' },
-        { id: 'film', label: '睇戲／攝影／展覽', re: /(電影|睇戲|菲林|影相|攝影|展覽|西九|a24|王家衛)/i, praise: '嘩你都鍾意電影同影相？！喺香港搵到同頻嘅人好難得 🎞️' }
+        { id: 'whisky', label: '威士忌／紅酒品酒', casual: '品酒同搵隱世酒吧', re: /(威士忌|whisky|whiskey|紅酒|burgundy|香檳|cocktail|雞尾酒|品酒|微醺)/i, praise: '嘩你居然都鍾意飲酒品酒！完全講中我心頭好 🥃' },
+        { id: 'cats', label: '貓奴／小動物', casual: '吸貓同玩小動物', re: /(貓|狗|寵物|主子|cat|dog|pet|毛孩)/i, praise: '天呀你都有養寵物／鍾意小動物？！即刻好感度爆燈 🐱✨' },
+        { id: 'travel', label: '日本旅行／滑雪', casual: '飛去日本旅行滑雪', re: /(日本|東京|大阪|京都|滑雪|二世古|旅行|飛|travel|japan|ski)/i, praise: '講起去日本同旅行我就雙眼發光！下次不如一齊飛？✈️' },
+        { id: 'music', label: 'Live Music／黑膠／演唱會', casual: '聽 Live Music 同睇演唱會', re: /(音樂|歌|concert|演唱會|黑膠|live|jazz|聽歌|band)/i, praise: '估唔到我哋音樂品味咁夾喎！好想同你一齊去聽 Live 🎧' },
+        { id: 'foodie', label: '隱世美食／Omakase／咖啡', casual: '周圍搵隱世美食同飲手沖啡', re: /(omakase|手沖|cafe|咖啡|拉麵|燒肉|食好西|私房菜|甜品|brunch)/i, praise: '你真係識食！講到我都流晒口水，今晚帶我去食啦 😋' },
+        { id: 'fitness', label: '行山／健身／跑步', casual: '做運動操 Fit 同行山', re: /(gym|操肌|跑步|行山|瑜珈|yoga|hyrox|游水|運動|fit)/i, praise: '有做開運動咁自律真係超加分！身體同精神狀態都唔同啲 💪' },
+        { id: 'film', label: '睇戲／攝影／展覽', casual: '睇獨立電影同影相', re: /(電影|睇戲|菲林|影相|攝影|展覽|西九|a24|王家衛)/i, praise: '嘩你都鍾意電影同影相？！喺香港搵到同頻嘅人好難得 🎞️' }
       ],
       icks: [
         { id: 'aa', label: '最憎 AA 制斤斤計較', re: /(aa制|aa呀|夾錢|各付各|自己俾|好貴呀|慳錢)/i, reaction: '吓……一開頭就講 AA 制同慳錢，老實講有啲掃興同扣分喎 😒' },
@@ -589,30 +589,52 @@
 
     const FEMALE_NAMES = ['Chloe','Rachel','Yuki','Hailey','Mandy','Ceci','Wing','Hebe','Zoe','Kay','Natalie','Sonia','Vicky','Tiffany','Ashley','Bella','Gigi','Michelle'];
     const MALE_NAMES = ['Anson','Marcus','Ethan','Julian','Kevin','Leo','Jason','Terrence','Derek','Kelvin','Adrian','Lucas','Justin','Ryan','Ivan','Nathan'];
-    const CANDIDATE_JOBS = ['設計顧問','PR 公關','空姐','瑜伽導師','品牌經理','私募分析師','策展人','醫美顧問','自由攝影師','建築師','律師','投行分析師','廣告創意總監','時裝買手'];
+
+    // 按年齡段與性別合理配對職業，避免出現「男空姐」或「19歲總監」
+    function getCandidateJob(age, gender) {
+      if (age <= 23) {
+        return pick(gender === 'female'
+          ? ['大學生','實習生','兼職 Model','精品咖啡師','KOL 新人','自由攝影師','設計系畢業生']
+          : ['大學生','實習生','兼職 Model','精品咖啡師','KOL 新人','自由攝影師','健身助教']);
+      }
+      if (age <= 32) {
+        return pick(gender === 'female'
+          ? ['空姐','PR 公關','瑜伽導師','投行分析師','設計顧問','執業律師','醫美顧問','品牌經理','時裝買手','自由攝影師']
+          : ['空少','PR 公關','健身教練','投行分析師','設計顧問','執業律師','軟件工程師','品牌經理','建築師','自由攝影師']);
+      }
+      return pick(gender === 'female'
+        ? ['廣告創意總監','私募董事','建築師','執業大狀','品牌主理人','策展人','醫美診所合夥人','高級私人銀行家']
+        : ['廣告創意總監','私募董事','建築師','執業大狀','品牌主理人','策展人','診所合夥人','基金經理']);
+    }
+
+    function getArchetypeLabel(archKey, gender) {
+      if (archKey === 'cold') return gender === 'female' ? '高冷挑剔港女型' : '高冷挑剔男神型';
+      if (archKey === 'elite') return gender === 'female' ? '頂級名媛' : '中環富二代';
+      return ARCHETYPES[archKey]?.type || '未知對象';
+    }
 
     const ARCHETYPES = {
       artsy: {
         key: 'artsy', type: '文青感性型', avatar: '🎞️', baseAff: 22, picky: 10, scammer: false,
-        hobby: '去西九睇展、油麻地睇獨立電影同飲手沖啡',
-        preferredStyles: ['artsy_pretentious', 'soft_poetic', 'central_mix', 'mysterious_vibe'],
+        hobby: '睇獨立電影、飲手沖咖啡同去西九行展覽',
+        preferredStyles: ['artsy_pretentious', 'soft_poetic', 'mysterious_vibe', 'central_mix'],
         rounds: [
           {
-            prompt: '講起電影，你最近有冇睇過邊套戲係睇完會令你諗好多嘢？🎬',
+            prompt: '最近好想搵個同頻嘅人靜靜地睇套王家衛，再去飲杯手沖咖啡。你平時鍾意睇咩類型電影？🎞️',
             options: [
-              { text: '最近重溫咗王家衛，每次睇都覺得香港嘅夜晚特別有味道。', delta: 15, reply: '天呀！你居然鍾意王家衛！我覺得識欣賞呢種孤獨感嘅人好少見 🥺' },
-              { text: '我平時睇商業片多啲，但如果你推介文藝片我好樂意陪你睇。', delta: 8, reply: '哈哈都幾有誠意喎，咁下次我揀戲，你負責請食爆谷？' },
-              { text: '睇戲好悶㗎喎，不如直接去酒店睇 Netflix 仲實際啦 😏', delta: -14, reply: 'Netflix and chill 呢招十年前已經 out 咗啦，有啲油膩喎…' },
-              { text: '睇文藝片嗰啲全部都係扮嘢怪，唔明有咩好睇。', delta: -22, reply: '咁你啱啱係咪唔小心右滑咗？唔夾就唔好勉強傾啦 👋', forceGhost: true }
+              { text: '最近重溫咗《花樣年華》，每次睇都覺得香港嘅夜晚特別有味道。', delta: 16, reply: '天呀！你竟然都鍾意《花樣年華》！呢種浪漫好難得遇到共鳴 ✨' },
+              { text: '我平時睇商業片多啲，但如果你推介文藝片我好樂意陪你睇。', delta: 10, reply: '肯為對方了解新嘢已經好加分啦～下次帶你入坑！' },
+              { text: '文藝片太悶啦，睇到瞓著，不如直接去酒吧飲醉算。', delta: -12, reply: '哦……咁我哋品味可能爭得幾遠喎 😅' },
+              { text: '睇呢啲撚嘢扮文青，悶到嘔啦。', delta: -35, reply: '講嘢咁冇質素仲爆粗？唔好浪費大家時間，Bye！', forceGhost: true }
             ]
           },
           {
-            prompt: '其實玩 Dating App 玩到有啲攰，好多人都係玩玩下。你上嚟係想搵啲咩關係？',
+            prompt: '如果週末有半日空檔，你會想點樣過先覺得最療癒？☕',
             options: [
-              { text: '唔想太急定義，最緊要相處舒服、有感覺，今晚不如出嚟飲杯嘢慢慢傾？', delta: 15, reply: '呢句講得幾舒服，唔會好大壓力。好呀，睇下你約邊度啦 😊' },
-              { text: '隨緣啦，識多個傾得埋嘅朋友都好。', delta: 6, reply: '嗯，順其自然都係最輕鬆嘅。' },
-              { text: '老實講大家都係成年人，各取所需最直接啦。', delta: -12, reply: '至少你夠坦白，不過我需要有情感交流先得。' },
-              { text: '梗係搵人免費陪瞓啦，唔通真係搵真愛咩？', delta: -30, reply: '噁心，拜拜！', forceGhost: true }
+              { text: '搵間隱世 Cafe 坐一個下午，唔趕時間、慢慢傾計。', delta: 15, reply: '完全係我理想中嘅週末！開始好想快啲見到你真人 🌙' },
+              { text: '去西九海濱吹風睇日落，順便影幾張菲林相。', delta: 12, reply: '好有畫面感喎，我都好鍾意西九嘅日落！' },
+              { text: '留喺屋企打機訓覺囉，行出街好攰。', delta: -8, reply: '都係嘅，各有各生活方式啦。' },
+              { text: '直接去開房最療癒啦，使乜行來行去。', delta: -24, reply: '未見過面就咁油膩？即刻 Unmatch！', forceGhost: true }
             ]
           }
         ]
@@ -718,7 +740,7 @@
             options: [
               { text: '好呀，去邊都無所謂，最緊要見到你！', delta: 18, reply: '嘻嘻，快啲約我啦，今晚唔見不散！（暗喜）' },
               { text: '唔去尖沙咀啦，去我揀嘅酒店或者餐廳好啲。', delta: 12, reply: '都得呀，總之快啲見到你真人就得～' },
-              { text: '你咁熱情，唔會係美容雞或者倫敦金騙徒掛？', delta: -18, reply: '吓！點解你咁諗我呀，我真係真心想識你㗎嘛 🥺' },
+              { text: '你咁熱情，唔會係美容局或者倫敦金騙徒掛？', delta: -18, reply: '吓！點解你咁諗我呀，我真係真心想識你㗎嘛 🥺' },
               { text: '死開啦死騙子！', delta: -35, reply: '封鎖你！', forceGhost: true }
             ]
           }
@@ -748,14 +770,24 @@
           {
             prompt: '呢個圈子好細，我最重視嘅係低調同分寸感。你點睇？',
             options: [
-              { text: '絕對明白，咩場合做咩事，私下開心但絕不張揚，呢個係基本修養。', delta: 16, reply: '非常好，聽完你呢句放心晒。今晚安排下見面啦 ✨' },
-              { text: '（順勢提及名車接送與住區地段）', dynamic: 'car_flex' },
-              { text: '咁神秘做咩？一齊出去威下影相放 IG 唔好咩？', delta: -18, reply: '如果你係想借我炫耀，咁我哋唔使再傾落去。' },
-              { text: '扮晒上流社會，其實咪又係靠屋企。', delta: -35, reply: '保安會請你離開名單，再見。', forceGhost: true }
+              { text: '（自信展示你嘅職業與實力）', dynamic: 'job_flex' },
+              { text: '完全同意，真正識享受生活嘅人唔需要周圍張揚。', delta: 16, reply: '好欣賞你嘅通透同格調。今晚有時間去私人會所飲杯 Burgundy？🍷' },
+              { text: '（亮出你嘅車同住區）', dynamic: 'car_flex' },
+              { text: '扮晒上流，咪又係普通人一個。', delta: -35, reply: '唔同層次無謂勉強交流，請便。', forceGhost: true }
             ]
           }
         ]
       }
+    };
+
+    const ICEBREAKER_ROUND = {
+      prompt: '',
+      options: [
+        { text: 'Haha 多謝！你張相都幾有型喎，平時放假多數點過？', delta: 10, reply: '算你有眼光啦～我平時放假鍾意搵啲舒服嘅地方 chill 下或者周圍去食好西！' },
+        { text: '唔兜圈啦，睇完你 Profile 覺得幾夾，今晚定週末得閒飲杯嘢？', delta: 12, reply: '咁爽快呀？OK 喎，睇下你傾落有冇料到先 😏' },
+        { text: '（大方講出真實職業與住區）', dynamic: 'job_flex' },
+        { text: '食咗飯未呀？做緊咩呀？', delta: -8, reply: '又係「食咗飯未」……呢句真係有啲乾聊喎，換個有趣啲嘅話題啦 🥱' }
+      ]
     };
 
     const EXTRA_ROUNDS = [
@@ -1305,20 +1337,32 @@
       const job = getJob();
       const house = getHousing();
       const pName = G?.playerName || '你';
+      const playboy = G?.gender === 'female' ? '海后' : '海王';
+      const goodLooking = G?.gender === 'female' ? '靚女' : '靚仔';
       const contextualOpeners = [];
 
-      if (Math.random() < 0.45) {
+      // 高冷型嚴格保持惜字如金，絕不出現熱情語氣
+      if (style.id === 'cold_short') {
+        if (house.tier >= 5) contextualOpeners.push(`住${house.short}。起碼唔使搭車去山旮旯。你做邊行？`);
+        if (G.car === 'super') contextualOpeners.push(`架車幾靚。希望你本人唔好得個殼。`);
+        if (Math.random() < 0.35) contextualOpeners.push(`${pName}？見你順眼先 Like，唔好第一句就講廢話。`);
+        if (contextualOpeners.length && Math.random() < 0.5) return pick(contextualOpeners);
+        return pick(style.openers);
+      }
+
+      if (Math.random() < 0.35) {
         if (style.id === 'abc_chinglish') contextualOpeners.push(`hey ${pName}! omg ur profile is lowkey a vibe ✨ what do u usually do on weekends 呀？`);
-        else if (style.id === 'cold_short') contextualOpeners.push(`${pName}？見你順眼先 Like，唔好第一句就講廢話。`);
+        else if (style.id === 'busy_boss') contextualOpeners.push(`Hi ${pName}，見你 Profile 幾出眾，平時喺邊區活動多？`);
         else contextualOpeners.push(`Hi ${pName}～見你 Profile 幾有型喎，平時放假最鍾意做咩呀？😏`);
       }
 
       if (house.tier >= 5) {
         if (style.id === 'abc_chinglish') contextualOpeners.push(`wait ${pName}, u live in ${house.short}?! omg rich kid vibe 😂 drinks tonight?`);
-        else if (style.id === 'cold_short') contextualOpeners.push(`住${house.short}。起碼唔使搭車去山旮旯。你平時做咩？`);
         else contextualOpeners.push(`嘩 ${pName} 見你 Profile 寫住${house.short}喎！你平時放假係咪都係中環出沒多呀？🥂`);
       } else if (house.tier === 1 && (candidate.archKey === 'golddigger' || candidate.archKey === 'elite' || candidate.archKey === 'kol')) {
-        contextualOpeners.push(`Hi ${pName}～見你幾順眼，不過你住${house.short}會唔會好遠呀？我平時好少入嗰邊喎 😅`);
+        contextualOpeners.push(style.id === 'abc_chinglish'
+          ? `hey ${pName}, lowkey cute pic, but ${house.short} is kinda far from Central tho 😅`
+          : `Hi ${pName}～見你幾順眼，不過你住${house.short}會唔會好遠呀？我平時好少入嗰邊喎 😅`);
       }
 
       if (G.car === 'super') {
@@ -1331,14 +1375,13 @@
         else if (style.id === 'sarcastic_tease') contextualOpeners.push(`${job.name}喎，係咪好似劇集咁成日 OT 到凌晨先得閒覆機呀？😏`);
       }
 
-      if (Math.random() < 0.35) {
-        contextualOpeners.push(`Hi～我係${candidate.job}，平時最愛${candidate.turnOn.label}！你呢，有冇啲咩一講起就會兩眼發光嘅興趣？`);
-      }
+      const rawOpener = (contextualOpeners.length && Math.random() < 0.45)
+        ? pick(contextualOpeners)
+        : pick(style.openers);
 
-      if (contextualOpeners.length && Math.random() < 0.45) {
-        return pick(contextualOpeners);
-      }
-      return pick(style.openers);
+      return rawOpener
+        .replace(/\{playboy\}/g, playboy)
+        .replace(/\{goodLooking\}/g, goodLooking);
     }
 
     function renderCandidateCard() {
@@ -1366,14 +1409,16 @@
     }
 
     function drawCandidate() {
-      if (!G || G.gameOver) return;
-      let targetGender;
-      if (G.orientation === 'gay') targetGender = G.gender;
-      else if (G.orientation === 'bi') targetGender = Math.random() < 0.5 ? 'male' : 'female';
-      else targetGender = G.gender === 'male' ? 'female' : 'male';
+      if (!G) return;
+      let targetGender = 'female';
+      if (G.orientation === 'straight') targetGender = G.gender === 'male' ? 'female' : 'male';
+      else if (G.orientation === 'gay') targetGender = G.gender;
+      else targetGender = Math.random() < 0.5 ? 'female' : 'male';
 
-      const namePool = targetGender === 'female' ? FEMALE_NAMES : MALE_NAMES;
-      const pickedName = pick(namePool);
+      const rawNamePool = targetGender === 'female' ? FEMALE_NAMES : MALE_NAMES;
+      const pNameLower = (G.playerName || '').trim().toLowerCase();
+      const filteredNames = rawNamePool.filter(n => !pNameLower || (!pNameLower.includes(n.toLowerCase()) && !n.toLowerCase().includes(pNameLower)));
+      const pickedName = pick(filteredNames.length ? filteredNames : rawNamePool);
 
       let minAge = 18, maxAge = 45;
       if (G.ageFilter === '18-24') { minAge = 18; maxAge = 24; }
@@ -1381,7 +1426,7 @@
       else if (G.ageFilter === '33-45') { minAge = 33; maxAge = 45; }
       const age = minAge + Math.floor(Math.random() * (maxAge - minAge + 1));
 
-      const job = pick(CANDIDATE_JOBS);
+      const job = getCandidateJob(age, targetGender);
       // 寫實騙徒機率：由 16.7% 大幅調低至 4%
       let archKey = Math.random() < 0.04 ? 'scammer' : pick(['artsy','golddigger','direct','cold','sporty']);
       let mult = 1;
@@ -1389,9 +1434,15 @@
       else if (G.pool === 'elite') { archKey = 'elite'; mult = 5; }
 
       const arch = ARCHETYPES[archKey];
-      const styleId = (Math.random() < 0.7 && arch.preferredStyles)
-        ? pick(arch.preferredStyles)
-        : pick(SPEECH_STYLES).id;
+      // 35 歲以上避開過度年輕嘅 MK 潮語／軟萌新手語氣，更貼合真實年齡感
+      let candidateStyles = (Math.random() < 0.7 && arch.preferredStyles)
+        ? [...arch.preferredStyles]
+        : SPEECH_STYLES.map(s => s.id);
+      if (age >= 35) {
+        const matureStyles = candidateStyles.filter(id => id !== 'local_mk' && id !== 'sweet_clingy');
+        candidateStyles = matureStyles.length ? matureStyles : ['busy_boss', 'central_mix', 'cold_short', 'artsy_pretentious', 'mysterious_vibe'];
+      }
+      const styleId = pick(candidateStyles);
       const speechStyle = SPEECH_STYLES.find(s => s.id === styleId) || SPEECH_STYLES[0];
       const turnOn = pick(HIDDEN_TRAITS.turnOns);
       const ick = pick(HIDDEN_TRAITS.icks);
@@ -1402,7 +1453,7 @@
       currentCandidate = {
         id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         name: pickedName, age, job, gender: targetGender,
-        archKey: arch.key, type: arch.type, avatar: arch.avatar,
+        archKey: arch.key, type: getArchetypeLabel(arch.key, targetGender), avatar: arch.avatar,
         hobby: arch.hobby, baseAff: arch.baseAff, picky: arch.picky,
         scammer: arch.scammer, mult,
         speechStyle, turnOn, ick, flirtTrait,
@@ -1443,7 +1494,7 @@
         usedReplies: [initialOpener],
         ended: false,
         busy: false,
-        rounds: [...arch.rounds, ...EXTRA_ROUNDS],
+        rounds: [ICEBREAKER_ROUND, ...arch.rounds, ...EXTRA_ROUNDS],
         messages: [{ sender: 'them', text: initialOpener, delta: 0 }]
       };
       // Match 後隱藏篩選與刷卡區，避免手機畫面過長及誤觸洗走聊天室
@@ -1791,10 +1842,11 @@
       }
 
       const delta = hasPlayfulCue ? 9 : (t.length >= 8 ? 7 : 5);
+      const casualHobby = c.turnOn.casual || c.turnOn.label;
       const fallbackByStyle = {
-        abc_chinglish: [`haha love that vibe tbh ✨ btw what do u think about ${c.turnOn.label}?`, `lowkey interesting! u seem way cooler than most people on here ngl 😏`],
-        central_mix: [`聽落幾 chill 喎～其實我最近好迷${c.turnOn.label}，你有冇興趣呀？`, `haha 你講嘢幾有 point 喎，同你 catch up 應該會好開心 ✨`],
-        local_mk: [`笑死，你講嘢幾有自己風格喎！平時有冇玩開${c.turnOn.label}呀？`, `幾 Firm 喎你，講多啲關於你自己聽下啦！`],
+        abc_chinglish: [`haha love that vibe tbh ✨ btw are u into ${casualHobby} 呀?`, `lowkey interesting! u seem way cooler than most people on here ngl 😏`],
+        central_mix: [`聽落幾 chill 喎～其實我最近好迷${casualHobby}，你有冇興趣呀？`, `haha 你講嘢幾有 point 喎，同你 catch up 應該會好開心 ✨`],
+        local_mk: [`笑死，你講嘢幾有自己風格喎！平時有冇鍾意${casualHobby}呀？`, `幾 Firm 喎你，講多啲關於你自己聽下啦！`],
         cold_short: [`嗯，算你有啲想法。`, `幾好。繼續講。`],
         sarcastic_tease: [`嘩講得咁好聽，你係咪對個個 Match 都係咁講㗎？😏`, `唔錯喎，比我預期中聰明少少～`],
         sweet_clingy: [`嘩同你傾計好舒服呀 🥰 你平時係咪都咁識氹人開心㗎？`, `好得意呀你～越傾越想快啲見到你真人添 ✨`],
@@ -2114,7 +2166,7 @@
       if (hotelId === 'home' && G.pond.length >= 2 && Math.random() < ((G.pond.length - 1) * 0.08)) {
         const victim = G.pond.shift();
         G.rep = clamp(G.rep - 35); G.san = clamp(G.san - 20);
-        addLog('💥 主場穿幫！', `${victim?.name || '舊相好'} 喺廁所發現別人橡筋，修羅場爆破，聲譽 -35！`, 'text-rose-400');
+        addLog('💥 主場穿幫！', `${victim?.name || '舊相好'} 喺屋企發現陌生牙刷同第二支香水，修羅場爆破，聲譽 -35！`, 'text-rose-400');
         showToast('💥 主場穿幫！修羅場爆破！', 'bad');
         finishDate(fromPond);
         return;
