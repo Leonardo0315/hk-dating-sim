@@ -29,21 +29,25 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
+  <!-- FLOATING TOAST (Always visible on mobile & desktop) -->
+  <div id="toast-banner" onclick="this.classList.add('hidden')"
+    class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-[60] w-[92%] max-w-lg rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold border break-words shadow-2xl cursor-pointer"></div>
+
   <!-- ==================== 1. SETUP SCREEN ==================== -->
   <div id="setup-screen" class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
     <header class="text-center space-y-2 border-b border-zinc-800 pb-5">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pink-950/80 border border-pink-700/50 text-pink-300 text-xs font-bold">
-        <span>🇭🇰</span> 12 種港式語氣 AI · 動態獨立開場白 · 香港分區租買樓 · 魚塘私訊
+        <span>🇭🇰</span> 12 種港式語氣 AI · 動態獨立開場白 · 香港分區租買樓 · 自動存檔
       </div>
       <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white">
         海王經濟學：<span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-400 via-rose-500 to-amber-400">香港 Dating App 模擬器</span>
       </h1>
       <p class="text-zinc-400 text-sm max-w-2xl mx-auto">
-        由黃大仙打拼到山頂獨立屋，面對 12 種截然不同語氣嘅香港對象（ABC Chinglish、中英夾雜、高冷、毒舌、貼地潮語）。好感度達 <strong class="text-amber-400">45</strong> 即可邀約開房！
+        由黃大仙打拼到山頂獨立屋，面對 12 種截然不同語氣嘅香港對象（ABC Chinglish、中英夾雜、高冷、毒舌、貼地潮語）。好感度達 <strong class="text-amber-400">60</strong> 即可邀約開房！
       </p>
       <div class="pt-1">
         <button type="button" onclick="openApiModal()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-500/50 text-emerald-300 text-xs font-bold cursor-pointer transition">
-          <span>🤖</span> AI 引擎設定（Gemini Helium / Neon 攻略）
+          <span>🤖</span> AI 引擎設定（雲端極速 AI）
         </button>
       </div>
     </header>
@@ -99,12 +103,15 @@
               <div id="hud-time" class="text-xs text-zinc-400 font-mono">第 1 週（第 1 個月）· 月薪 $68,000</div>
             </div>
           </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="nextWeek()" class="px-4 py-2 rounded-xl font-black text-xs sm:text-sm grad-gold text-zinc-950 shadow cursor-pointer">
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <button type="button" onclick="nextWeek()" class="px-3.5 py-2 rounded-xl font-black text-xs sm:text-sm grad-gold text-zinc-950 shadow cursor-pointer">
               ⏭️ 下一週
             </button>
-            <button type="button" onclick="openEndingModal('金盆洗手／主動退場')" class="px-3 py-2 rounded-xl font-bold text-xs sm:text-sm bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 cursor-pointer">
-              🧾 結算退場
+            <button type="button" onclick="openEndingModal('金盆洗手／主動退場')" class="px-2.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 cursor-pointer">
+              🧾 結算
+            </button>
+            <button type="button" onclick="confirmRestartGame()" title="清除存檔重新開局" class="px-2.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-zinc-900 hover:bg-rose-950 text-zinc-400 hover:text-rose-200 border border-zinc-700 cursor-pointer">
+              🔄 新局
             </button>
           </div>
         </div>
@@ -148,8 +155,6 @@
 
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
       <section class="lg:col-span-8 space-y-4">
-        <div id="toast-banner" class="hidden rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold border break-words"></div>
-
         <div class="grid grid-cols-4 gap-2 glass-panel p-1.5 rounded-2xl">
           <button type="button" id="tab-dating" onclick="switchTab('dating')" class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-black grad-tinder text-white cursor-pointer">🔥 刷卡約會</button>
           <button type="button" id="tab-pond" onclick="switchTab('pond')" class="tab-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold text-zinc-400 hover:text-white cursor-pointer">🐟 魚塘 (0)</button>
@@ -159,7 +164,7 @@
 
         <!-- TAB 1: DATING -->
         <div id="view-dating" class="space-y-4">
-          <div class="glass-panel rounded-2xl p-3 space-y-2.5">
+          <div id="dating-filters" class="glass-panel rounded-2xl p-3 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex flex-wrap gap-1.5">
                 <button type="button" id="pool-normal" onclick="setPool('normal')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-pink-600 text-white cursor-pointer">📱 普通 App</button>
@@ -168,7 +173,6 @@
               </div>
               <span id="pool-warning" class="text-[11px] text-amber-400"></span>
             </div>
-            <!-- Age Filter -->
             <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-zinc-800/80">
               <span class="text-[11px] font-bold text-zinc-400 mr-1">🎂 年齡篩選：</span>
               <button type="button" id="age-all" onclick="setAgeFilter('all')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-zinc-950 cursor-pointer">全部 (18-45)</button>
@@ -181,7 +185,7 @@
           <div id="swipe-area" class="glass-panel rounded-3xl p-5 flex justify-center"></div>
 
           <!-- CHAT AREA -->
-          <div id="chat-area" class="hidden glass-panel rounded-3xl p-5 space-y-3 anim-pop">
+          <div id="chat-area" class="hidden glass-panel rounded-3xl p-4 sm:p-5 space-y-3 anim-pop">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3">
               <div class="flex items-center gap-2.5">
                 <span id="chat-avatar" class="text-2xl">💬</span>
@@ -194,7 +198,7 @@
                   <div class="text-xs text-zinc-400 mt-0.5">
                     好感：<span id="chat-affection" class="font-mono font-bold text-pink-400">0/100</span>
                     · 情緒：<span id="chat-mood" class="font-bold text-zinc-200">🙂 觀望中</span>
-                    · <span id="chat-goal-hint">達 <strong class="text-amber-400">45</strong> 可約開房</span>
+                    · <span id="chat-goal-hint">達 <strong class="text-amber-400">60</strong> 可約開房</span>
                   </div>
                 </div>
               </div>
@@ -205,16 +209,13 @@
               </div>
             </div>
 
-            <!-- AI Upgrade Tip Bar -->
             <div id="chat-ai-tip-bar" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-[11px] text-emerald-200">
-              <span>💡 接上 Vercel／免費 <strong>Gemini Helium</strong> 後，12 種語氣同對話會由真 AI 100% 即場演繹！</span>
+              <span>💡 接上 Vercel／免費 <strong>Gemini</strong> 後，12 種語氣同對話會由真 AI 100% 即場演繹！</span>
               <button type="button" onclick="openApiModal()" class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-black cursor-pointer">設定</button>
             </div>
 
-            <!-- Messages -->
-            <div id="chat-messages" class="space-y-2.5 max-h-[340px] overflow-y-auto pr-1 text-sm"></div>
+            <div id="chat-messages" class="space-y-2.5 max-h-[360px] overflow-y-auto pr-1 text-sm"></div>
 
-            <!-- Free-Text Input -->
             <div id="chat-freetext-wrap" class="pt-2.5 border-t border-zinc-800/90 space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <span id="chat-engine-label" class="text-xs font-black text-pink-400">✍️ 自由打字傾計（廣東話 / Chinglish / 英文皆可）</span>
@@ -227,12 +228,11 @@
               </form>
             </div>
 
-            <!-- Quick Contextual Cantonese Suggestions -->
             <div id="chat-branch-options" class="space-y-2 pt-1"></div>
 
             <button id="chat-invite-btn" type="button" onclick="inviteFromActiveChat()"
               class="hidden w-full py-3 rounded-xl font-black text-sm grad-gold text-zinc-950 shadow-lg cursor-pointer">
-              🏨 好感度達標（≥45）！立即邀約並選擇開房場地
+              🏨 好感度達標（≥60）！立即邀約並選擇開房場地
             </button>
           </div>
         </div>
@@ -281,7 +281,7 @@
       </section>
 
       <aside class="lg:col-span-4 flex flex-col gap-4">
-        <div class="glass-panel rounded-3xl p-4 flex-1 flex flex-col min-h-[360px] max-h-[680px]">
+        <div class="glass-panel rounded-3xl p-4 flex-1 flex flex-col min-h-[320px] max-h-[680px]">
           <div class="flex items-center justify-between border-b border-zinc-800 pb-3 mb-3">
             <h2 class="font-black text-sm text-pink-400">📰 香港海王即時動態 / THREADS 熱話</h2>
             <span class="text-[10px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-400">LIVE</span>
@@ -336,7 +336,7 @@
         <div id="end-achievements" class="flex flex-wrap gap-2"></div>
       </div>
       <div class="flex justify-center pt-2">
-        <button type="button" onclick="location.reload()" class="px-8 py-3 rounded-2xl font-black grad-tinder text-white shadow-lg cursor-pointer">
+        <button type="button" onclick="clearSavedGame(); location.reload();" class="px-8 py-3 rounded-2xl font-black grad-tinder text-white shadow-lg cursor-pointer">
           🔄 重新開局刷紀錄
         </button>
       </div>
@@ -347,12 +347,13 @@
     const clamp = (v, min = 0, max = 100) => Math.max(min, Math.min(max, Math.round(v)));
     const fmt = (n) => '$' + Math.round(n).toLocaleString('en-US');
     const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-    const INVITE_THRESHOLD = 45;
+    const INVITE_THRESHOLD = 60;
+    const SAVE_KEY = 'hk_dating_sim_save_v2';
 
     const AI_MODELS = [
-      { id: 'gemini-2.5-flash-lite', label: '⚡ Gemini 2.5 Flash-Lite（極速免費推薦 · 1 秒回）', short: 'Flash-Lite', paid: false },
-      { id: 'gemini-2.5-flash', label: '✨ Gemini 2.5 Flash（自然廣東話 · 自動降級）', short: '2.5 Flash', paid: false },
-      { id: 'gemini-2.0-flash', label: '🚀 Gemini 2.0 Flash（高頻穩定備用）', short: '2.0 Flash', paid: false }
+      { id: 'gemini-3.5-flash-lite', label: '⚡ Gemini 3.5 Flash-Lite（極速免費推薦）', short: '3.5 Lite', thinkingLevel: 'MINIMAL' },
+      { id: 'gemini-helium', label: '✨ Gemini Helium（超自然廣東話）', short: 'Helium', thinkingLevel: 'MINIMAL' },
+      { id: 'gemini-3.8-flash', label: '🚀 Gemini 3.8 Flash（高質備用）', short: '3.8 Flash', thinkingLevel: 'LOW' }
     ];
 
     function escapeHtml(str) {
@@ -676,15 +677,15 @@
         ]
       },
       scammer: {
-        key: 'scammer', type: '熱情對象', avatar: '💖', baseAff: 32, picky: 0, scammer: true,
+        key: 'scammer', type: '熱情對象', avatar: '💖', baseAff: 34, picky: 0, scammer: true,
         hobby: '行街、扮投資專家同約人上尖沙咀樓上舖',
         preferredStyles: ['sweet_clingy', 'straight_shooter', 'central_mix'],
         rounds: [
           {
             prompt: '唔好喺度拖啦，我朋友喺尖沙咀有間好正嘅私人地方，今晚一齊去飲嘢傾計好唔好？🥰',
             options: [
-              { text: '好呀，去邊都無所謂，最緊要見到你！', delta: 16, reply: '嘻嘻，快啲約我啦，今晚唔見不散！（暗喜）' },
-              { text: '唔去尖沙咀啦，去我揀嘅酒店或者餐廳好啲。', delta: 10, reply: '都得呀，總之快啲見到你真人就得～' },
+              { text: '好呀，去邊都無所謂，最緊要見到你！', delta: 18, reply: '嘻嘻，快啲約我啦，今晚唔見不散！（暗喜）' },
+              { text: '唔去尖沙咀啦，去我揀嘅酒店或者餐廳好啲。', delta: 12, reply: '都得呀，總之快啲見到你真人就得～' },
               { text: '你咁熱情，唔會係美容雞或者倫敦金騙徒掛？', delta: -18, reply: '吓！點解你咁諗我呀，我真係真心想識你㗎嘛 🥺' },
               { text: '死開啦死騙子！', delta: -35, reply: '封鎖你！', forceGhost: true }
             ]
@@ -750,9 +751,10 @@
     let G = null;
     let currentCandidate = null;
     let ghostTimer = null;
+    let toastTimer = null;
     let selectedSafeSex = true;
     let geminiApiKey = '';
-    let geminiModel = 'gemini-2.5-flash-lite';
+    let geminiModel = AI_MODELS[0].id;
     try {
       geminiApiKey = (localStorage.getItem('hk_dating_gemini_key') || '').trim();
       const savedModel = localStorage.getItem('hk_dating_gemini_model');
@@ -774,27 +776,133 @@
       return HOUSING[G?.housingId || 0] || HOUSING[0];
     }
 
+    function getTraitById(list, id) {
+      return list.find(x => x.id === id) || list[0];
+    }
+
+    // ==================== SAVE / LOAD SYSTEM ====================
+    function saveGame() {
+      if (!G || G.gameOver) return;
+      try {
+        const snapshot = {
+          G: { ...G, activeChat: G.activeChat ? { ...G.activeChat, busy: false } : null },
+          currentCandidate
+        };
+        localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot));
+      } catch (_) {}
+    }
+
+    window.clearSavedGame = function() {
+      try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
+    };
+
+    function hydrateCandidate(c) {
+      if (!c) return null;
+      if (c.speechStyle?.id) {
+        c.speechStyle = SPEECH_STYLES.find(s => s.id === c.speechStyle.id) || SPEECH_STYLES[0];
+      }
+      if (c.turnOn?.id) c.turnOn = getTraitById(HIDDEN_TRAITS.turnOns, c.turnOn.id);
+      if (c.ick?.id) c.ick = getTraitById(HIDDEN_TRAITS.icks, c.ick.id);
+      if (!Array.isArray(c.usedReplies)) c.usedReplies = [];
+      return c;
+    }
+
+    function tryRestoreSavedGame() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.G || parsed.G.gameOver) return false;
+
+        G = parsed.G;
+        if (!Array.isArray(G.logs)) G.logs = [];
+        if (typeof G.gymedThisWeek !== 'boolean') G.gymedThisWeek = false;
+        G.pond = (G.pond || []).map(hydrateCandidate);
+        currentCandidate = hydrateCandidate(parsed.currentCandidate);
+
+        if (G.activeChat) {
+          G.activeChat.candidate = hydrateCandidate(G.activeChat.candidate);
+          G.activeChat.busy = false;
+          if (!Array.isArray(G.activeChat.usedReplies)) G.activeChat.usedReplies = [];
+          if (G.activeChat.isPondChat && G.activeChat.candidate?.id) {
+            G.activeChat.pondMember = G.pond.find(p => p.id === G.activeChat.candidate.id) || null;
+            if (!G.activeChat.pondMember) G.activeChat = null;
+          }
+        }
+
+        document.getElementById('setup-screen').classList.add('hidden');
+        document.getElementById('game-screen').classList.remove('hidden');
+        document.getElementById('ending-modal').classList.add('hidden');
+        renderAllLogs();
+        syncFilterButtons();
+        switchTab('dating');
+
+        if (G.activeChat) {
+          document.getElementById('dating-filters').classList.add('hidden');
+          document.getElementById('swipe-area').classList.add('hidden');
+          document.getElementById('chat-area').classList.remove('hidden');
+          renderChatUI();
+        } else {
+          document.getElementById('dating-filters').classList.remove('hidden');
+          document.getElementById('chat-area').classList.add('hidden');
+          document.getElementById('swipe-area').classList.remove('hidden');
+          if (currentCandidate) renderCandidateCard();
+          else drawCandidate();
+        }
+
+        updateHUD();
+        showToast(`💾 已自動恢復你上次進度（第 ${G.week} 週 · 現金 ${fmt(G.cash)}）`, 'good');
+        return true;
+      } catch (_) {
+        clearSavedGame();
+        return false;
+      }
+    }
+
+    window.confirmRestartGame = function() {
+      openModal(`
+        <h3 class="text-lg font-black text-white">🔄 確定要重開新局？</h3>
+        <p class="text-xs text-zinc-400">重開會清除目前嘅自動存檔（第 ${G?.week || 1} 週、魚塘同資產），返去重新揀職業。</p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-zinc-800 text-zinc-300 text-xs font-bold cursor-pointer">取消</button>
+          <button type="button" onclick="clearSavedGame(); location.reload();" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black cursor-pointer">確定重開</button>
+        </div>
+      `);
+    };
+
     function showToast(msg, type = 'info') {
       const el = document.getElementById('toast-banner');
       if (!el) return;
+      if (toastTimer) clearTimeout(toastTimer);
       const map = {
-        info: 'bg-zinc-900 border-zinc-700 text-zinc-100',
-        good: 'bg-emerald-950/90 border-emerald-500 text-emerald-200',
-        warn: 'bg-amber-950/90 border-amber-500 text-amber-200',
-        bad: 'bg-rose-950/90 border-rose-500 text-rose-200'
+        info: 'bg-zinc-900/95 border-zinc-600 text-zinc-100',
+        good: 'bg-emerald-950/95 border-emerald-500 text-emerald-200',
+        warn: 'bg-amber-950/95 border-amber-500 text-amber-200',
+        bad: 'bg-rose-950/95 border-rose-500 text-rose-200'
       };
-      el.className = `rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold border break-words anim-pop ${map[type] || map.info}`;
+      el.className = `fixed top-3 left-1/2 -translate-x-1/2 z-[60] w-[92%] max-w-lg rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold border break-words shadow-2xl cursor-pointer anim-pop ${map[type] || map.info}`;
       el.textContent = msg;
       el.classList.remove('hidden');
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 4200);
+    }
+
+    function renderAllLogs() {
+      const feed = document.getElementById('news-feed');
+      if (!feed || !G) return;
+      feed.innerHTML = (G.logs || []).map(item => `
+        <div class="p-3 rounded-2xl bg-zinc-950/80 border border-zinc-800/80 space-y-0.5">
+          <div class="text-xs font-black ${escapeHtml(item.color)}">W${item.week} · ${escapeHtml(item.title)}</div>
+          <div class="text-xs text-zinc-400 leading-relaxed">${escapeHtml(item.desc)}</div>
+        </div>
+      `).join('');
     }
 
     function addLog(title, desc, color = 'text-zinc-200') {
-      const feed = document.getElementById('news-feed');
-      if (!feed || !G) return;
-      const div = document.createElement('div');
-      div.className = 'p-3 rounded-2xl bg-zinc-950/80 border border-zinc-800/80 space-y-0.5';
-      div.innerHTML = `<div class="text-xs font-black ${color}">W${G.week} · ${escapeHtml(title)}</div><div class="text-xs text-zinc-400 leading-relaxed">${escapeHtml(desc)}</div>`;
-      feed.prepend(div);
+      if (!G) return;
+      if (!Array.isArray(G.logs)) G.logs = [];
+      G.logs.unshift({ week: G.week, title, desc, color });
+      if (G.logs.length > 30) G.logs.length = 30;
+      renderAllLogs();
     }
 
     function openModal(html) {
@@ -808,19 +916,19 @@
     function formatFriendlyApiError(errMsg) {
       const m = String(errMsg || '');
       if (/location is not supported/i.test(m)) {
-        return '香港 IP 被 Google API 擋區（User location is not supported）！請開 VPN（台灣／日本／美國／英國）或確認 Vercel Region 唔係香港。';
+        return '香港 IP 被 Google API 擋區！請開 VPN 或確認 Vercel Region 唔係香港。';
       }
       if (/API_KEY_INVALID|API key not valid/i.test(m)) {
         return 'API Key 無效，請確認係 AIza 開頭而且無多餘空格。';
       }
       if (/404|not found|not supported for generateContent/i.test(m)) {
-        return '呢個模型 ID 暫時未開放畀你條 Key，建議轉用 Flash-Lite。';
+        return '呢個模型 ID 暫時未開放畀你條 Key，建議轉用 3.5 Flash-Lite。';
       }
       if (/429|quota|RESOURCE_EXHAUSTED/i.test(m)) {
         return '免費額度暫時爆咗（429），等幾秒再發送會自動重試。';
       }
-      if (/Failed to fetch|NetworkError|Load failed/i.test(m)) {
-        return '網絡連線失敗，請檢查網絡。';
+      if (/Failed to fetch|NetworkError|Load failed|abort/i.test(m)) {
+        return '連線超時或網絡中斷，請稍後再試。';
       }
       return m.slice(0, 140);
     }
@@ -854,7 +962,7 @@
 
     window.testApiConnection = async function() {
       const key = (document.getElementById('modal-api-key-input')?.value || '').trim();
-      const model = document.getElementById('modal-ai-model-select')?.value || 'gemini-2.5-flash-lite';
+      const model = document.getElementById('modal-ai-model-select')?.value || AI_MODELS[0].id;
       const box = document.getElementById('api-test-result');
       if (!box) return;
       box.className = 'p-3 rounded-xl text-xs font-bold border bg-zinc-900 border-zinc-700 text-zinc-300';
@@ -877,14 +985,20 @@
           box.textContent = '⚠️ 請先貼上 AIza... 開頭嘅 Gemini API Key。';
           return;
         }
+        const meta = AI_MODELS.find(m => m.id === model) || AI_MODELS[0];
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: '用廣東話覆一個字：得' }] }] })
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: '用廣東話覆一個字：得' }] }],
+            generationConfig: { thinkingConfig: { thinkingLevel: meta.thinkingLevel } }
+          })
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
-        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'OK';
+        const parts = data?.candidates?.[0]?.content?.parts || [];
+        const textPart = parts.find(p => p.text && !p.thought) || parts[0];
+        const reply = textPart?.text || 'OK';
         box.className = 'p-3 rounded-xl text-xs font-bold border bg-emerald-950/80 border-emerald-500 text-emerald-200';
         box.textContent = `✅ 連線成功！${model} 回覆：「${reply.trim().slice(0, 40)}」`;
       } catch (err) {
@@ -895,7 +1009,7 @@
 
     window.saveApiKey = function() {
       const val = (document.getElementById('modal-api-key-input')?.value || '').trim();
-      const modelVal = document.getElementById('modal-ai-model-select')?.value || 'gemini-2.5-flash-lite';
+      const modelVal = document.getElementById('modal-ai-model-select')?.value || AI_MODELS[0].id;
       geminiApiKey = val;
       geminiModel = modelVal;
       try {
@@ -1012,6 +1126,7 @@
         supportSalaryPct: 0,
         childCareMonths: 0,
         gymMonths: 0,
+        gymedThisWeek: false,
         hasPhoto: job.id === 'creator',
         vipMonths: 0,
         housingId: 0,
@@ -1024,15 +1139,16 @@
         activeChat: null,
         stocks: { hk: 0, us: 0, crypto: 0 },
         prices: { hk: 100, us: 100, crypto: 100 },
+        logs: [],
         gameOver: false
       };
 
       document.getElementById('setup-screen').classList.add('hidden');
       document.getElementById('game-screen').classList.remove('hidden');
       document.getElementById('ending-modal').classList.add('hidden');
-      document.getElementById('news-feed').innerHTML = '';
       document.getElementById('toast-banner').classList.add('hidden');
       document.getElementById('chat-area').classList.add('hidden');
+      document.getElementById('dating-filters').classList.remove('hidden');
       document.getElementById('swipe-area').classList.remove('hidden');
 
       addLog('帳號開通', `以 ${job.name} 身份降臨香港 Dating App，月薪 ${fmt(job.salary)}。`, 'text-emerald-400');
@@ -1075,6 +1191,27 @@
       document.getElementById('stat-body').textContent = `${G.bodyCount} 人`;
       document.getElementById('stat-score').textContent = G.score;
       document.getElementById('tab-pond').textContent = `🐟 魚塘 (${G.pond.length})`;
+      saveGame();
+    }
+
+    function syncFilterButtons() {
+      if (!G) return;
+      ['all','18-24','25-32','33-45'].forEach(r => {
+        const el = document.getElementById(`age-${r}`);
+        if (el) {
+          el.className = r === G.ageFilter
+            ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-zinc-950 cursor-pointer'
+            : 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-zinc-800 text-zinc-400 cursor-pointer';
+        }
+      });
+      ['normal','kol','elite'].forEach(p => {
+        const el = document.getElementById(`pool-${p}`);
+        if (el) {
+          el.className = p === G.pool
+            ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-pink-600 text-white cursor-pointer'
+            : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-400 cursor-pointer';
+        }
+      });
     }
 
     window.switchTab = function(tab) {
@@ -1093,15 +1230,9 @@
     window.setAgeFilter = function(range) {
       if (!G) return;
       G.ageFilter = range;
-      ['all','18-24','25-32','33-45'].forEach(r => {
-        const el = document.getElementById(`age-${r}`);
-        if (el) {
-          el.className = r === range
-            ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-zinc-950 cursor-pointer'
-            : 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-zinc-800 text-zinc-400 cursor-pointer';
-        }
-      });
+      syncFilterButtons();
       if (!G.activeChat) drawCandidate();
+      else saveGame();
     };
 
     window.setPool = function(pool) {
@@ -1117,11 +1248,7 @@
       }
       warn.textContent = '';
       G.pool = pool;
-      ['normal','kol','elite'].forEach(p => {
-        document.getElementById(`pool-${p}`).className = p === pool
-          ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-pink-600 text-white cursor-pointer'
-          : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 text-zinc-400 cursor-pointer';
-      });
+      syncFilterButtons();
       drawCandidate();
     };
 
@@ -1159,6 +1286,30 @@
       return pick(style.openers);
     }
 
+    function renderCandidateCard() {
+      if (!currentCandidate) return;
+      const genderLabel = currentCandidate.gender === 'female' ? '👩 女生' : '👨 男生';
+      const styleLabel = currentCandidate.speechStyle?.label || '💬 廣東話';
+      document.getElementById('swipe-area').innerHTML = `
+        <div class="max-w-sm w-full bg-zinc-950/90 border border-zinc-800 rounded-3xl p-5 space-y-4 anim-pop text-center">
+          <div class="w-20 h-20 mx-auto rounded-full bg-zinc-900 border border-pink-500/40 flex items-center justify-center text-4xl">${escapeHtml(currentCandidate.avatar)}</div>
+          <div>
+            <div class="text-xl font-black text-white">${escapeHtml(currentCandidate.name)} (${currentCandidate.age})</div>
+            <div class="mt-1.5 flex items-center justify-center gap-1.5 flex-wrap">
+              <span class="text-[11px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-200 font-bold">${genderLabel}</span>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-indigo-950 text-indigo-300 border border-indigo-700/50 font-bold">${escapeHtml(styleLabel)}</span>
+            </div>
+            <div class="text-xs text-pink-400 font-bold mt-1.5">${escapeHtml(currentCandidate.type)} · ${escapeHtml(currentCandidate.job)}</div>
+            <p class="text-xs text-zinc-300 mt-2.5 leading-relaxed bg-zinc-900/70 p-2.5 rounded-xl border border-zinc-800">「${escapeHtml(currentCandidate.opener)}」</p>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" onclick="drawCandidate()" class="py-3 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 font-bold text-zinc-300 text-sm cursor-pointer">✖ 左滑跳過</button>
+            <button type="button" onclick="swipeRightMatch()" class="py-3 rounded-2xl grad-tinder font-black text-white text-sm shadow-lg cursor-pointer">💚 右滑 Match</button>
+          </div>
+        </div>
+      `;
+    }
+
     function drawCandidate() {
       if (!G || G.gameOver) return;
       let targetGender;
@@ -1176,7 +1327,8 @@
       const age = minAge + Math.floor(Math.random() * (maxAge - minAge + 1));
 
       const job = pick(CANDIDATE_JOBS);
-      let archKey = pick(['artsy','golddigger','direct','cold','sporty','scammer']);
+      // 寫實騙徒機率：由 16.7% 大幅調低至 4%
+      let archKey = Math.random() < 0.04 ? 'scammer' : pick(['artsy','golddigger','direct','cold','sporty']);
       let mult = 1;
       if (G.pool === 'kol') { archKey = 'kol'; mult = 3; }
       else if (G.pool === 'elite') { archKey = 'elite'; mult = 5; }
@@ -1200,25 +1352,8 @@
       };
       currentCandidate.opener = buildDynamicLocalOpener(currentCandidate);
 
-      const genderLabel = targetGender === 'female' ? '👩 女生' : '👨 男生';
-      document.getElementById('swipe-area').innerHTML = `
-        <div class="max-w-sm w-full bg-zinc-950/90 border border-zinc-800 rounded-3xl p-5 space-y-4 anim-pop text-center">
-          <div class="w-20 h-20 mx-auto rounded-full bg-zinc-900 border border-pink-500/40 flex items-center justify-center text-4xl">${escapeHtml(currentCandidate.avatar)}</div>
-          <div>
-            <div class="text-xl font-black text-white">${escapeHtml(currentCandidate.name)} (${currentCandidate.age})</div>
-            <div class="mt-1.5 flex items-center justify-center gap-1.5 flex-wrap">
-              <span class="text-[11px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-200 font-bold">${genderLabel}</span>
-              <span class="text-[11px] px-2 py-0.5 rounded bg-indigo-950 text-indigo-300 border border-indigo-700/50 font-bold">${escapeHtml(speechStyle.label)}</span>
-            </div>
-            <div class="text-xs text-pink-400 font-bold mt-1.5">${escapeHtml(currentCandidate.type)} · ${escapeHtml(currentCandidate.job)}</div>
-            <p class="text-xs text-zinc-300 mt-2.5 leading-relaxed bg-zinc-900/70 p-2.5 rounded-xl border border-zinc-800">「${escapeHtml(currentCandidate.opener)}」</p>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <button type="button" onclick="drawCandidate()" class="py-3 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 font-bold text-zinc-300 text-sm cursor-pointer">✖ 左滑跳過</button>
-            <button type="button" onclick="swipeRightMatch()" class="py-3 rounded-2xl grad-tinder font-black text-white text-sm shadow-lg cursor-pointer">💚 右滑 Match</button>
-          </div>
-        </div>
-      `;
+      renderCandidateCard();
+      saveGame();
     }
 
     window.swipeRightMatch = function() {
@@ -1242,24 +1377,29 @@
         roundIdx: 0,
         turnCount: 0,
         warnCount: 0,
+        usedFreeText: false,
+        showQuickReplies: true,
         isPondChat: false,
         pondMember: null,
-        usedReplies: new Set([initialOpener]),
+        usedReplies: [initialOpener],
         ended: false,
         busy: false,
         rounds: [...arch.rounds, ...EXTRA_ROUNDS],
         messages: [{ sender: 'them', text: initialOpener, delta: 0 }]
       };
-      document.getElementById('toast-banner').classList.add('hidden');
-      document.getElementById('swipe-area').classList.remove('hidden');
+      // Match 後隱藏篩選與刷卡區，避免手機畫面過長及誤觸洗走聊天室
+      document.getElementById('dating-filters').classList.add('hidden');
+      document.getElementById('swipe-area').classList.add('hidden');
       document.getElementById('chat-area').classList.remove('hidden');
       renderChatUI();
+      saveGame();
     };
 
     window.abortChat = function() {
       if (ghostTimer) { clearTimeout(ghostTimer); ghostTimer = null; }
       if (G) G.activeChat = null;
       document.getElementById('chat-area').classList.add('hidden');
+      document.getElementById('dating-filters').classList.remove('hidden');
       document.getElementById('swipe-area').classList.remove('hidden');
       drawCandidate();
     };
@@ -1274,7 +1414,7 @@
       if (!p.messages) {
         p.messages = [{ sender: 'them', text: `喂～好耐冇搵我喎，最近忙緊咩呀？😏`, delta: 0 }];
       }
-      if (!p.usedReplies) p.usedReplies = new Set(p.messages.map(m => m.text));
+      if (!Array.isArray(p.usedReplies)) p.usedReplies = p.messages.map(m => m.text);
       p.lastContactWeek = G.week;
 
       const pondRounds = [
@@ -1300,10 +1440,12 @@
 
       G.activeChat = {
         candidate: p,
-        affection: Math.max(55, p.affection || 65),
+        affection: Math.max(60, p.affection || 65),
         roundIdx: 0,
         turnCount: p.turnCount || 0,
         warnCount: 0,
+        usedFreeText: false,
+        showQuickReplies: true,
         isPondChat: true,
         pondMember: p,
         usedReplies: p.usedReplies,
@@ -1314,17 +1456,27 @@
       };
 
       switchTab('dating');
+      document.getElementById('dating-filters').classList.add('hidden');
       document.getElementById('swipe-area').classList.add('hidden');
       document.getElementById('chat-area').classList.remove('hidden');
       renderChatUI();
+      saveGame();
     };
 
     window.returnToPondFromChat = function() {
       if (ghostTimer) { clearTimeout(ghostTimer); ghostTimer = null; }
       if (G) G.activeChat = null;
       document.getElementById('chat-area').classList.add('hidden');
+      document.getElementById('dating-filters').classList.remove('hidden');
       document.getElementById('swipe-area').classList.remove('hidden');
       switchTab('pond');
+      saveGame();
+    };
+
+    window.toggleQuickReplies = function() {
+      if (!G || !G.activeChat) return;
+      G.activeChat.showQuickReplies = !G.activeChat.showQuickReplies;
+      renderChatUI();
     };
 
     window.inviteFromActiveChat = function() {
@@ -1424,11 +1576,12 @@
 
       chat.roundIdx++;
       const nextRound = chat.rounds[chat.roundIdx % chat.rounds.length];
-      if (!chat.isPondChat && nextRound && !chat.usedReplies.has(nextRound.prompt)) {
-        chat.usedReplies.add(nextRound.prompt);
+      if (!chat.isPondChat && nextRound && !chat.usedReplies.includes(nextRound.prompt)) {
+        chat.usedReplies.push(nextRound.prompt);
         chat.messages.push({ sender: 'them', text: nextRound.prompt, delta: 0 });
       }
       renderChatUI();
+      saveGame();
     };
 
     function triggerChatGhost(chat) {
@@ -1455,10 +1608,10 @@
     }
 
     function pickUniqueReply(chat, list) {
-      const fresh = list.filter(s => !chat.usedReplies.has(s));
+      const fresh = list.filter(s => !chat.usedReplies.includes(s));
       const pool = fresh.length ? fresh : list;
       const chosen = pick(pool);
-      chat.usedReplies.add(chosen);
+      chat.usedReplies.push(chosen);
       return chosen;
     }
 
@@ -1511,10 +1664,10 @@
         return { reply: pickUniqueReply(chat, ['哼，睇在你識認錯份上原諒你一次啦，下次唔好再咁講嘢 😒', '好啦好啦，知道你講笑啫。']), delta: 8, forceGhost: false };
       }
 
-      if (c.ick && c.ick.re.test(t)) {
+      if (c.ick && c.ick.re && c.ick.re.test(t)) {
         return { reply: stylizeLocalText(c.ick.reaction, style), delta: -12, forceGhost: false };
       }
-      if (c.turnOn && c.turnOn.re.test(t)) {
+      if (c.turnOn && c.turnOn.re && c.turnOn.re.test(t)) {
         return { reply: stylizeLocalText(c.turnOn.praise, style), delta: 16, forceGhost: false };
       }
 
@@ -1590,7 +1743,7 @@
     async function requestGeminiJson(fullPrompt) {
       if (!geminiApiKey && canUseServerProxy()) {
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 14000);
+        const timer = setTimeout(() => controller.abort(), 11000);
         try {
           const proxyRes = await fetch('/api/chat', {
             method: 'POST',
@@ -1599,19 +1752,20 @@
             body: JSON.stringify({ prompt: fullPrompt, model: geminiModel })
           });
           if (!proxyRes.ok) {
-            proxyCooldownUntil = Date.now() + 3000;
+            proxyCooldownUntil = Date.now() + 2500;
             throw new Error(`HTTP_${proxyRes.status}`);
           }
           proxyCooldownUntil = 0;
           return await proxyRes.json();
         } catch (err) {
-          if (!proxyCooldownUntil) proxyCooldownUntil = Date.now() + 3000;
+          if (!proxyCooldownUntil) proxyCooldownUntil = Date.now() + 2500;
           throw err;
         } finally {
           clearTimeout(timer);
         }
       }
 
+      const meta = getModelMeta();
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(geminiModel)}:generateContent?key=${encodeURIComponent(geminiApiKey)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1619,15 +1773,16 @@
           contents: [{ role: 'user', parts: [{ text: fullPrompt }] }],
           generationConfig: {
             responseMimeType: 'application/json',
-            maxOutputTokens: 220,
-            ...(geminiModel.startsWith('gemini-2.5') ? { thinkingConfig: { thinkingBudget: 0 } } : {})
+            maxOutputTokens: 512,
+            thinkingConfig: { thinkingLevel: meta.thinkingLevel }
           }
         })
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
-      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      return parseJsonSafely(raw);
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+      const textPart = parts.find(p => p.text && !p.thought) || parts[0];
+      return parseJsonSafely(textPart?.text || '');
     }
 
     async function callGeminiChat(userText, chat) {
@@ -1641,7 +1796,7 @@
 【必須嚴格遵守你嘅專屬說話風格】：${c.speechStyle.promptRule}
 【隱藏開關】：如果玩家聊到「${c.turnOn.label}」，你會超開心（delta +12 至 +18）。
 【隱藏地雷】：如果玩家踩中「${c.ick.label}」，你會明顯反感扣分（delta -10 至 -18）。
-【目前狀態】：${chat.isPondChat ? `你同玩家已經開過房（共 ${chat.pondMember?.timesSlept || 1} 次），保持私訊聯絡中，暈船度 ${chat.pondMember?.attachment || 30}%。` : `啱啱 Match 傾計中，目前好感度 ${chat.affection}/100（達 45 先肯應約）。`}
+【目前狀態】：${chat.isPondChat ? `你同玩家已經開過房（共 ${chat.pondMember?.timesSlept || 1} 次），保持私訊聯絡中，暈船度 ${chat.pondMember?.attachment || 30}%。` : `啱啱 Match 傾計中，目前好感度 ${chat.affection}/100（達 ${INVITE_THRESHOLD} 先肯應約）。`}
 【玩家真實條件】：職業 ${job.name}（月薪 HK$${getSalary()}），住「${house.district}${isOwned ? '（自置物業）' : ''}」，${G.car === 'super' ? '揸頂級超跑' : G.car === 'benz' ? '揸歐系房車' : '無車'}。
 【規則】：
 1. 直接回應玩家最新一句，1-2 句為主，自然地道。
@@ -1667,6 +1822,8 @@
       input.value = '';
       const chat = G.activeChat;
       chat.turnCount++;
+      chat.usedFreeText = true;
+      chat.showQuickReplies = false;
       if (chat.isPondChat && chat.pondMember) {
         chat.pondMember.turnCount = chat.turnCount;
         chat.pondMember.lastContactWeek = G.week;
@@ -1684,7 +1841,7 @@
             const meta = getModelMeta();
             showToast(`⚠️ ${meta.short} 失敗：${formatFriendlyApiError(err.message)}`, 'warn');
           } else {
-            showToast(`⏳ 雲端繁忙 (${err.message})，今句用本地引擎，下句會自動重連！`, 'warn');
+            showToast(`⏳ 雲端瞬時繁忙 (${err.message})，今句用本地引擎，下句會自動重連！`, 'warn');
           }
           resp = smartCantoneseReplyEngine(text, chat);
         } finally {
@@ -1707,6 +1864,7 @@
         return;
       }
       renderChatUI();
+      saveGame();
     };
 
     function renderChatUI() {
@@ -1725,7 +1883,7 @@
       document.getElementById('chat-turn-count').textContent = chat.busy ? '對方輸入中...' : `已傾 ${chat.turnCount || 0} 句`;
       document.getElementById('chat-goal-hint').innerHTML = chat.isPondChat
         ? `暈船值 <strong class="text-amber-400">${chat.pondMember?.attachment || 0}%</strong>`
-        : `達 <strong class="text-amber-400">45</strong> 可約開房`;
+        : `達 <strong class="text-amber-400">${INVITE_THRESHOLD}</strong> 可約開房`;
 
       const aiBtn = document.getElementById('chat-ai-mode-btn');
       const tipBar = document.getElementById('chat-ai-tip-bar');
@@ -1746,7 +1904,7 @@
       if (chat.ended) { moodEl.textContent = '💢 已封鎖'; moodEl.className = 'font-bold text-rose-400'; }
       else if (chat.warnCount > 0) { moodEl.textContent = '😒 開始黑面'; moodEl.className = 'font-bold text-amber-400'; }
       else if (chat.affection >= INVITE_THRESHOLD) { moodEl.textContent = '😍 心動想見你'; moodEl.className = 'font-bold text-pink-400'; }
-      else if (chat.affection >= 30) { moodEl.textContent = '😊 有好感'; moodEl.className = 'font-bold text-emerald-400'; }
+      else if (chat.affection >= 35) { moodEl.textContent = '😊 有好感'; moodEl.className = 'font-bold text-emerald-400'; }
       else { moodEl.textContent = '🙂 觀望中'; moodEl.className = 'font-bold text-zinc-300'; }
 
       const msgBox = document.getElementById('chat-messages');
@@ -1766,27 +1924,39 @@
         freetextWrap.classList.add('hidden');
       } else {
         freetextWrap.classList.remove('hidden');
-        const round = chat.rounds[chat.roundIdx % chat.rounds.length];
-        branchEl.innerHTML = `
-          <div class="text-[11px] text-zinc-400 font-bold">💡 懶得打字？亦可直接點選建議回覆：</div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-            ${round.options.map((opt, idx) => {
-              const preview = resolveDynamicOption(opt);
-              return `
-                <button type="button" onclick="chooseBranchOption(${idx})"
-                  class="w-full text-left px-3 py-2 rounded-xl bg-zinc-950/90 hover:bg-zinc-800 border border-zinc-800 hover:border-pink-500/70 text-xs text-zinc-200 transition cursor-pointer">
-                  <span class="text-pink-400 font-mono font-bold mr-1">${idx + 1}.</span>${escapeHtml(preview.text)}
-                </button>
-              `;
-            }).join('')}
-          </div>
-        `;
+        // 自由打字後自動收起罐頭選項避免脫節，但保留摺疊按鈕俾懶得打字嘅玩家
+        if (chat.usedFreeText && !chat.showQuickReplies) {
+          branchEl.innerHTML = `
+            <button type="button" onclick="toggleQuickReplies()" class="text-[11px] text-zinc-500 hover:text-zinc-300 underline cursor-pointer">
+              💡 懶得打字？展開快捷建議回覆
+            </button>
+          `;
+        } else {
+          const round = chat.rounds[chat.roundIdx % chat.rounds.length];
+          branchEl.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] text-zinc-400 font-bold">💡 懶得打字？亦可直接點選建議回覆：</span>
+              ${chat.usedFreeText ? `<button type="button" onclick="toggleQuickReplies()" class="text-[11px] text-zinc-500 hover:text-zinc-300 cursor-pointer">收起</button>` : ''}
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              ${round.options.map((opt, idx) => {
+                const preview = resolveDynamicOption(opt);
+                return `
+                  <button type="button" onclick="chooseBranchOption(${idx})"
+                    class="w-full text-left px-3 py-2 rounded-xl bg-zinc-950/90 hover:bg-zinc-800 border border-zinc-800 hover:border-pink-500/70 text-xs text-zinc-200 transition cursor-pointer">
+                    <span class="text-pink-400 font-mono font-bold mr-1">${idx + 1}.</span>${escapeHtml(preview.text)}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          `;
+        }
       }
 
       const invBtn = document.getElementById('chat-invite-btn');
       invBtn.textContent = chat.isPondChat
         ? `🏨 隨時再約 ${c.name} 出嚟開房`
-        : `🏨 好感度達標（≥45）！立即邀約並選擇開房場地`;
+        : `🏨 好感度達標（≥${INVITE_THRESHOLD}）！立即邀約並選擇開房場地`;
       invBtn.classList.toggle('hidden', (!chat.isPondChat && chat.affection < INVITE_THRESHOLD) || chat.ended);
     }
 
@@ -1972,7 +2142,7 @@
           lastContactWeek: G.week,
           turnCount: G.activeChat?.turnCount || 0,
           messages: savedMsgs,
-          usedReplies: new Set(savedMsgs.map(m => m.text))
+          usedReplies: savedMsgs.map(m => m.text)
         });
         G.maxPondSize = Math.max(G.maxPondSize, G.pond.length);
       }
@@ -2052,11 +2222,12 @@
       const job = getJob();
       const photoCost = job.id === 'creator' ? 0 : 4000;
       const rentMult = job.id === 'agent' ? 0.85 : 1;
+      const gymEnergy = (job.id === 'athlete' || job.id === 'pt') ? 5 : 10;
 
       document.getElementById('shop-self-list').innerHTML = `
-        <button type="button" onclick="buyGym()" class="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 text-left cursor-pointer">
-          <div class="font-black text-sm text-white">🏋️ Gym 操肌（1 個月）</div>
-          <div class="text-xs text-emerald-400 font-mono mt-0.5">${job.id === 'athlete' || job.id === 'pt' ? '免費' : '$600'} · 魅力 +4、體力上限 +3</div>
+        <button type="button" onclick="buyGym()" class="p-3.5 rounded-2xl bg-zinc-950 border ${G.gymedThisWeek ? 'border-emerald-700/60 opacity-75' : 'border-zinc-800'} text-left cursor-pointer">
+          <div class="font-black text-sm text-white">🏋️ Gym 操肌（每週限 1 次）${G.gymedThisWeek ? '✅' : ''}</div>
+          <div class="text-xs text-emerald-400 font-mono mt-0.5">${G.gymedThisWeek ? '本週已操肌' : `${job.id === 'athlete' || job.id === 'pt' ? '免費' : '$600'} · ⚡-${gymEnergy} · 魅力 +4、體力上限 +3`}</div>
         </button>
         <button type="button" onclick="buyPhoto(${photoCost})" class="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 text-left cursor-pointer">
           <div class="font-black text-sm text-white">📷 影樓 Profile 相 ${G.hasPhoto ? '✅' : ''}</div>
@@ -2097,8 +2268,8 @@
       }).join('');
 
       document.getElementById('shop-luxury-list').innerHTML = `
-        <button type="button" onclick="buyCar('benz', 180000)" class="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 text-left cursor-pointer">
-          <div class="font-black text-sm text-white">🚗 二手歐系房車 ${G.car === 'benz' ? '✅' : ''}</div>
+        <button type="button" onclick="buyCar('benz', 180000)" class="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 text-left cursor-pointer ${G.car === 'super' ? 'opacity-50' : ''}">
+          <div class="font-black text-sm text-white">🚗 二手歐系房車 ${G.car === 'benz' ? '✅' : (G.car === 'super' ? '（已有更高級超跑）' : '')}</div>
           <div class="text-xs text-pink-400 font-mono mt-0.5">$180,000 · 月養 $8,000 · 魅力 +15</div>
         </button>
         <button type="button" onclick="buyCar('super', 600000)" class="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 text-left cursor-pointer">
@@ -2117,11 +2288,19 @@
     }
 
     window.buyGym = function() {
+      if (G.gymedThisWeek) return showToast('🏋️ 本週已經操過肌，下週先再嚟！', 'info');
       const job = getJob();
       const cost = (job.id === 'athlete' || job.id === 'pt') ? 0 : 600;
+      const energyCost = (job.id === 'athlete' || job.id === 'pt') ? 5 : 10;
       if (G.cash < cost) return showToast('現金不足！', 'warn');
-      G.cash -= cost; G.gymMonths++; G.looks = clamp(G.looks + 4); G.maxEnergy += 3; G.energy = Math.min(G.maxEnergy, G.energy + 3);
-      updateHUD(); renderShop(); showToast('🏋️ 操肌完成！', 'good');
+      if (G.energy < energyCost) return showToast(`⚡ 體力不足 ${energyCost}！`, 'warn');
+      G.cash -= cost;
+      G.energy -= energyCost;
+      G.gymedThisWeek = true;
+      G.gymMonths++;
+      G.looks = clamp(G.looks + 4);
+      G.maxEnergy = Math.min(130, G.maxEnergy + 3);
+      updateHUD(); renderShop(); showToast('🏋️ 本週操肌完成！魅力 +4、體力上限 +3', 'good');
     };
     window.buyPhoto = function(cost) {
       if (G.hasPhoto || G.cash < cost) return showToast('未能購買！', 'warn');
@@ -2155,7 +2334,9 @@
       showToast(`🎉 恭喜買斷 ${h.district}！`, 'good');
     };
     window.buyCar = function(type, cost) {
-      if (G.car === type || G.cash < cost) return showToast('未能買車！', 'warn');
+      if (G.car === 'super' && type === 'benz') return showToast('🏎️ 你已經揸緊頂級超跑，唔使降級買房車啦！', 'info');
+      if (G.car === type) return showToast('你已經擁有呢款車！', 'info');
+      if (G.cash < cost) return showToast(`💸 現金不足 ${fmt(cost)}！`, 'warn');
       G.cash -= cost; G.car = type;
       updateHUD(); renderShop(); showToast('🏎️ 買車成功！', 'good');
     };
@@ -2249,6 +2430,7 @@
     window.nextWeek = function() {
       if (!G || G.gameOver) return;
       G.week++;
+      G.gymedThisWeek = false;
 
       ['hk','us','crypto'].forEach(k => {
         const drift = (100 - G.prices[k]) * 0.08;
@@ -2304,6 +2486,9 @@
       }
 
       updateHUD();
+      if (!document.getElementById('view-shop').classList.contains('hidden')) renderShop();
+      if (!document.getElementById('view-finance').classList.contains('hidden')) renderFinance();
+      if (!document.getElementById('view-pond').classList.contains('hidden')) renderPond();
       checkBankruptcy();
     };
 
@@ -2329,6 +2514,7 @@
     window.openEndingModal = function(reason) {
       if (!G) return;
       G.gameOver = true;
+      clearSavedGame();
       const stockVal = (G.stocks.hk * G.prices.hk) + (G.stocks.us * G.prices.us) + (G.stocks.crypto * G.prices.crypto);
       const propertyVal = G.ownedHousingIds.reduce((sum, id) => sum + (HOUSING[id]?.buyPrice || 0), 0);
       const netWorth = Math.round(G.cash + stockVal + propertyVal + (G.hasWatch ? 154000 : 0));
@@ -2359,6 +2545,7 @@
       renderSetupJobs();
       setSetup('gender', setupState.gender);
       setSetup('orientation', setupState.orientation);
+      tryRestoreSavedGame();
     };
   </script>
 </body>
