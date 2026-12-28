@@ -1,11 +1,10 @@
 // Vercel Serverless Function: /api/chat
-// 1. 使用 2026 年底最新免費支援模型：gemini-helium → gemini-3.5-flash-lite → gemini-3.8-flash → gemini-3.6-flash
-// 2. 用 thinkingLevel: "MINIMAL" / "LOW" 壓縮思考時間至 ~1 秒，避免撞爆 Vercel 10 秒超時
-// 3. 移除 Gemini 3/4 不支援嘅舊參數（temperature / thinkingBudget），避免 400 錯誤
+// 1. 速度優先：gemini-3.5-flash-lite (MINIMAL) 放第一位，避免觸發 Vercel 10 秒 504 超時
+// 2. 總時間預算硬上限 8.5 秒（單次最多 4.2 秒），確保永遠喺 Vercel 殺線前優雅回傳
 
 const MODEL_CASCADE = [
+  { id: 'gemini-3.5-flash-lite', thinkingLevel: 'MINIMAL' },
   { id: 'gemini-helium', thinkingLevel: 'MINIMAL' },
-  { id: 'gemini-3.5-flash-lite', thinkingLevel: 'LOW' },
   { id: 'gemini-3.8-flash', thinkingLevel: 'LOW' },
   { id: 'gemini-3.6-flash', thinkingLevel: 'LOW' }
 ];
@@ -27,18 +26,25 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Missing prompt' });
     }
 
+    const reqStart = Date.now();
+    const OVERALL_BUDGET_MS = 8500;
     const startKeyIdx = Math.floor(Math.random() * apiKeys.length);
-    let lastStatus = 500;
+    let lastStatus = 503;
     let lastDetail = '';
 
     for (let mIdx = 0; mIdx < MODEL_CASCADE.length; mIdx++) {
+      const remaining = OVERALL_BUDGET_MS - (Date.now() - reqStart);
+      if (remaining < 1200) break;
+
       const { id: upstreamModel, thinkingLevel } = MODEL_CASCADE[mIdx];
 
       for (let kOffset = 0; kOffset < apiKeys.length; kOffset++) {
+        const innerRemaining = OVERALL_BUDGET_MS - (Date.now() - reqStart);
+        if (innerRemaining < 1200) break;
+
         const apiKey = apiKeys[(startKeyIdx + kOffset) % apiKeys.length];
         const controller = new AbortController();
-        // 每個模型最多等 6 秒，確保有時間切去後備模型而唔會觸發 Vercel 504
-        const timeoutId = setTimeout(() => controller.abort(), 6000);
+        const timeoutId = setTimeout(() => controller.abort(), Math.min(4200, innerRemaining));
 
         try {
           const response = await fetch(
@@ -51,7 +57,7 @@ export default async function handler(req, res) {
                 contents: [{ role: 'user', parts: [{ text: prompt.slice(0, 6000) }] }],
                 generationConfig: {
                   responseMimeType: 'application/json',
-                  maxOutputTokens: 1024,
+                  maxOutputTokens: 512,
                   thinkingConfig: { thinkingLevel }
                 }
               })
@@ -61,7 +67,6 @@ export default async function handler(req, res) {
           if (response.ok) {
             const data = await response.json();
             const parts = data?.candidates?.[0]?.content?.parts || [];
-            // 跳過 thought 區塊，只攞真正輸出文字
             const textPart = parts.find(p => p.text && !p.thought) || parts[0];
             const raw = textPart?.text || '';
             const cleaned = raw.replace(/```json|```/gi, '').trim();
@@ -94,7 +99,7 @@ export default async function handler(req, res) {
     }
 
     return res.status(lastStatus).json({
-      error: 'All Gemini models failed',
+      error: 'All Gemini models busy',
       detail: lastDetail.slice(0, 300)
     });
   } catch (err) {
