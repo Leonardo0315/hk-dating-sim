@@ -37,7 +37,7 @@
   <div id="setup-screen" class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
     <header class="text-center space-y-2 border-b border-zinc-800 pb-5">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pink-950/80 border border-pink-700/50 text-pink-300 text-xs font-bold">
-        <span>🇭🇰</span> 12 種港式語氣 AI · 7 級職場 · 3P 派對 · 香港分區置業 · 自動存檔
+        <span>🇭🇰</span> 自動插畫立繪 · 4 位 SSR 深度劇情線 · 旅行／見閨蜜 · 封盤真愛結局
       </div>
       <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white">
         海王經濟學：<span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-400 via-rose-500 to-amber-400">香港 Dating App 模擬器</span>
@@ -195,7 +195,7 @@
           <div id="chat-area" class="hidden glass-panel rounded-3xl p-4 sm:p-5 space-y-3 anim-pop">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3">
               <div class="flex items-center gap-2.5">
-                <span id="chat-avatar" class="text-2xl">💬</span>
+                <div id="chat-avatar" class="w-11 h-11 rounded-full bg-zinc-900 border border-pink-500/50 overflow-hidden flex items-center justify-center text-2xl shrink-0">💬</div>
                 <div>
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <span id="chat-name" class="font-black text-white text-sm sm:text-base">對象</span>
@@ -613,6 +613,202 @@
       return ARCHETYPES[archKey]?.type || '未知對象';
     }
 
+    // ==================== 自動免費插畫立繪系統（DiceBear API） ====================
+    function getPortraitUrl(candidate, isCatfish = false) {
+      const seed = encodeURIComponent(candidate?.portraitSeed || candidate?.name || 'hk');
+      if (isCatfish) {
+        return `https://api.dicebear.com/9.x/croodles/svg?seed=${seed}_real&backgroundColor=fef08a,fca5a5`;
+      }
+      const style = candidate?.gender === 'male' ? 'micah' : 'lorelei';
+      const bg = candidate?.ssrId ? 'fde68a,fbcfe8,ddd6fe' : 'ffd5dc,c0aede,b6e3f4,ffdfbf';
+      return `https://api.dicebear.com/9.x/${style}/svg?seed=${seed}&backgroundColor=${bg}`;
+    }
+
+    function renderPortraitImg(candidate, cls = 'w-full h-full object-cover', isCatfish = false) {
+      const url = getPortraitUrl(candidate, isCatfish);
+      const fallback = escapeHtml(candidate?.avatar || '👤');
+      return `<img src="${url}" alt="${escapeHtml(candidate?.name || '')}" class="${cls}" loading="lazy" onerror="this.outerHTML='<span class=\\'text-3xl\\'>${fallback}</span>'" />`;
+    }
+
+    // ==================== 4 位 SSR 傳奇深度劇情角色 ====================
+    const SSR_PROFILES = [
+      {
+        ssrId: 'boss',
+        female: { name: 'Victoria', job: '投行 Executive Director', badge: '💼 中環女魔頭上司' },
+        male: { name: 'Victor', job: '投行 Executive Director', badge: '💼 中環霸道上司' },
+        age: 31, archKey: 'elite', avatar: '💼', speechStyleId: 'busy_boss', flirtTraitId: 'submissive',
+        turnOnId: 'whisky', ickId: 'dry', mult: 5,
+        opener: '等陣……你唔係我隔離 Team 個同事咩？喺 Dating App 刷到我，你今晚打算點收科？😏',
+        acts: [
+          {
+            title: '第一幕：深夜辦公室的秘密加班',
+            desc: '凌晨 1 點公司得返你同佢兩個，佢解開領口問你：「個 Pitch Book 趕唔切，今晚幫我手搞掂，我可以俾你一個『特別獎賞』。」',
+            choices: [
+              { text: '💼 捱夜幫佢搞掂兼遞上熱咖啡（⚡-15 · 好感 +15 · 職場賞識）', energy: 15, cash: 0, aff: 15, rep: 5, san: -5, result: '佢望住你嘅眼神完全軟化：「估唔到你咁靠得住，呢份人情我記住。」' },
+              { text: '🍷 提議去對面酒店飲杯威士忌再傾（-$1,500 · 好感 +18 · 曖昧升溫）', energy: 10, cash: 1500, aff: 18, rep: 0, san: 5, result: '微醺之下佢終於卸下高層包袱，兩個人喺中環夜景下越靠越近！' },
+              { text: '😏 串佢「上司唔好公私不分」（好感 -10 · 社交 +3）', energy: 0, cash: 0, aff: -10, rep: 0, san: 0, result: '佢冷笑一聲：「夠膽咁同我講嘢，算你有種。」' }
+            ]
+          },
+          {
+            title: '第二幕：公司茶水間流出地下情八卦',
+            desc: 'HR 收到匿名投訴話你哋兩個搞辦公室地下情，佢約你喺天台問你點處理。',
+            choices: [
+              { text: '🛡️ 霸氣攬上身保護佢名聲（聲譽 -10 · 好感 +22 · 暈船 +15）', energy: 10, cash: 0, aff: 22, rep: -10, san: 0, result: '佢第一次喺你面前眼濕濕：「成個中環個個都係為利益，得你肯為我擋子彈。」' },
+              { text: '🧠 冷靜用專業公關拆彈並約定轉地下（社交檢定 · 好感 +12）', energy: 10, cash: 0, aff: 12, rep: 5, san: 0, result: '你哋完美瞞過 HR，暗地裡嘅禁忌刺激感令關係更加升溫！' },
+              { text: '💰 趁機要求佢幫你推薦升職（現金 +$30,000 · 好感 -15）', energy: 0, cash: -30000, aff: -15, rep: -5, san: 0, result: '佢轉咗筆顧問獎金畀你，但眼神多咗一絲失望。' }
+            ]
+          },
+          {
+            title: '第三幕：董事局晚宴的終極表態',
+            desc: '佢正式獲邀升任亞太區合夥人，晚宴後佢喺半山露台問你：「如果我唔再理公司眼光，你敢唔敢拖住我行出去？」',
+            choices: [
+              { text: '👑 成為佢嘅最強拍檔（職場直升 1 級＋評分 +2,500＋解鎖封盤）', energy: 10, cash: 0, aff: 25, rep: 15, san: 15, promote: true, score: 2500, result: '中環最強權力情侶誕生！你事業同愛情雙豐收，隨時可以去魚塘觸發「💍 為佢封盤」真愛結局！' },
+              { text: '🔥 保持秘密危險關係（評分 +1,800 · 繼續海王生涯）', energy: 5, cash: 0, aff: 15, rep: 0, san: 10, score: 1800, result: '佢輕輕一笑：「都好，我就鍾意你呢種唔受束縛嘅壞。」' }
+            ]
+          }
+        ]
+      },
+      {
+        ssrId: 'kol',
+        female: { name: 'Yumi', job: '10 萬粉人氣 KOL', badge: '📸 釣魚界天花板' },
+        male: { name: 'Yuki', job: '10 萬粉人氣男神 KOL', badge: '📸 釣魚界天花板' },
+        age: 23, archKey: 'kol', avatar: '📸', speechStyleId: 'abc_chinglish', flirtTraitId: 'bold',
+        turnOnId: 'foodie', ickId: 'aa', mult: 4,
+        opener: 'omg finally someone who looks good in pics! 幫我影相靚唔靚㗎？影得靚今晚請你飲酒 🥂',
+        acts: [
+          {
+            title: '第一幕：五星級 Staycation 打卡任務',
+            desc: '佢約你去中環酒店影 Reels，點知你發現佢手機不斷彈出另外兩個富二代嘅 DM！',
+            choices: [
+              { text: '📸 淡定幫佢影出十萬 Like 神相（-$2,500 · 好感 +18 · 魅力 +3）', energy: 10, cash: 2500, aff: 18, rep: 5, san: 0, result: '佢見你完全唔呷醋又識影相，反而對你充滿好奇：「你真係唔似其他狗公喎！」' },
+              { text: '😏 直接笑住戳穿佢魚塘：「我同時都傾緊幾個」（好感 +20 · 推拉大勝）', energy: 5, cash: 0, aff: 20, rep: 0, san: 5, result: '佢大笑：「Cls 遇到對手喇！咁我哋睇下邊個收服邊個 😈」' },
+              { text: '😡 即場發脾氣叫佢刪晒其他男人（好感 -18）', energy: 0, cash: 0, aff: -18, rep: -5, san: -5, result: '佢反白眼：「我哋又未拍拖，管咁多做咩呀？」' }
+            ]
+          },
+          {
+            title: '第二幕：Threads 突發黑料公關危機',
+            desc: '有人喺 Threads 匿名爆佢係拜金海后，佢第一次喺你面前崩潰喊住問你係咪都覺得佢好假。',
+            choices: [
+              { text: '🤗 唔理網上風向，帶佢去海邊食碗暖笠笠雲吞麵（好感 +25 · 暈船 +20）', energy: 10, cash: 200, aff: 25, rep: 0, san: 10, result: '佢抹乾眼淚：「十萬個 Followers 入面，原來得你一個睇到真實嘅我……」' },
+              { text: '💎 豪擲 $10,000 幫佢買公關洗白兼送手袋（-$10,000 · 好感 +18）', energy: 5, cash: 10000, aff: 18, rep: 10, san: 0, result: '風波一夜平息，佢喺 IG 貼文隱晦多謝你嘅守護！' },
+              { text: '📱 聯手其他苦主食花生爆大鑊（評分 +1,500 · 聲譽 +15 · 好感歸零）', energy: 5, cash: 0, aff: -100, rep: 15, san: 10, score: 1500, result: '你成為 Threads 正義英雄，但佢亦從此喺你生命中消失！' }
+            ]
+          },
+          {
+            title: '第三幕：百萬品牌晚宴的真心告白',
+            desc: '佢正式走紅成為品牌代言人，喺派對後台佢將部手機遞畀你：「我刪咗個 Dating App 喇，你呢？」',
+            choices: [
+              { text: '❤️ 正式收服海王天花板（獲得業配分紅 +$50,000＋評分 +2,500＋解鎖封盤）', energy: 5, cash: -50000, aff: 25, rep: 15, san: 15, score: 2500, result: '你成功令十萬粉女神／男神為你收心！隨時可去魚塘觸發「💍 為佢封盤」真愛結局！' },
+              { text: '🥂 繼續做佢背後最強拍檔（獲得 +$30,000 · 評分 +1,500）', energy: 5, cash: -30000, aff: 15, rep: 5, san: 10, score: 1500, result: '你哋成為全港最默契嘅黃金拍檔！' }
+            ]
+          }
+        ]
+      },
+      {
+        ssrId: 'heir',
+        female: { name: 'Joyce', job: '普通文員（著 Uniqlo）', badge: '🕵️ 神秘低調對象' },
+        male: { name: 'Julian', job: '普通文員（著 Uniqlo）', badge: '🕵️ 神秘低調對象' },
+        age: 28, archKey: 'artsy', avatar: '🕵️', speechStyleId: 'soft_poetic', flirtTraitId: 'contrast',
+        turnOnId: 'cats', ickId: 'brag', mult: 5,
+        opener: 'Hi～我份工好普通，平時住公屋著 Uniqlo，約會多數食譚仔同海濱散步，你會唔會嫌悶呀？😊',
+        acts: [
+          {
+            title: '第一幕：深水埗譚仔與海濱長椅的考驗',
+            desc: '佢約你去深水埗食 $55 譚仔米線，食完仲問你介唔介意陪佢搭巴士吹風。',
+            choices: [
+              { text: '🍜 開心陪佢食三小辣再買兩支凍檸茶行海濱（-$150 · 好感 +22）', energy: 5, cash: 150, aff: 22, rep: 5, san: 10, result: '佢嘴角微微上揚：「原來香港真係仲有唔睇錢嘅人……」' },
+              { text: '🚗 主動話「等我請你食好少少啦」（-$1,200 · 好感 +10）', energy: 5, cash: 1200, aff: 10, rep: 0, san: 0, result: '佢笑住話你太客氣，但感覺有啲距離感。' },
+              { text: '😒 嫌太寒酸藉口提早走人（好感 -30）', energy: 0, cash: 0, aff: -30, rep: -5, san: 0, result: '你冇留意到佢臨走前坐上咗一架掛住中港牌嘅邁巴赫……' }
+            ]
+          },
+          {
+            title: '第二幕：雨夜收留與神秘黑卡',
+            desc: '落大雨佢忘記帶銀包，你毫不猶豫幫佢俾晒飯錢同買遮；但你隱約見到佢袋口跌出咗一張無上限 Centurion 黑卡！',
+            choices: [
+              { text: '🤫 扮睇唔到，照常溫柔送佢返屋企（好感 +25 · 暈船 +20）', energy: 10, cash: 300, aff: 25, rep: 5, san: 10, result: '佢望住你真誠嘅樣，決定下一次見面要對你坦白一切！' },
+              { text: '👀 直接問佢係咪扮窮富二代（好感 +8）', energy: 5, cash: 0, aff: 8, rep: 0, san: 0, result: '佢尷尬一笑：「被你發現咗添，因為以前遇過太多為錢埋身嘅人。」' }
+            ]
+          },
+          {
+            title: '第三幕：山頂獨立屋的百億攤牌',
+            desc: '週末一架法拉利停喺你樓下，佢搖低車窗笑住話：「測試結束！多謝你由始至終都冇嫌棄過我，上車去我山頂屋企食飯？」',
+            choices: [
+              { text: '🏔️ 接受佢嘅真心與禮物（現金 +$300,000＋評分 +3,000＋解鎖封盤）', energy: 5, cash: -300000, aff: 30, rep: 20, san: 20, score: 3000, result: '你通過咗隱形富豪嘅真心考驗，直接獲得創業投資基金 $300,000！隨時可去魚塘觸發「💍 為佢封盤」結局！' },
+              { text: '😎 笑住話「錢我唔要，我要你個人就夠」（評分 +3,500＋魅力 +10＋解鎖封盤）', energy: 5, cash: 0, aff: 35, rep: 25, san: 25, score: 3500, result: '佢徹底淪陷，認定你係呢世唯一想一齊行落去嘅人！' }
+            ]
+          }
+        ]
+      },
+      {
+        ssrId: 'ex',
+        female: { name: '前度 Chloe', job: '跨國品牌經理', badge: '💔 前度突然回歸' },
+        male: { name: '前度 Ethan', job: '跨國品牌經理', badge: '💔 前度突然回歸' },
+        age: 27, archKey: 'mysterious', avatar: '💔', speechStyleId: 'mysterious_vibe', flirtTraitId: 'contrast',
+        turnOnId: 'music', ickId: 'ex', mult: 4,
+        opener: '好耐冇見……估唔到喺呢度刷到你。兩年冇見，你睇落撈得幾掂喎，今晚得唔得閒飲杯嘢敘下舊？🌙',
+        acts: [
+          {
+            title: '第一幕：重返當年第一次拍拖嘅酒吧',
+            desc: '佢依然記得你最鍾意飲嘅酒，坐低冇耐佢輕聲問：「當年分開之後，你有冇試過有咁一秒掛住過我？」',
+            choices: [
+              { text: '🌙 坦白承認「其實一直都有」（好感 +22 · 暈船 +15）', energy: 5, cash: 800, aff: 22, rep: 0, san: 5, result: '佢眼眶微紅，主動喺枱底牽起咗你隻手……' },
+              { text: '😏 灑脫一笑「過去咗就由佢，今日重新認識」（好感 +16 · 魅力 +3）', energy: 5, cash: 800, aff: 16, rep: 5, san: 10, result: '佢欣賞你成熟咗好多：「你真係變咗好多，仲吸引過以前。」' },
+              { text: '🧊 炫耀自己依家有幾威風（好感 -12 · SAN +5）', energy: 0, cash: 0, aff: -12, rep: 0, san: 5, result: '佢苦笑：「睇嚟你真係已經完全放低咗。」' }
+            ]
+          },
+          {
+            title: '第二幕：微醺後的深夜表白',
+            desc: '佢同現任早就分咗手，今次回香港其實有一半係因為想再見你一面，佢問你會唔會介意重新開始。',
+            choices: [
+              { text: '❤️ 俾彼此第二次機會（好感 +25 · 暈船 +20）', energy: 10, cash: 0, aff: 25, rep: 5, san: 15, result: '兜兜轉轉兩年，原來最啱嘅人依然係身邊呢個。' },
+              { text: '🔥 坦白講「我哋做最了解彼此嘅秘密 FWB 好唔好？」（好感 +14 · 開放度大升）', energy: 5, cash: 0, aff: 14, rep: 0, san: 10, result: '佢咬一咬唇：「明知你係壞人，但對住你我真係狠唔落心拒絕。」' }
+            ]
+          },
+          {
+            title: '第三幕：機場離境大堂的最終抉擇',
+            desc: '佢收到倫敦總部嘅調職 Offer，登機前最後一晚佢望住你：「如果你開口留我，我即刻撕咗張機票。」',
+            choices: [
+              { text: '💍 留低佢，為佢封盤重新開始（評分 +2,800＋解鎖真愛封盤結局）', energy: 5, cash: 0, aff: 35, rep: 20, san: 25, score: 2800, result: '佢含淚點頭留低！隨時可以喺魚塘按下「💍 為佢封盤」開啟專屬結局！' },
+              { text: '✈️ 祝佢前程錦繡，瀟灑告別（評分 +2,000 · 魅力 +8 · 社交 +8）', energy: 5, cash: 0, aff: 10, rep: 15, san: 15, score: 2000, result: '一段最完美嘅港產片式告別，你成為咗更成熟嘅海王傳奇。' }
+            ]
+          }
+        ]
+      }
+    ];
+
+    function buildSsrCandidate(ssr, gender) {
+      const profile = gender === 'female' ? ssr.female : ssr.male;
+      const arch = ARCHETYPES[ssr.archKey] || ARCHETYPES.artsy;
+      const speechStyle = SPEECH_STYLES.find(s => s.id === ssr.speechStyleId) || SPEECH_STYLES[0];
+      const flirtTrait = FLIRT_TRAITS.find(f => f.id === ssr.flirtTraitId) || FLIRT_TRAITS[1];
+      const turnOn = getTraitById(HIDDEN_TRAITS.turnOns, ssr.turnOnId);
+      const ick = getTraitById(HIDDEN_TRAITS.icks, ssr.ickId);
+      return {
+        id: `ssr_${ssr.ssrId}_${Date.now()}`,
+        ssrId: ssr.ssrId,
+        ssrBadge: profile.badge,
+        storyStage: 0,
+        portraitSeed: `ssr_${ssr.ssrId}_${gender}`,
+        name: profile.name,
+        age: ssr.age,
+        job: profile.job,
+        gender,
+        archKey: arch.key,
+        type: profile.badge,
+        avatar: ssr.avatar,
+        hobby: arch.hobby,
+        baseAff: 30,
+        picky: 12,
+        scammer: false,
+        mult: ssr.mult,
+        speechStyle,
+        turnOn,
+        ick,
+        flirtTrait,
+        opener: ssr.opener
+      };
+    }
+
     const ARCHETYPES = {
       artsy: {
         key: 'artsy', type: '文青感性型', avatar: '🎞️', baseAff: 22, picky: 10, scammer: false,
@@ -872,6 +1068,8 @@
       if (c.ick?.id) c.ick = getTraitById(HIDDEN_TRAITS.icks, c.ick.id);
       if (c.flirtTrait?.id) c.flirtTrait = FLIRT_TRAITS.find(f => f.id === c.flirtTrait.id) || FLIRT_TRAITS[1];
       else c.flirtTrait = pick(FLIRT_TRAITS);
+      if (!c.portraitSeed) c.portraitSeed = `${c.name || 'hk'}_${c.age || 25}`;
+      if (typeof c.storyStage !== 'number') c.storyStage = 0;
       if (!Array.isArray(c.usedReplies)) c.usedReplies = [];
       return c;
     }
@@ -888,6 +1086,8 @@
         if (typeof G.weeksAtJobLevel !== 'number') G.weeksAtJobLevel = 0;
         if (typeof G.debt !== 'number') G.debt = 0;
         if (typeof G.threesomeCount !== 'number') G.threesomeCount = 0;
+        if (typeof G.tripsTaken !== 'number') G.tripsTaken = 0;
+        if (!Array.isArray(G.ssrMetIds)) G.ssrMetIds = [];
         if (typeof G.igBoostedThisWeek !== 'boolean') G.igBoostedThisWeek = false;
         if (!Array.isArray(G.logs)) G.logs = [];
         if (typeof G.gymedThisWeek !== 'boolean') G.gymedThisWeek = false;
@@ -1196,6 +1396,8 @@
         san: 85,
         bodyCount: 0,
         threesomeCount: 0,
+        tripsTaken: 0,
+        ssrMetIds: [],
         score: 0,
         totalHotelSpend: 0,
         pond: [],
@@ -1386,23 +1588,44 @@
 
     function renderCandidateCard() {
       if (!currentCandidate) return;
-      const genderLabel = currentCandidate.gender === 'female' ? '👩 女生' : '👨 男生';
-      const styleLabel = currentCandidate.speechStyle?.label || '💬 廣東話';
+      const c = currentCandidate;
+      const genderLabel = c.gender === 'female' ? '👩 女生' : '👨 男生';
+      const styleLabel = c.speechStyle?.label || '💬 廣東話';
+      const isSsr = Boolean(c.ssrId);
       document.getElementById('swipe-area').innerHTML = `
-        <div class="max-w-sm w-full bg-zinc-950/90 border border-zinc-800 rounded-3xl p-5 space-y-4 anim-pop text-center">
-          <div class="w-20 h-20 mx-auto rounded-full bg-zinc-900 border border-pink-500/40 flex items-center justify-center text-4xl">${escapeHtml(currentCandidate.avatar)}</div>
-          <div>
-            <div class="text-xl font-black text-white">${escapeHtml(currentCandidate.name)} (${currentCandidate.age})</div>
-            <div class="mt-1.5 flex items-center justify-center gap-1.5 flex-wrap">
-              <span class="text-[11px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-200 font-bold">${genderLabel}</span>
-              <span class="text-[11px] px-2 py-0.5 rounded bg-indigo-950 text-indigo-300 border border-indigo-700/50 font-bold">${escapeHtml(styleLabel)}</span>
+        <div class="max-w-sm w-full bg-zinc-950/95 border ${isSsr ? 'border-amber-400 ring-2 ring-amber-500/40' : 'border-zinc-800'} rounded-3xl overflow-hidden anim-pop shadow-2xl">
+          <!-- Tinder 式立繪卡片頭圖 -->
+          <div class="relative h-60 sm:h-64 w-full bg-gradient-to-b from-zinc-800 to-zinc-950 flex items-center justify-center overflow-hidden">
+            ${renderPortraitImg(c, 'w-full h-full object-contain pt-3')}
+            <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-zinc-950 via-zinc-950/70 to-transparent"></div>
+            ${isSsr ? `
+              <div class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-gradient-to-r from-amber-500 to-pink-500 text-zinc-950 text-[11px] font-black shadow-lg">
+                🌟 SSR 專屬劇情角色
+              </div>
+            ` : `
+              <div class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/10 text-zinc-200 text-[10px] font-bold">
+                🔒 好感達 60 解鎖私密約會
+              </div>
+            `}
+            <div class="absolute top-3 right-3 px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-md text-[11px] font-bold text-white border border-white/10">
+              ${genderLabel}
             </div>
-            <div class="text-xs text-pink-400 font-bold mt-1.5">${escapeHtml(currentCandidate.type)} · ${escapeHtml(currentCandidate.job)}</div>
-            <p class="text-xs text-zinc-300 mt-2.5 leading-relaxed bg-zinc-900/70 p-2.5 rounded-xl border border-zinc-800">「${escapeHtml(currentCandidate.opener)}」</p>
+            <div class="absolute bottom-3 left-4 right-4 text-left">
+              <div class="text-2xl font-black text-white drop-shadow">${escapeHtml(c.name)}, <span class="font-bold text-zinc-200">${c.age}</span></div>
+              <div class="text-xs font-bold ${isSsr ? 'text-amber-300' : 'text-pink-400'} mt-0.5">${escapeHtml(c.type)} · ${escapeHtml(c.job)}</div>
+            </div>
           </div>
-          <div class="grid grid-cols-2 gap-3">
-            <button type="button" onclick="drawCandidate()" class="py-3 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 font-bold text-zinc-300 text-sm cursor-pointer">✖ 左滑跳過</button>
-            <button type="button" onclick="swipeRightMatch()" class="py-3 rounded-2xl grad-tinder font-black text-white text-sm shadow-lg cursor-pointer">💚 右滑 Match</button>
+
+          <div class="p-4 space-y-3.5 text-center">
+            <div class="flex items-center justify-center gap-1.5 flex-wrap">
+              <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-950 text-indigo-300 border border-indigo-700/50 font-bold">${escapeHtml(styleLabel)}</span>
+              ${isSsr ? `<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-600/50 font-bold">📖 含 3 幕多結局劇情</span>` : ''}
+            </div>
+            <p class="text-xs text-zinc-200 leading-relaxed bg-zinc-900/80 p-3 rounded-2xl border border-zinc-800 text-left">「${escapeHtml(c.opener)}」</p>
+            <div class="grid grid-cols-2 gap-3">
+              <button type="button" onclick="drawCandidate()" class="py-3 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 font-bold text-zinc-300 text-sm cursor-pointer">✖ 左滑跳過</button>
+              <button type="button" onclick="swipeRightMatch()" class="py-3 rounded-2xl ${isSsr ? 'grad-gold text-zinc-950' : 'grad-tinder text-white'} font-black text-sm shadow-lg cursor-pointer">${isSsr ? '🌟 必追 Match' : '💚 右滑 Match'}</button>
+            </div>
           </div>
         </div>
       `;
@@ -1414,6 +1637,16 @@
       if (G.orientation === 'straight') targetGender = G.gender === 'male' ? 'female' : 'male';
       else if (G.orientation === 'gay') targetGender = G.gender;
       else targetGender = Math.random() < 0.5 ? 'female' : 'male';
+
+      // 20% 機率遇見尚未收進魚塘嘅 SSR 傳奇劇情角色（前度第 3 週起更易遇見）
+      const pondSsrIds = new Set(G.pond.map(p => p.ssrId).filter(Boolean));
+      const availableSsrs = SSR_PROFILES.filter(s => !pondSsrIds.has(s.ssrId) && (s.ssrId !== 'ex' || G.week >= 2));
+      if (availableSsrs.length && Math.random() < 0.22) {
+        currentCandidate = buildSsrCandidate(pick(availableSsrs), targetGender);
+        renderCandidateCard();
+        saveGame();
+        return;
+      }
 
       const rawNamePool = targetGender === 'female' ? FEMALE_NAMES : MALE_NAMES;
       const pNameLower = (G.playerName || '').trim().toLowerCase();
@@ -1452,6 +1685,9 @@
 
       currentCandidate = {
         id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        ssrId: null,
+        storyStage: 0,
+        portraitSeed: `${pickedName}_${age}_${Math.floor(Math.random() * 999)}`,
         name: pickedName, age, job, gender: targetGender,
         archKey: arch.key, type: getArchetypeLabel(arch.key, targetGender), avatar: arch.avatar,
         hobby: arch.hobby, baseAff: arch.baseAff, picky: arch.picky,
@@ -2182,8 +2418,17 @@
       if (!fromPond && Math.random() < 0.14) {
         openModal(`
           <div class="text-center space-y-2">
-            <div class="text-4xl">😱</div>
-            <h3 class="text-xl font-black text-rose-400">嚴重照騙盲盒：${escapeHtml(target.name)}</h3>
+            <h3 class="text-xl font-black text-rose-400">😱 嚴重照騙盲盒：${escapeHtml(target.name)}</h3>
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <div class="bg-zinc-950 border border-zinc-800 rounded-2xl p-2 space-y-1">
+                <div class="h-28 rounded-xl overflow-hidden bg-zinc-900 flex items-center justify-center">${renderPortraitImg(target, 'w-full h-full object-contain', false)}</div>
+                <div class="text-[11px] font-bold text-emerald-400">App Profile 仙氣照</div>
+              </div>
+              <div class="bg-zinc-950 border border-rose-500/60 rounded-2xl p-2 space-y-1">
+                <div class="h-28 rounded-xl overflow-hidden bg-zinc-900 flex items-center justify-center">${renderPortraitImg(target, 'w-full h-full object-contain', true)}</div>
+                <div class="text-[11px] font-black text-rose-400">真人現身（零濾鏡）</div>
+              </div>
+            </div>
             <p class="text-xs text-zinc-300">費用已付（${fmt(cost + diningCost)}），但真人同相片判若兩人！</p>
           </div>
           <div class="space-y-2">
@@ -2213,8 +2458,8 @@
       const c = chat.candidate;
       const meta = getModelMeta();
       const genderLabel = c.gender === 'female' ? '👩 女生' : '👨 男生';
-      document.getElementById('chat-avatar').textContent = c.avatar;
-      document.getElementById('chat-name').textContent = `${c.name} (${c.age})`;
+      document.getElementById('chat-avatar').innerHTML = renderPortraitImg(c, 'w-full h-full object-cover', false);
+      document.getElementById('chat-name').textContent = `${c.ssrId ? '🌟 ' : ''}${c.name} (${c.age})`;
       document.getElementById('chat-type-badge').textContent = chat.isPondChat
         ? `🐟 魚塘聯絡中 · ${genderLabel} · 已約 ${chat.pondMember?.timesSlept || 1} 次`
         : `${genderLabel} · ${c.type}`;
@@ -2407,30 +2652,237 @@
           ? `<span class="text-[11px] px-1.5 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-700/50">⚠️ ${weeksAgo} 週冇搵</span>`
           : `<span class="text-[11px] px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700/50">💬 保持聯絡中</span>`;
         const lastMsg = p.messages && p.messages.length ? p.messages[p.messages.length - 1].text : '等你搵我～';
+        const isSsr = Boolean(p.ssrId);
+        const ssrStage = p.storyStage || 0;
+        const canPropose = (p.affection >= 95) || (isSsr && ssrStage >= 3);
         return `
-        <div class="p-4 rounded-2xl bg-zinc-950/80 border border-zinc-800 flex flex-wrap items-center justify-between gap-3">
-          <div class="min-w-0 flex-1">
-            <div class="font-black text-white flex items-center gap-1.5 flex-wrap">
-              <span>${escapeHtml(p.name)} (${p.age})</span>
-              <span class="text-[11px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200">${p.gender === 'female' ? '👩 女生' : '👨 男生'}</span>
-              <span class="text-[11px] px-1.5 py-0.5 rounded bg-indigo-950 text-indigo-300">${escapeHtml(p.speechStyle?.label || '')}</span>
-              <span class="text-[11px] px-1.5 py-0.5 rounded bg-pink-950 text-pink-300">${escapeHtml(p.flirtTrait?.label || '🌙 慢熱反差')}</span>
-              ${contactBadge}
+        <div class="p-4 rounded-2xl bg-zinc-950/85 border ${isSsr ? 'border-amber-500/60' : 'border-zinc-800'} space-y-3">
+          <div class="flex items-start gap-3">
+            <div class="w-14 h-14 rounded-2xl bg-zinc-900 border ${isSsr ? 'border-amber-400' : 'border-pink-500/40'} overflow-hidden shrink-0 flex items-center justify-center">
+              ${renderPortraitImg(p, 'w-full h-full object-cover', false)}
             </div>
-            <div class="text-xs text-zinc-400 mt-1">
-              ${escapeHtml(p.type)} · 已約 <span class="font-mono font-bold text-pink-400">${p.timesSlept || 1}</span> 次 · 暈船值：<span class="font-mono font-bold text-amber-400">${p.attachment}%</span>
+            <div class="min-w-0 flex-1">
+              <div class="font-black text-white flex items-center gap-1.5 flex-wrap">
+                <span>${isSsr ? '🌟 ' : ''}${escapeHtml(p.name)} (${p.age})</span>
+                <span class="text-[11px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200">${p.gender === 'female' ? '👩 女生' : '👨 男生'}</span>
+                <span class="text-[11px] px-1.5 py-0.5 rounded bg-pink-950 text-pink-300">${escapeHtml(p.flirtTrait?.label || '🌙 慢熱反差')}</span>
+                ${contactBadge}
+              </div>
+              <div class="text-xs text-zinc-400 mt-1">
+                ${escapeHtml(p.type)} · 好感 <span class="font-mono font-bold text-pink-400">${p.affection || 60}/100</span> · 已約 <span class="font-mono font-bold text-sky-400">${p.timesSlept || 1}</span> 次 · 暈船 <span class="font-mono font-bold text-amber-400">${p.attachment}%</span>
+              </div>
+              <div class="text-xs text-zinc-500 mt-1 truncate">最新訊息：「${escapeHtml(lastMsg)}」</div>
             </div>
-            <div class="text-xs text-zinc-500 mt-1 truncate">最新訊息：「${escapeHtml(lastMsg)}」</div>
           </div>
-          <div class="flex gap-2 flex-wrap">
-            <button type="button" onclick="openPondChat(${idx})" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black cursor-pointer">💬 傾計聯絡</button>
-            <button type="button" onclick="datePondMember(${idx})" class="px-3.5 py-2 rounded-xl grad-tinder text-white text-xs font-black cursor-pointer">🔥 再約開房</button>
-            <button type="button" onclick="cutPondMember(${idx})" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-rose-950 text-zinc-300 text-xs font-bold cursor-pointer">✂️ 斬纜</button>
+
+          <div class="flex gap-1.5 flex-wrap pt-1 border-t border-zinc-800/80">
+            <button type="button" onclick="openPondChat(${idx})" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black cursor-pointer">💬 私訊</button>
+            <button type="button" onclick="datePondMember(${idx})" class="px-3 py-1.5 rounded-xl grad-tinder text-white text-xs font-black cursor-pointer">🔥 開房</button>
+            ${isSsr && ssrStage < 3 ? `
+              <button type="button" onclick="openSsrStory(${idx})" class="px-3 py-1.5 rounded-xl grad-gold text-zinc-950 text-xs font-black shadow cursor-pointer">📖 專屬劇情 (${ssrStage + 1}/3)</button>
+            ` : ''}
+            <button type="button" onclick="openTripModal(${idx})" class="px-3 py-1.5 rounded-xl bg-indigo-900/90 hover:bg-indigo-800 border border-indigo-500/40 text-indigo-100 text-xs font-bold cursor-pointer">✈️ 快閃旅行</button>
+            <button type="button" onclick="openFriendsModal(${idx})" class="px-3 py-1.5 rounded-xl bg-purple-900/80 hover:bg-purple-800 border border-purple-500/40 text-purple-100 text-xs font-bold cursor-pointer">👯 見閨蜜/兄弟</button>
+            ${canPropose ? `
+              <button type="button" onclick="triggerTrueLoveEnding(${idx})" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-pink-500 to-amber-400 text-zinc-950 text-xs font-black shadow cursor-pointer">💍 為佢封盤</button>
+            ` : ''}
+            <button type="button" onclick="cutPondMember(${idx})" class="px-2.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-rose-950 text-zinc-300 text-xs font-bold cursor-pointer ml-auto">✂️ 斬纜</button>
           </div>
         </div>
       `;
       }).join('');
     }
+
+    // ==================== SSR 專屬 3 幕深度劇情系統 ====================
+    window.openSsrStory = function(idx) {
+      const p = G.pond[idx];
+      if (!p || !p.ssrId) return;
+      const ssr = SSR_PROFILES.find(s => s.ssrId === p.ssrId);
+      const stage = p.storyStage || 0;
+      if (!ssr || !ssr.acts[stage]) return showToast('🌟 已完成呢位 SSR 角色嘅全部主線劇情！', 'info');
+      const act = ssr.acts[stage];
+      openModal(`
+        <div class="flex items-center gap-3 border-b border-zinc-800 pb-3">
+          <div class="w-14 h-14 rounded-2xl bg-zinc-900 border border-amber-400 overflow-hidden shrink-0">${renderPortraitImg(p, 'w-full h-full object-cover', false)}</div>
+          <div>
+            <div class="text-[11px] font-black text-amber-400 uppercase">🌟 SSR 專屬劇情 · 第 ${stage + 1}/3 幕</div>
+            <h3 class="text-base font-black text-white">${escapeHtml(act.title)}</h3>
+          </div>
+        </div>
+        <p class="text-xs sm:text-sm text-zinc-200 leading-relaxed bg-zinc-950/80 p-3.5 rounded-2xl border border-zinc-800">${escapeHtml(act.desc)}</p>
+        <div class="space-y-2">
+          ${act.choices.map((ch, cIdx) => `
+            <button type="button" onclick="resolveSsrChoice(${idx}, ${cIdx})" class="w-full p-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 hover:border-amber-400 text-left text-xs text-zinc-100 font-bold cursor-pointer transition">
+              ${escapeHtml(ch.text)}
+            </button>
+          `).join('')}
+        </div>
+      `);
+    };
+
+    window.resolveSsrChoice = function(pondIdx, choiceIdx) {
+      const p = G.pond[pondIdx];
+      if (!p || !p.ssrId) return closeModal();
+      const ssr = SSR_PROFILES.find(s => s.ssrId === p.ssrId);
+      const stage = p.storyStage || 0;
+      const act = ssr?.acts[stage];
+      const ch = act?.choices[choiceIdx];
+      if (!ch) return closeModal();
+
+      if (ch.energy > 0 && G.energy < ch.energy) return showToast(`⚡ 體力不足 ${ch.energy}！`, 'warn');
+      if (ch.cash > 0 && G.cash < ch.cash) return showToast(`💸 現金不足 ${fmt(ch.cash)}！`, 'warn');
+
+      closeModal();
+      G.energy = clamp(G.energy - (ch.energy || 0), 0, G.maxEnergy);
+      G.cash -= (ch.cash || 0);
+      G.rep = clamp(G.rep + (ch.rep || 0));
+      G.san = clamp(G.san + (ch.san || 0));
+      if (ch.score) G.score += ch.score;
+      if (ch.promote && G.careerLevel < 7) {
+        G.careerLevel++;
+        G.weeksAtJobLevel = 0;
+      }
+
+      p.affection = clamp((p.affection || 60) + (ch.aff || 0), 0, 100);
+      p.attachment = clamp((p.attachment || 30) + (ch.aff > 0 ? 12 : -10), 0, 100);
+      p.lastContactWeek = G.week;
+      p.storyStage = stage + 1;
+
+      if (p.affection <= 0) {
+        G.pond.splice(pondIdx, 1);
+      } else if (!G.ssrMetIds.includes(p.ssrId) && p.storyStage >= 3) {
+        G.ssrMetIds.push(p.ssrId);
+      }
+
+      addLog(`🌟 SSR 劇情：${p.name}`, `${act.title} — ${ch.result}`, 'text-amber-400');
+      showToast(`📖 ${ch.result}`, ch.aff >= 0 ? 'good' : 'warn');
+      renderPond();
+      updateHUD();
+      checkBankruptcy();
+    };
+
+    // ==================== 深度約會支線：快閃旅行 & 見閨蜜/兄弟 ====================
+    window.openTripModal = function(idx) {
+      const p = G.pond[idx];
+      if (!p) return;
+      openModal(`
+        <h3 class="text-lg font-black text-white">✈️ 帶 ${escapeHtml(p.name)} 快閃旅行</h3>
+        <p class="text-xs text-zinc-400">同魚塘對象去旅行可以大幅提升好感同評分，但如果魚塘仲有其他人，旅途中隨時會打電話嚟爆修羅場！</p>
+        <div class="space-y-2">
+          <button type="button" onclick="confirmTrip(${idx}, 'cheungchau', 2800, 15, 18, 600)" class="w-full p-3.5 rounded-2xl bg-zinc-950 hover:bg-zinc-900 border border-zinc-800 text-left cursor-pointer">
+            <div class="flex justify-between font-black text-sm text-white"><span>🏝️ 長洲兩日一夜渡假屋</span><span class="text-emerald-400 font-mono">$2,800</span></div>
+            <div class="text-[11px] text-zinc-400 mt-0.5">⚡-15 · 好感 +18 · 評分 +600 · 地道踩單車食大魚蛋</div>
+          </button>
+          <button type="button" onclick="confirmTrip(${idx}, 'tokyo', 18000, 22, 30, 1800)" class="w-full p-3.5 rounded-2xl bg-zinc-950 hover:bg-zinc-900 border border-amber-500/50 text-left cursor-pointer">
+            <div class="flex justify-between font-black text-sm text-amber-300"><span>🗼 東京 4 日 3 夜豪遊＋溫泉旅館</span><span class="text-emerald-400 font-mono">$18,000</span></div>
+            <div class="text-[11px] text-zinc-400 mt-0.5">⚡-22 · 好感 +30 · 評分 +1,800 · 極速衝上好感 100 解鎖封盤</div>
+          </button>
+        </div>
+        <div class="flex justify-end"><button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-zinc-800 text-zinc-300 text-xs font-bold cursor-pointer">取消</button></div>
+      `);
+    };
+
+    window.confirmTrip = function(idx, dest, cost, energy, affGain, scoreGain) {
+      const p = G.pond[idx];
+      if (!p) return closeModal();
+      if (G.energy < energy) return showToast(`⚡ 體力不足 ${energy}！`, 'warn');
+      if (G.cash < cost) return showToast(`💸 現金不足 ${fmt(cost)}！`, 'warn');
+      closeModal();
+
+      G.energy -= energy;
+      G.cash -= cost;
+      G.totalHotelSpend += cost;
+      G.tripsTaken = (G.tripsTaken || 0) + 1;
+      G.score += scoreGain;
+      G.san = clamp(G.san + 10);
+      p.affection = clamp((p.affection || 60) + affGain, 0, 100);
+      p.attachment = clamp((p.attachment || 30) + 15, 0, 100);
+      p.lastContactWeek = G.week;
+
+      const destName = dest === 'tokyo' ? '東京溫泉之旅' : '長洲兩日一夜';
+      // 若魚塘 >= 2 人，30% 機率中途有另一條魚打視像查崗！
+      const other = G.pond.find(x => x.id !== p.id);
+      if (other && Math.random() < 0.30) {
+        G.rep = clamp(G.rep - 12);
+        p.affection = clamp(p.affection - 10);
+        addLog(`📱 旅行途中查崗驚魂`, `同 ${p.name} 去${destName}嗰陣，${other.name} 突然打視像電話過嚟，嚇到你即刻撳熄機，聲譽 -12！`, 'text-amber-400');
+        showToast(`📱 旅行超開心，但中途差啲被 ${other.name} 視像穿幫！`, 'warn');
+      } else {
+        addLog(`✈️ ${destName}圓滿成功`, `${G.playerName} 帶 ${p.name} 去${destName}，好感升至 ${p.affection}/100（+${scoreGain} 分）！`, 'text-indigo-400');
+        showToast(`✈️ ${destName}大成功！好感 +${affGain}、評分 +${scoreGain}！`, 'good');
+      }
+      renderPond(); updateHUD(); checkBankruptcy();
+    };
+
+    window.openFriendsModal = function(idx) {
+      const p = G.pond[idx];
+      if (!p) return;
+      const groupName = p.gender === 'female' ? '班閨蜜' : '班兄弟';
+      openModal(`
+        <h3 class="text-lg font-black text-white">👯 見 ${escapeHtml(p.name)} ${groupName}</h3>
+        <p class="text-xs text-zinc-300">${escapeHtml(p.name)} 帶你去中環酒吧見佢${groupName}，對方一坐低就瘋狂盤問你做邊行、住邊區同埋係咪真心！</p>
+        <div class="space-y-2">
+          <button type="button" onclick="resolveFriends(${idx}, 'treat')" class="w-full p-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-amber-500/50 text-left text-xs text-white font-bold cursor-pointer">
+            🍾 豪氣開枝香檳全場我請（-$3,500 · ⚡-8 · 必勝過關、好感 +20）
+          </button>
+          <button type="button" onclick="resolveFriends(${idx}, 'charm')" class="w-full p-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-left text-xs text-white font-bold cursor-pointer">
+            🗣️ 靠幽默同社交手腕傾掂佢哋（⚡-8 · 社交越高勝率越高）
+          </button>
+        </div>
+        <div class="flex justify-end"><button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-zinc-800 text-zinc-300 text-xs font-bold cursor-pointer">遲啲先見</button></div>
+      `);
+    };
+
+    window.resolveFriends = function(idx, mode) {
+      const p = G.pond[idx];
+      if (!p) return closeModal();
+      if (G.energy < 8) return showToast('⚡ 體力不足 8！', 'warn');
+      if (mode === 'treat' && G.cash < 3500) return showToast('💸 現金不足 $3,500！', 'warn');
+      closeModal();
+
+      G.energy -= 8;
+      if (mode === 'treat') {
+        G.cash -= 3500;
+        p.affection = clamp((p.affection || 60) + 20, 0, 100);
+        G.rep = clamp(G.rep + 8);
+        G.score += 700;
+        addLog('🍾 贏盡閨蜜/兄弟掌聲', `你豪爽買單令 ${p.name} 喺朋友面前威晒，好感 +20、聲譽 +8！`, 'text-emerald-400');
+        showToast('🍾 全場大讚你好大方！好感 +20、評分 +700！', 'good');
+      } else {
+        const prob = clamp(45 + (getEffectiveCharm() - 55) * 1.1 + (getHousing().tier * 4), 25, 92) / 100;
+        if (Math.random() < prob) {
+          p.affection = clamp((p.affection || 60) + 16, 0, 100);
+          G.charm = clamp(G.charm + 2);
+          G.score += 550;
+          addLog('🗣️ 成功過關見朋友', `你靠出色談吐收服咗 ${p.name} 班朋友，好感 +16！`, 'text-emerald-400');
+          showToast('🗣️ 談吐滿分過關！好感 +16、評分 +550！', 'good');
+        } else {
+          p.affection = clamp((p.affection || 60) - 10, 0, 100);
+          G.san = clamp(G.san - 8);
+          addLog('😅 見朋友有啲尷尬', `${p.name} 班朋友事後覺得你太圓滑，好感 -10。`, 'text-amber-400');
+          showToast('😅 對方朋友有啲挑剔，好感 -10！', 'warn');
+        }
+      }
+      p.lastContactWeek = G.week;
+      renderPond(); updateHUD();
+    };
+
+    // ==================== 💍 封盤真愛結局 ====================
+    window.triggerTrueLoveEnding = function(idx) {
+      const p = G.pond[idx];
+      if (!p) return;
+      openModal(`
+        <div class="text-center space-y-2">
+          <div class="w-20 h-20 mx-auto rounded-full border-2 border-amber-400 overflow-hidden">${renderPortraitImg(p, 'w-full h-full object-cover', false)}</div>
+          <h3 class="text-xl font-black text-amber-300">💍 確定為 ${escapeHtml(p.name)} 正式封盤？</h3>
+          <p class="text-xs text-zinc-300">封盤後你會刪走 Dating App、清空魚塘，以「真愛結局」完美結算今局生涯財報並獲得專屬稱號！</p>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-zinc-800 text-zinc-300 text-xs font-bold cursor-pointer">再玩多陣</button>
+          <button type="button" onclick="closeModal(); openEndingModal('💍 為 ${escapeHtml(p.name)} 金盆洗手封盤（真愛結局）', '${escapeHtml(p.name)}')" class="px-4 py-2 rounded-xl grad-gold text-zinc-950 text-xs font-black cursor-pointer">💍 正式封盤！</button>
+        </div>
+      `);
+    };
 
     window.datePondMember = function(idx) {
       currentCandidate = G.pond[idx];
@@ -2890,6 +3342,16 @@
             <button type="button" onclick="resolveClash('3p')" class="w-full p-3 rounded-xl bg-amber-950/60 border border-amber-500/60 text-left text-xs text-amber-200 font-bold cursor-pointer">🔥 搏大霧提議：「不如三個一齊玩？」（直接 3P 檢定）</button>
           </div>
         `);
+      } else if (G.pond.length >= 2 && Math.random() < 0.16) {
+        const a = G.pond[0], b = G.pond[1];
+        openModal(`
+          <h3 class="text-lg font-black text-pink-400">🍸 蘭桂坊撞正熟人修羅場！</h3>
+          <p class="text-xs text-zinc-300">你同 ${escapeHtml(a.name)} 喺中環飲酒嗰陣，點知 ${escapeHtml(b.name)} 同佢班朋友啱啱就坐咗喺隔籬枱，仲向你招手！</p>
+          <div class="space-y-2">
+            <button type="button" onclick="resolveLkfEvent('intro')" class="w-full p-3 rounded-xl bg-zinc-900 border border-zinc-700 text-left text-xs cursor-pointer">😎 鎮定介紹：「呢位係我公司客！」（社交檢定過關）</button>
+            <button type="button" onclick="resolveLkfEvent('run')" class="w-full p-3 rounded-xl bg-zinc-900 border border-zinc-700 text-left text-xs cursor-pointer">🏃 即刻買單話肚痛帶人轉場（-$1,200 · 穩陣保命）</button>
+          </div>
+        `);
       }
 
       updateHUD();
@@ -2920,30 +3382,66 @@
       closeModal();
       if (!G || G.pond.length < 2) return;
       const a = G.pond[0], b = G.pond[1];
-      if (mode === 'gift') {
-        if (G.cash < 2000) return showToast('現金不足 $2,000！改用講大話硬頂。', 'warn');
+      if (mode === 'gift' && G.cash >= 2000) {
         G.cash -= 2000;
         showToast('🎁 成功用禮物氹掂一邊改期，避過修羅場！', 'good');
-      } else if (mode === 'lie') {
-        const prob = clamp(40 + (getEffectiveCharm() - 50) * 0.9, 25, 90) / 100;
+      } else if (mode === 'gift' || mode === 'lie') {
+        if (mode === 'gift') showToast('💸 現金不足 $2,000，硬住頭皮講大話拆彈！', 'warn');
+        const prob = clamp(35 + (getEffectiveCharm() - 50) * 1.1, 20, 92) / 100;
         if (Math.random() < prob) {
-          showToast('🗣️ 時間管理大師！完美講大話過關！', 'good');
+          G.score += 300;
+          addLog('🗣️ 成功拆彈撞期危機', `${G.playerName} 用完美藉口氹掂 ${a.name} 同 ${b.name} 錯開時間，評分 +300！`, 'text-emerald-400');
+          showToast('🗣️ 講大話滿分過關！評分 +300！', 'good');
         } else {
-          G.pond.shift();
-          G.rep = clamp(G.rep - 25);
-          addLog('💥 講大話穿幫', `${a.name} 撞破你同 ${b.name} 出街，即場離塘＋聲譽 -25。`, 'text-rose-400');
-          showToast('💥 講大話穿幫！失去一位魚塘成員兼聲譽 -25', 'bad');
+          G.pond.splice(1, 1);
+          G.rep = clamp(G.rep - 20);
+          G.san = clamp(G.san - 12);
+          addLog('💥 講大話穿幫！', `${b.name} 識破 ${G.playerName} 同時約兩個，嬲到即場離塘兼聲譽 -20！`, 'text-rose-400');
+          showToast(`💥 拆彈失敗！${b.name} 發現真相離塘，聲譽 -20！`, 'bad');
         }
       } else if (mode === '3p') {
-        const openAvg = ((a.flirtTrait?.openness || 0.5) + (b.flirtTrait?.openness || 0.5)) / 2;
-        if (Math.random() < openAvg * 0.75) {
-          G.threesomeCount++; G.score += 1800; G.san = clamp(G.san + 15);
-          addLog('👑 修羅場變 3P！', `${G.playerName} 神級口才化解撞期，成功同 ${a.name} 及 ${b.name} 共度一夜！`, 'text-amber-400');
-          showToast('👑 神級逆轉！撞期變 3P 派對，評分 +1,800！', 'good');
+        const openA = a.flirtTrait?.openness || 0.5;
+        const openB = b.flirtTrait?.openness || 0.5;
+        const prob = clamp(Math.round(((openA + openB) / 2) * 70 + (getEffectiveCharm() - 55) * 0.4), 15, 90) / 100;
+        if (Math.random() < prob) {
+          G.threesomeCount++;
+          G.score += 1800;
+          G.san = clamp(G.san + 15);
+          a.timesSlept = (a.timesSlept || 1) + 1;
+          a.lastContactWeek = G.week;
+          b.timesSlept = (b.timesSlept || 1) + 1;
+          b.lastContactWeek = G.week;
+          addLog('👑 撞期神反轉 3P 大成功！', `${G.playerName} 奇蹟地說服 ${a.name} 同 ${b.name} 一齊玩，評分 +1,800！`, 'text-amber-400');
+          showToast('👑 奇蹟反轉！3P 派對大成功，評分 +1,800！', 'good');
         } else {
-          G.pond.splice(0, 2); G.rep = clamp(G.rep - 35); G.san = clamp(G.san - 20);
-          addLog('💥 提議 3P 觸發核爆', `${a.name} 同 ${b.name} 嬲到聯手喺 Threads 公審 ${G.playerName}！`, 'text-rose-400');
-          showToast('💥 搏大霧失敗！兩邊齊齊離塘＋聲譽 -35！', 'bad');
+          const removeIds = [a.id, b.id];
+          G.pond = G.pond.filter(p => !removeIds.includes(p.id));
+          G.rep = clamp(G.rep - 35);
+          G.san = clamp(G.san - 20);
+          addLog('💥 提議 3P 爆終極修羅場！', `${a.name} 同 ${b.name} 聯手擺 ${G.playerName} 上 Threads 公審，聲譽 -35！`, 'text-rose-400');
+          showToast('💥 提議失敗爆終極修羅場！兩位離塘＋聲譽 -35！', 'bad');
+        }
+      }
+      renderPond(); updateHUD(); checkBankruptcy();
+    };
+
+    window.resolveLkfEvent = function(mode) {
+      closeModal();
+      if (!G || G.pond.length < 2) return;
+      const b = G.pond[1];
+      if (mode === 'run') {
+        G.cash -= Math.min(G.cash, 1200);
+        showToast('🏃 極速買單轉場，驚險避過蘭桂坊核爆！', 'good');
+      } else {
+        const prob = clamp(45 + (getEffectiveCharm() - 50), 25, 90) / 100;
+        if (Math.random() < prob) {
+          G.score += 400;
+          showToast('😎 影帝級演技！兩邊都完全信晒，評分 +400！', 'good');
+        } else {
+          G.pond.splice(1, 1);
+          G.rep = clamp(G.rep - 20);
+          addLog('🍸 蘭桂坊當場穿幫', `${b.name} 見到你同第二個人態度親密，當場潑水離場，聲譽 -20！`, 'text-rose-400');
+          showToast('💦 演技穿幫被當場潑水！聲譽 -20！', 'bad');
         }
       }
       renderPond(); updateHUD();
@@ -2953,7 +3451,7 @@
       if (G.cash < -50000 || G.debt >= 300000) openEndingModal('資不抵債／財仔追數破產收場');
     }
 
-    window.openEndingModal = function(reason) {
+    window.openEndingModal = function(reason, trueLoveName = '') {
       if (!G) return;
       G.gameOver = true;
       clearSavedGame();
@@ -2963,6 +3461,9 @@
       const cpl = G.bodyCount > 0 ? fmt(G.totalHotelSpend / G.bodyCount) : '$0';
 
       const ach = [];
+      if (trueLoveName) ach.push(`💍 浪子回頭（與 ${trueLoveName} 封盤）`);
+      if ((G.ssrMetIds || []).length >= 1) ach.push('🌟 SSR 傳奇劇情通關');
+      if ((G.tripsTaken || 0) >= 1) ach.push('✈️ 浪漫快閃旅伴');
       if (G.bodyCount >= 10) ach.push('🔥 十人斬');
       if (G.threesomeCount >= 1) ach.push('👑 3P 派對傳奇');
       if (G.careerLevel >= 7) ach.push('💼 職場頂尖高層');
