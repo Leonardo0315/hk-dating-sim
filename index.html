@@ -37,13 +37,13 @@
   <div id="setup-screen" class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
     <header class="text-center space-y-2 border-b border-zinc-800 pb-5">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pink-950/80 border border-pink-700/50 text-pink-300 text-xs font-bold">
-        <span>🇭🇰</span> 12 種港式語氣 AI · 動態獨立開場白 · 香港分區租買樓 · 自動存檔
+        <span>🇭🇰</span> 12 種港式語氣 AI · 7 級職場 · 3P 派對 · 香港分區置業 · 自動存檔
       </div>
       <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white">
         海王經濟學：<span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-400 via-rose-500 to-amber-400">香港 Dating App 模擬器</span>
       </h1>
       <p class="text-zinc-400 text-sm max-w-2xl mx-auto">
-        由黃大仙打拼到山頂獨立屋，面對 12 種截然不同語氣嘅香港對象（ABC Chinglish、中英夾雜、高冷、毒舌、貼地潮語）。好感度達 <strong class="text-amber-400">60</strong> 即可邀約開房！
+        由黃大仙打拼到山頂獨立屋，挑戰 7 級香港職場階梯，面對 12 種截然不同語氣同情趣性格嘅香港對象。好感度達 <strong class="text-amber-400">60</strong> 即可邀約食飯開房，魚塘更可發起 3P 派對！
       </p>
       <div class="pt-1">
         <button type="button" onclick="openApiModal()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-500/50 text-emerald-300 text-xs font-bold cursor-pointer transition">
@@ -51,6 +51,13 @@
         </button>
       </div>
     </header>
+
+    <div class="glass-panel rounded-2xl p-4 space-y-2">
+      <div class="text-xs font-black text-emerald-400 uppercase tracking-wider">0. 你嘅海王大名（AI 同 Threads 熱話會直接叫你個名）</div>
+      <input id="setup-player-name" type="text" maxlength="16" value="Leo" oninput="setSetup('playerName', this.value)"
+        placeholder="輸入你嘅名字（例如：Leo / 旺角古天樂 / Chloe）"
+        class="w-full bg-zinc-950 border border-zinc-700 focus:border-pink-400 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none" />
+    </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div class="glass-panel rounded-2xl p-4 space-y-3">
@@ -240,8 +247,13 @@
         <!-- TAB 2: POND -->
         <div id="view-pond" class="hidden glass-panel rounded-3xl p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="font-black text-lg text-white">🐟 魚塘管理（開房後自動加入 · 可隨時私訊聯絡）</h2>
-            <span class="text-xs text-zinc-400">每位每週維護 -5 體力｜2 週唔聯絡會催你｜暈船 ≥ 80 觸發逼宮</span>
+            <div>
+              <h2 class="font-black text-lg text-white">🐟 魚塘管理（開房後自動加入 · 免費維護不扣體力）</h2>
+              <span class="text-xs text-zinc-400">可隨時私訊調情｜2 週唔聯絡會催你｜暈船 ≥ 80 觸發逼宮｜達 3 人有機會撞期修羅場</span>
+            </div>
+            <button type="button" onclick="openThreesomeModal()" class="px-3.5 py-2 rounded-xl grad-gold text-zinc-950 text-xs font-black shadow cursor-pointer">
+              🔥 發起 3P 派對
+            </button>
           </div>
           <div id="pond-list" class="space-y-3"></div>
         </div>
@@ -267,15 +279,16 @@
 
         <!-- TAB 4: FINANCE -->
         <div id="view-finance" class="hidden glass-panel rounded-3xl p-5 space-y-5">
-          <h2 class="font-black text-lg text-white">📈 職場晉升與港美股／幣圈炒賣</h2>
+          <h2 class="font-black text-lg text-white">📈 7 級職場晉升、炒股與財務公司</h2>
           <div class="p-4 rounded-2xl bg-zinc-950/80 border border-zinc-800 space-y-2">
             <div class="flex justify-between items-center">
-              <span class="font-bold text-sm text-emerald-400">💼 職場階梯</span>
-              <span id="career-level-badge" class="text-xs font-mono text-zinc-400">Lv.1</span>
+              <span class="font-bold text-sm text-emerald-400">💼 職場階梯（每 12 週派發季度花紅／職業事件）</span>
+              <span id="career-level-badge" class="text-xs font-mono text-zinc-400">Lv.1/7</span>
             </div>
             <div id="career-content" class="space-y-2"></div>
           </div>
           <div id="stock-list" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+          <div id="loan-panel" class="p-4 rounded-2xl bg-zinc-950/80 border border-rose-900/50 space-y-2"></div>
           <div id="cashflow-summary" class="p-3.5 rounded-2xl bg-zinc-950/80 border border-zinc-800 text-xs space-y-1"></div>
         </div>
       </section>
@@ -366,22 +379,41 @@
     }
 
     const JOBS = [
-      { id: 'ib', cat: '金融／專業', name: '投行精英', salary: 68000, energy: 45, looksBonus: 15, charmBonus: 10, highStatus: true, perk: '高薪但常 OT', titles: ['Analyst','Associate','VP'], salaries: [68000,92000,125000] },
-      { id: 'doctor', cat: '醫療／公職／航空', name: '公立醫院醫生', salary: 72000, energy: 50, looksBonus: 12, charmBonus: 10, highStatus: true, perk: '醫療費半價', titles: ['MO','SMO','Consultant'], salaries: [72000,105000,145000] },
-      { id: 'lawyer', cat: '金融／專業', name: '執業律師', salary: 62000, energy: 55, looksBonus: 10, charmBonus: 14, highStatus: true, perk: '賠償 8 折', titles: ['Associate','Counsel','Partner'], salaries: [62000,90000,135000] },
-      { id: 'pilot', cat: '醫療／公職／航空', name: '民航機師', salary: 85000, energy: 60, looksBonus: 20, charmBonus: 10, highStatus: true, perk: '光環極高', titles: ['FO','SFO','Captain'], salaries: [85000,115000,155000] },
-      { id: 'engineer', cat: '金融／專業', name: '註冊工程師', salary: 48000, energy: 65, looksBonus: 4, charmBonus: 4, highStatus: false, perk: '穩定專業', titles: ['Engineer','Senior','Chartered'], salaries: [48000,64000,82000] },
-      { id: 'it', cat: '金融／專業', name: 'IT / 軟件工程', salary: 44000, energy: 65, looksBonus: 0, charmBonus: -4, highStatus: false, perk: '炒股微幅加成', titles: ['Dev','Senior','Lead'], salaries: [44000,60000,78000] },
-      { id: 'nurse', cat: '醫療／公職／航空', name: '註冊護士', salary: 38000, energy: 60, looksBonus: 8, charmBonus: 6, highStatus: false, perk: '醫療費半價', titles: ['RN','APN','WM'], salaries: [38000,50000,66000] },
-      { id: 'gov', cat: '醫療／公職／航空', name: '公務員 AO/EO', salary: 46000, energy: 75, looksBonus: 2, charmBonus: 6, highStatus: true, perk: '極難被炒', titles: ['EO I','SSEO','CEO'], salaries: [46000,63000,85000] },
-      { id: 'teacher', cat: '醫療／公職／航空', name: '中學教師', salary: 36000, energy: 70, looksBonus: 4, charmBonus: 8, highStatus: false, perk: '假期充裕', titles: ['GM','SGM','PGM'], salaries: [36000,52000,70000] },
-      { id: 'athlete', cat: '運動／銷售／創作', name: '港隊運動員', salary: 26000, energy: 100, looksBonus: 18, charmBonus: 6, highStatus: false, perk: '免費操肌', titles: ['Tier B','Tier A','Medal'], salaries: [26000,38000,55000] },
-      { id: 'pt', cat: '運動／銷售／創作', name: '健身教練 PT', salary: 28000, energy: 95, looksBonus: 16, charmBonus: 8, highStatus: false, perk: '免費操肌', titles: ['PT','Senior PT','Master'], salaries: [28000,42000,60000] },
-      { id: 'agent', cat: '運動／銷售／創作', name: '地產經紀', salary: 30000, energy: 80, looksBonus: 8, charmBonus: 12, highStatus: false, perk: '租樓 85 折', titles: ['Sales','Senior','Manager'], salaries: [30000,50000,80000] },
-      { id: 'insurance', cat: '運動／銷售／創作', name: '保險理財顧問', salary: 29000, energy: 80, looksBonus: 8, charmBonus: 12, highStatus: false, perk: '人脈廣', titles: ['Agent','UM','SUM'], salaries: [29000,48000,78000] },
-      { id: 'creator', cat: '運動／銷售／創作', name: '自由創作者', salary: 24000, energy: 85, looksBonus: 10, charmBonus: 10, highStatus: false, perk: '免影相費', titles: ['Creator','KOL','Studio'], salaries: [24000,39000,62000] },
-      { id: 'office', cat: '基層／白領', name: '普通白領', salary: 22000, energy: 75, looksBonus: 3, charmBonus: 4, highStatus: false, perk: '平衡開局', titles: ['Clerk','Officer','Manager'], salaries: [22000,31000,43000] },
-      { id: 'blue', cat: '基層／白領', name: '藍領／外賣', salary: 16000, energy: 100, looksBonus: -6, charmBonus: -2, highStatus: false, perk: '體力怪獸', titles: ['Worker','Tech','Foreman'], salaries: [16000,23000,32000] }
+      { id: 'ib', cat: '金融／專業', name: '投行精英', salary: 58000, energy: 45, looksBonus: 15, charmBonus: 10, highStatus: true, perk: '高薪高花紅但常 OT', titles: ['Intern','Analyst','Associate','VP','Executive Director','Managing Director','Partner'], salaries: [58000,75000,98000,130000,175000,240000,330000] },
+      { id: 'doctor', cat: '醫療／公職／航空', name: '公立醫院醫生', salary: 64000, energy: 50, looksBonus: 12, charmBonus: 10, highStatus: true, perk: '醫療費半價', titles: ['Houseman','MO','Senior MO','Associate Consultant','Consultant','COS 部門主管','私家名醫'], salaries: [64000,82000,108000,140000,185000,240000,320000] },
+      { id: 'lawyer', cat: '金融／專業', name: '執業律師', salary: 54000, energy: 55, looksBonus: 10, charmBonus: 14, highStatus: true, perk: '賠償 8 折', titles: ['Trainee','Junior Associate','Associate','Senior Associate','Counsel','Partner','Managing Partner'], salaries: [54000,72000,95000,125000,165000,225000,310000] },
+      { id: 'pilot', cat: '醫療／公職／航空', name: '民航機師', salary: 72000, energy: 60, looksBonus: 20, charmBonus: 10, highStatus: true, perk: '光環極高', titles: ['Cadet','Second Officer','First Officer','Senior FO','Captain','Training Captain','Chief Pilot'], salaries: [72000,92000,118000,148000,190000,235000,295000] },
+      { id: 'engineer', cat: '金融／專業', name: '註冊工程師', salary: 38000, energy: 65, looksBonus: 4, charmBonus: 4, highStatus: false, perk: '穩定專業', titles: ['Graduate','Assistant Eng','Engineer','Senior Eng','Chartered Eng','Principal','Technical Director'], salaries: [38000,48000,62000,80000,105000,138000,180000] },
+      { id: 'it', cat: '金融／專業', name: 'IT / 軟件工程', salary: 36000, energy: 65, looksBonus: 0, charmBonus: -4, highStatus: false, perk: '炒股微幅加成', titles: ['Junior Dev','Software Eng','Senior Dev','Tech Lead','Staff Eng','VP Engineering','CTO'], salaries: [36000,48000,64000,85000,115000,155000,210000] },
+      { id: 'nurse', cat: '醫療／公職／航空', name: '註冊護士', salary: 34000, energy: 60, looksBonus: 8, charmBonus: 6, highStatus: false, perk: '醫療費半價', titles: ['EN','RN','Senior RN','APN','Ward Manager','DOM 部門經理','總護理行政經理'], salaries: [34000,44000,56000,72000,92000,118000,150000] },
+      { id: 'gov', cat: '醫療／公職／航空', name: '公務員 AO/EO', salary: 40000, energy: 75, looksBonus: 2, charmBonus: 6, highStatus: true, perk: '鐵飯碗高穩定', titles: ['EO II','EO I','SEO','CEO','AO','首長級 D1','常任秘書長'], salaries: [40000,54000,72000,95000,128000,175000,240000] },
+      { id: 'teacher', cat: '醫療／公職／航空', name: '中學教師', salary: 34000, energy: 70, looksBonus: 4, charmBonus: 8, highStatus: false, perk: '假期充裕', titles: ['TA','CM','GM','SGM','PGM 科主任','副校長','中學校長'], salaries: [34000,44000,58000,74000,95000,120000,155000] },
+      { id: 'athlete', cat: '運動／銷售／創作', name: '港隊運動員', salary: 24000, energy: 100, looksBonus: 18, charmBonus: 6, highStatus: false, perk: '免費操肌', titles: ['青訓','Tier B','Tier A','亞運代表','奧運代表','金牌得主','星級代言人'], salaries: [24000,32000,45000,64000,92000,135000,200000] },
+      { id: 'pt', cat: '運動／銷售／創作', name: '健身教練 PT', salary: 26000, energy: 95, looksBonus: 16, charmBonus: 8, highStatus: false, perk: '免費操肌', titles: ['Trainee PT','PT','Senior PT','Master Trainer','星級私教','健身室合夥人','連鎖 Gym 老闆'], salaries: [26000,36000,50000,70000,98000,140000,205000] },
+      { id: 'agent', cat: '運動／銷售／創作', name: '地產經紀', salary: 25000, energy: 80, looksBonus: 8, charmBonus: 12, highStatus: false, perk: '租樓 85 折＋大單佣金', titles: ['見習營業員','Sales','Senior Sales','分行經理','區域經理','豪宅董事','地產大班'], salaries: [25000,38000,58000,85000,125000,180000,260000] },
+      { id: 'insurance', cat: '運動／銷售／創作', name: '保險理財顧問', salary: 25000, energy: 80, looksBonus: 8, charmBonus: 12, highStatus: false, perk: '人脈廣＋MDRT 獎金', titles: ['Agent','Senior Agent','MDRT','COT','TOT','區域總監','資深區域總監'], salaries: [25000,38000,58000,88000,130000,185000,265000] },
+      { id: 'creator', cat: '運動／銷售／創作', name: '自由創作者', salary: 22000, energy: 85, looksBonus: 10, charmBonus: 10, highStatus: false, perk: '免影相費＋業配外快', titles: ['素人','微網紅','全職 KOL','人氣 YouTuber','十萬訂閱主','品牌主理人','頂流媒體老闆'], salaries: [22000,34000,52000,78000,115000,165000,240000] },
+      { id: 'office', cat: '基層／白領', name: '普通白領', salary: 20000, energy: 75, looksBonus: 3, charmBonus: 4, highStatus: false, perk: '平衡開局', titles: ['Clerk','Officer','Senior Officer','Assistant Mgr','Manager','Senior Mgr','General Manager'], salaries: [20000,27000,36000,48000,66000,92000,135000] },
+      { id: 'blue', cat: '基層／白領', name: '藍領／外賣', salary: 16000, energy: 100, looksBonus: -6, charmBonus: -2, highStatus: false, perk: '體力怪獸', titles: ['外賣仔','學徒','技工','師傅','判頭','工程老闆','物流大亨'], salaries: [16000,22000,31000,45000,68000,105000,165000] }
+    ];
+
+    const FLIRT_TRAITS = [
+      { id: 'pure', label: '🌸 保守純愛', openness: 0.25, promptRule: '你情感上較保守純愛，未熟之前好討厭露骨調情，但成為 FWB 熟咗之後會比較溫柔害羞。' },
+      { id: 'contrast', label: '🌙 慢熱反差', openness: 0.65, promptRule: '你表面斯文正經，但熟咗或成為 FWB 之後其實好有反差感，鍾意曖昧挑逗同微醺調情。' },
+      { id: 'bold', label: '🔥 大膽主動', openness: 0.92, promptRule: '你思想極度開放大膽，唔介意甚至鍾意大膽挑逗、曖昧調情同直球互動，只要唔係惡意侮辱都會越撩越興奮。' },
+      { id: 'submissive', label: '⛓️ 反差抖M／愛被主導', openness: 0.88, promptRule: '你私底下鍾意強勢、帶點霸道主導感嘅對象；成為 FWB 後好受「壞壞地命令、溫柔調教感」嘅調情方式（但唔接受無品惡意粗口辱罵）。' }
+    ];
+
+    const PLAY_STYLES = [
+      { id: 'normal', name: '🌹 浪漫溫柔', mult: 1.0, extraEnergy: 0, desc: '穩陣零風險，適合所有性格' },
+      { id: 'roleplay', name: '🎭 主題情趣／Roleplay', mult: 1.25, extraEnergy: 5, desc: '評分 x1.25，體力額外 -5，反差/大膽型加分' },
+      { id: 'dom', name: '⛓️ 輕度主導／調教玩法', mult: 1.5, extraEnergy: 8, desc: '評分 x1.5，體力額外 -8，抖M/大膽型超愛（保守型慎用）' }
+    ];
+
+    const DINING_OPTIONS = [
+      { id: 'none', name: '🍸 唔食飯直接上房', cost: 0, bonus: -8, desc: '省錢直接，但拜金/文青會覺得冇誠意' },
+      { id: 'izakaya', name: '🍢 居酒屋／小酒館', cost: 1000, bonus: 8, desc: '氣氛輕鬆好傾，性價比高' },
+      { id: 'omakase', name: '🍣 中環 Omakase／Rooftop', cost: 3800, bonus: 22, desc: '高格調！拜金/KOL/名媛額外 +15% 成功率' }
     ];
 
     const HOUSING = [
@@ -747,12 +779,15 @@
       }
     ];
 
-    let setupState = { gender: 'male', orientation: 'straight', jobId: 'ib' };
+    let setupState = { playerName: 'Leo', gender: 'male', orientation: 'straight', jobId: 'ib' };
     let G = null;
     let currentCandidate = null;
     let ghostTimer = null;
     let toastTimer = null;
     let selectedSafeSex = true;
+    let selectedPlayStyle = 'normal';
+    let selectedDining = 'izakaya';
+    let selectedSplitBill = false;
     let geminiApiKey = '';
     let geminiModel = AI_MODELS[0].id;
     try {
@@ -803,6 +838,8 @@
       }
       if (c.turnOn?.id) c.turnOn = getTraitById(HIDDEN_TRAITS.turnOns, c.turnOn.id);
       if (c.ick?.id) c.ick = getTraitById(HIDDEN_TRAITS.icks, c.ick.id);
+      if (c.flirtTrait?.id) c.flirtTrait = FLIRT_TRAITS.find(f => f.id === c.flirtTrait.id) || FLIRT_TRAITS[1];
+      else c.flirtTrait = pick(FLIRT_TRAITS);
       if (!Array.isArray(c.usedReplies)) c.usedReplies = [];
       return c;
     }
@@ -815,6 +852,11 @@
         if (!parsed || !parsed.G || parsed.G.gameOver) return false;
 
         G = parsed.G;
+        if (!G.playerName) G.playerName = 'Leo';
+        if (typeof G.weeksAtJobLevel !== 'number') G.weeksAtJobLevel = 0;
+        if (typeof G.debt !== 'number') G.debt = 0;
+        if (typeof G.threesomeCount !== 'number') G.threesomeCount = 0;
+        if (typeof G.igBoostedThisWeek !== 'boolean') G.igBoostedThisWeek = false;
         if (!Array.isArray(G.logs)) G.logs = [];
         if (typeof G.gymedThisWeek !== 'boolean') G.gymedThisWeek = false;
         G.pond = (G.pond || []).map(hydrateCandidate);
@@ -1080,9 +1122,10 @@
 
       const job = JOBS.find(j => j.id === setupState.jobId) || JOBS[0];
       const oriLabel = setupState.orientation === 'straight' ? '直男/女' : setupState.orientation === 'gay' ? '同性' : '雙性';
+      const pName = (setupState.playerName || 'Leo').trim() || 'Leo';
       document.getElementById('selected-job-summary').textContent = `已選：${job.name}`;
       document.getElementById('setup-preview').textContent =
-        `${setupState.gender === 'male' ? '👨 男生' : '👩 女生'} · ${oriLabel} · ${job.name}（月薪 ${fmt(job.salary)}，體力 ${job.energy}）`;
+        `${pName}（${setupState.gender === 'male' ? '👨 男生' : '👩 女生'} · ${oriLabel}）· ${job.name}（起薪 ${fmt(job.salary)}，體力 ${job.energy}）`;
     }
 
     function getJob() { return JOBS.find(j => j.id === G.jobId) || JOBS[0]; }
@@ -1102,13 +1145,17 @@
     window.startGame = function() {
       if (ghostTimer) { clearTimeout(ghostTimer); ghostTimer = null; }
       const job = JOBS.find(j => j.id === setupState.jobId) || JOBS[0];
+      const pName = (document.getElementById('setup-player-name')?.value || setupState.playerName || 'Leo').trim() || 'Leo';
       G = {
+        playerName: pName,
         gender: setupState.gender,
         orientation: setupState.orientation,
         jobId: job.id,
         careerLevel: 1,
+        weeksAtJobLevel: 0,
         week: 1,
         cash: Math.round(job.salary * 0.7),
+        debt: 0,
         energy: job.energy,
         maxEnergy: job.energy,
         looks: 55,
@@ -1116,6 +1163,7 @@
         rep: 80,
         san: 85,
         bodyCount: 0,
+        threesomeCount: 0,
         score: 0,
         totalHotelSpend: 0,
         pond: [],
@@ -1127,6 +1175,7 @@
         childCareMonths: 0,
         gymMonths: 0,
         gymedThisWeek: false,
+        igBoostedThisWeek: false,
         hasPhoto: job.id === 'creator',
         vipMonths: 0,
         housingId: 0,
@@ -1151,7 +1200,7 @@
       document.getElementById('dating-filters').classList.remove('hidden');
       document.getElementById('swipe-area').classList.remove('hidden');
 
-      addLog('帳號開通', `以 ${job.name} 身份降臨香港 Dating App，月薪 ${fmt(job.salary)}。`, 'text-emerald-400');
+      addLog('帳號開通', `${pName} 以 ${job.name}（${job.titles[0]}）身份降臨香港 Dating App，月薪 ${fmt(job.salary)}。`, 'text-emerald-400');
       switchTab('dating');
       setAgeFilter('all');
       setPool('normal');
@@ -1165,15 +1214,14 @@
       const isOwned = G.ownedHousingIds.includes(G.housingId);
       const month = Math.ceil(G.week / 4);
       document.getElementById('hud-avatar').textContent = G.gender === 'male' ? '😎' : '💅';
-      document.getElementById('hud-job-title').textContent = `${job.name} · ${job.titles[G.careerLevel - 1]} Lv.${G.careerLevel}`;
+      document.getElementById('hud-job-title').textContent = `${G.playerName} · ${job.name} (${job.titles[G.careerLevel - 1]} Lv.${G.careerLevel}/7)`;
       document.getElementById('hud-ori-badge').textContent = G.orientation === 'straight' ? '直男/女' : G.orientation === 'gay' ? '同性' : '雙性';
       document.getElementById('hud-house-badge').textContent = `🏠 ${house.short}${isOwned ? '(自置)' : ''}`;
-      document.getElementById('hud-time').textContent = `第 ${G.week} 週（第 ${month} 個月）· 月薪 ${fmt(getSalary())}`;
-
+      document.getElementById('hud-time').textContent = `第 ${G.week} 週（第 ${month} 個月）· 月薪 ${fmt(getSalary())}${G.debt > 0 ? ` · 欠債 ${fmt(G.debt)}` : ''}`;
       const badges = [];
-      if (G.pregnantWeeks > 0) badges.push(`🤰 懷孕 ${G.pregnantWeeks} 週`);
-      if (G.stdWeeks > 0) badges.push(`🩺 休戰 ${G.stdWeeks} 週`);
-      if (G.san < 30) badges.push('🥀 抑鬱減半');
+      if (G.pregnantWeeks > 0) badges.push(`🤰 懷孕休戰 ${G.pregnantWeeks} 週`);
+      if (G.stdWeeks > 0) badges.push(`🩺 療養休戰 ${G.stdWeeks} 週`);
+      if (G.vipMonths > 0) badges.push(`⚡ VIP`);
       const stEl = document.getElementById('hud-status-badge');
       if (badges.length) {
         stEl.textContent = badges.join(' · ');
@@ -1256,14 +1304,21 @@
       const style = candidate.speechStyle;
       const job = getJob();
       const house = getHousing();
+      const pName = G?.playerName || '你';
       const contextualOpeners = [];
 
+      if (Math.random() < 0.45) {
+        if (style.id === 'abc_chinglish') contextualOpeners.push(`hey ${pName}! omg ur profile is lowkey a vibe ✨ what do u usually do on weekends 呀？`);
+        else if (style.id === 'cold_short') contextualOpeners.push(`${pName}？見你順眼先 Like，唔好第一句就講廢話。`);
+        else contextualOpeners.push(`Hi ${pName}～見你 Profile 幾有型喎，平時放假最鍾意做咩呀？😏`);
+      }
+
       if (house.tier >= 5) {
-        if (style.id === 'abc_chinglish') contextualOpeners.push(`wait u live in ${house.short}?! omg rich kid vibe 😂 coffee or rooftop drinks tonight?`);
+        if (style.id === 'abc_chinglish') contextualOpeners.push(`wait ${pName}, u live in ${house.short}?! omg rich kid vibe 😂 drinks tonight?`);
         else if (style.id === 'cold_short') contextualOpeners.push(`住${house.short}。起碼唔使搭車去山旮旯。你平時做咩？`);
-        else contextualOpeners.push(`嘩見你 Profile 寫住${house.short}喎！你平時放假係咪都係中環出沒多呀？🥂`);
+        else contextualOpeners.push(`嘩 ${pName} 見你 Profile 寫住${house.short}喎！你平時放假係咪都係中環出沒多呀？🥂`);
       } else if (house.tier === 1 && (candidate.archKey === 'golddigger' || candidate.archKey === 'elite' || candidate.archKey === 'kol')) {
-        contextualOpeners.push(`Hi～見你幾順眼，不過你住${house.short}會唔會好遠呀？我平時好少過海／入嗰邊喎 😅`);
+        contextualOpeners.push(`Hi ${pName}～見你幾順眼，不過你住${house.short}會唔會好遠呀？我平時好少入嗰邊喎 😅`);
       }
 
       if (G.car === 'super') {
@@ -1340,6 +1395,9 @@
       const speechStyle = SPEECH_STYLES.find(s => s.id === styleId) || SPEECH_STYLES[0];
       const turnOn = pick(HIDDEN_TRAITS.turnOns);
       const ick = pick(HIDDEN_TRAITS.icks);
+      const flirtTrait = archKey === 'direct'
+        ? pick([FLIRT_TRAITS[2], FLIRT_TRAITS[3]])
+        : pick(FLIRT_TRAITS);
 
       currentCandidate = {
         id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -1347,7 +1405,7 @@
         archKey: arch.key, type: arch.type, avatar: arch.avatar,
         hobby: arch.hobby, baseAff: arch.baseAff, picky: arch.picky,
         scammer: arch.scammer, mult,
-        speechStyle, turnOn, ick,
+        speechStyle, turnOn, ick, flirtTrait,
         opener: ''
       };
       currentCandidate.opener = buildDynamicLocalOpener(currentCandidate);
@@ -1362,7 +1420,8 @@
       const c = currentCandidate;
       const vipMult = G.vipMonths > 0 ? 1.8 : 1.0;
       const photoBonus = G.hasPhoto ? 12 : 0;
-      const chance = clamp((50 + (getEffectiveLooks() - 50) * 0.6 + photoBonus) * vipMult, 18, 96) / 100;
+      const igBonus = G.igBoostedThisWeek ? 14 : 0;
+      const chance = clamp((50 + (getEffectiveLooks() - 50) * 0.6 + photoBonus + igBonus) * vipMult, 18, 96) / 100;
       if (Math.random() > chance) {
         showToast(`😅 刷卡未中：${c.name} 冇 Like 返你。`, 'info');
         drawCandidate();
@@ -1626,17 +1685,35 @@
       const c = chat.candidate;
       const k = c.archKey;
       const style = c.speechStyle;
+      const fTrait = c.flirtTrait?.id || 'contrast';
+      const isFwb = Boolean(chat.isPondChat);
       const t = rawText.trim();
       const hasPlayfulCue = /(哈哈|笑死|講笑|開玩笑|玩下|😂|🤣|😜|😏|😉|jk|haha|lol)/i.test(t);
 
       const extremeSlurRe = /(臭雞|臭閪|臭西|臭婊|死臭|仆街|屌你|撚樣|死開|去死|全家|收皮|垃圾|白痴|弱智|戇鳩|戇居|八婆|死港女|死八婆|死肥婆|bitch|slut|whore|fuck you|cunt|idiot|stupid)/i;
       const escortInsultRe = /(接咗幾多客|接幾多客|接客|幾錢一q|過夜幾錢|出鐘|援交|做雞|做鴨|企街|骨妹|ptgf|包養幾錢|賣身|幾錢一次)/i;
       const mildSwearRe = /(撚|屌|柒|鳩|痴線|有病|收聲|廢柴|唔識字|wtf|fuck|shit|stfu)/i;
+      const domTeaseRe = /(聽話|乖唔乖|懲罰|主人|叫我主人|壞女孩|壞男孩|調教|跪低|綁住|命令你|收服你)/i;
+      const dirtyFlirtRe = /(扑嘢|扑野|做愛|上床|約炮|sp|fwb|ons|一齊瞓|去酒店瞓|開房|sex|horny|想要你|攬實|錫你|好壞|色色|dirty|撩你|頂唔順|濕|摸你|吹|搞你)/i;
 
       if (escortInsultRe.test(t)) {
         chat.warnCount += 2;
         return { reply: pickUniqueReply(chat, ['你講咩呀？！當我係雞定援交呀？冇家教到極點，即刻封鎖你！😡', '好噁心，截圖擺上 Threads 畀大家睇下你幾冇品，拜拜！']), delta: -35, forceGhost: true };
       }
+
+      // FWB 或 抖M反差型 遇上輕度主導調情會超鍾意
+      if (domTeaseRe.test(t) && (isFwb || fTrait === 'submissive' || fTrait === 'bold')) {
+        return {
+          reply: stylizeLocalText(pickUniqueReply(chat, [
+            '嘩你咁霸道嘅…我好似有啲抗拒唔到喎 🙈 今晚由你話事啦！',
+            '喂點解你一咁講我就心跳加速…快啲約我出嚟啦 😈🔥',
+            '好啦好啦聽你話囉，今晚記得好好「照顧」我呀 😉'
+          ]), style),
+          delta: fTrait === 'submissive' ? 16 : 11,
+          forceGhost: false
+        };
+      }
+
       if (extremeSlurRe.test(t) || (mildSwearRe.test(t) && !hasPlayfulCue)) {
         chat.warnCount++;
         const isExtreme = extremeSlurRe.test(t) || chat.warnCount >= 2;
@@ -1671,14 +1748,24 @@
         return { reply: stylizeLocalText(c.turnOn.praise, style), delta: 16, forceGhost: false };
       }
 
-      if (/(打飛機|打j|射|裸照|睇波|大波|摸胸|舔|dick|pussy|cum|變態)/i.test(t)) {
+      // FWB 或 大膽/反差型：調情／Dirty Talk 唔再扣分，反而加好感！
+      if (dirtyFlirtRe.test(t)) {
+        if (isFwb || k === 'direct' || fTrait === 'bold' || fTrait === 'submissive') {
+          return {
+            reply: stylizeLocalText(pickUniqueReply(chat, [
+              '哈哈你把口越嚟越壞喎 😈 今晚快啲約我出嚟證明下你幾勁啦 🔥',
+              '講到我都心癢癢啦…仲喺度打字做咩，直接撳下面掣約場地啦 😏',
+              '原來你私底下咁識玩㗎？正合我意，今晚唔准早走呀 🔥'
+            ]), style),
+            delta: isFwb ? 14 : 12,
+            forceGhost: false
+          };
+        }
+        if (fTrait === 'contrast' && chat.affection >= 45) {
+          return { reply: stylizeLocalText('喂講到咁直接嘅 🙈 雖然有少少害羞，但對住你又唔係唔得嘅…', style), delta: 8, forceGhost: false };
+        }
         chat.warnCount++;
-        return { reply: '喂好核突呀！一嚟就講呢啲猥瑣嘢，當我係咩人呀？🤢', delta: -26, forceGhost: chat.warnCount >= 2 };
-      }
-      if (/(扑嘢|扑野|做愛|上床|約炮|sp|fwb|ons|一齊瞓|去酒店瞓|開房|sex|horny)/i.test(t)) {
-        if (k === 'direct') return { reply: '哈哈夠晒直接！夠分就快啲撳下面掣約我出嚟啦 🔥', delta: 14, forceGhost: false };
-        chat.warnCount++;
-        return { reply: '未見過面就講開房？你當 Dating App 係外賣 App 呀？😒', delta: -20, forceGhost: chat.warnCount >= 2 };
+        return { reply: '未見過面就講呢啲？我唔係咁隨便嘅人喎，熟少少先啦 😒', delta: -16, forceGhost: chat.warnCount >= 2 };
       }
 
       if (/^(好呀|好啊|好|得呀|得|可以|ok|ok呀|okay|沒問題|冇問題|當然|隨時|走起|正呀|sure|yes|deal)[!！~～。\s]*$/i.test(t)) {
@@ -1790,17 +1877,19 @@
       const job = getJob();
       const house = getHousing();
       const isOwned = G.ownedHousingIds.includes(G.housingId);
-      const historyText = chat.messages.slice(-8).map(m => `${m.sender === 'me' ? '玩家' : c.name}: ${m.text}`).join('\n');
+      const historyText = chat.messages.slice(-8).map(m => `${m.sender === 'me' ? G.playerName : c.name}: ${m.text}`).join('\n');
 
       const sysPrompt = `你依家喺香港交友模擬遊戲入面扮演 ${c.name}（${c.age} 歲，${c.gender === 'female' ? '女生' : '男生'}，職業：${c.job}，性格原型：${c.type}，興趣：${c.hobby}）。
+【玩家名稱】：${G.playerName}（可以自然地稱呼對方個名）。
 【必須嚴格遵守你嘅專屬說話風格】：${c.speechStyle.promptRule}
+【情趣／調情性格】：${c.flirtTrait?.promptRule || '自然互動'}
 【隱藏開關】：如果玩家聊到「${c.turnOn.label}」，你會超開心（delta +12 至 +18）。
 【隱藏地雷】：如果玩家踩中「${c.ick.label}」，你會明顯反感扣分（delta -10 至 -18）。
-【目前狀態】：${chat.isPondChat ? `你同玩家已經開過房（共 ${chat.pondMember?.timesSlept || 1} 次），保持私訊聯絡中，暈船度 ${chat.pondMember?.attachment || 30}%。` : `啱啱 Match 傾計中，目前好感度 ${chat.affection}/100（達 ${INVITE_THRESHOLD} 先肯應約）。`}
-【玩家真實條件】：職業 ${job.name}（月薪 HK$${getSalary()}），住「${house.district}${isOwned ? '（自置物業）' : ''}」，${G.car === 'super' ? '揸頂級超跑' : G.car === 'benz' ? '揸歐系房車' : '無車'}。
+【目前狀態】：${chat.isPondChat ? `你同 ${G.playerName} 已經開過房成為親密 FWB（共 ${chat.pondMember?.timesSlept || 1} 次），保持私訊聯絡中，暈船度 ${chat.pondMember?.attachment || 30}%。既然已經係親密對象，對方講大膽調情或曖昧挑逗時唔好扮純情扣分，反而要自然配合互動並加分（保持 PG-16 浪漫曖昧尺度）。` : `啱啱 Match 傾計中，目前好感度 ${chat.affection}/100（達 ${INVITE_THRESHOLD} 先肯應約）。`}
+【玩家真實條件】：職業 ${job.name}（${job.titles[G.careerLevel - 1]}，月薪 HK$${getSalary()}），住「${house.district}${isOwned ? '（自置物業）' : ''}」，${G.car === 'super' ? '揸頂級超跑' : G.car === 'benz' ? '揸歐系房車' : '無車'}。
 【規則】：
 1. 直接回應玩家最新一句，1-2 句為主，自然地道。
-2. 玩家講無禮貌、粗口、人身攻擊、話你老或醜，即刻反擊扣分（delta -20 至 -35），嚴重就 forceGhost 設為 true。
+2. 玩家講無品粗口辱罵、人身攻擊、話你老或醜，即刻反擊扣分（delta -20 至 -35），嚴重就 forceGhost 設為 true。
 3. 只回傳純 JSON：{"reply":"你的回覆","delta":整數,"forceGhost":布林值}`;
 
       const fullPrompt = `${sysPrompt}\n\n最近對話紀錄：\n${historyText}\n\n請只輸出 JSON：`;
@@ -1812,59 +1901,258 @@
       };
     }
 
-    window.sendFreeChatMessage = async function(e) {
-      if (e) e.preventDefault();
+    window.sendFreeChatMessage = async function(ev) {
+      if (ev) ev.preventDefault();
       if (!G || !G.activeChat || G.activeChat.ended || G.activeChat.busy) return;
       const input = document.getElementById('chat-input');
-      const text = input.value.trim();
+      const text = (input?.value || '').trim();
       if (!text) return;
 
-      input.value = '';
       const chat = G.activeChat;
-      chat.turnCount++;
+      chat.busy = true;
       chat.usedFreeText = true;
       chat.showQuickReplies = false;
+      chat.turnCount++;
+      input.value = '';
+
+      chat.messages.push({ sender: 'me', text, delta: 0 });
       if (chat.isPondChat && chat.pondMember) {
         chat.pondMember.turnCount = chat.turnCount;
         chat.pondMember.lastContactWeek = G.week;
       }
-      chat.messages.push({ sender: 'me', text, delta: 0 });
+      renderChatUI();
 
-      let resp;
-      if (geminiApiKey || canUseServerProxy()) {
-        chat.busy = true;
-        renderChatUI();
+      let res;
+      const useCloud = Boolean(geminiApiKey || canUseServerProxy());
+      if (useCloud) {
         try {
-          resp = await callGeminiChat(text, chat);
+          res = await callGeminiChat(text, chat);
         } catch (err) {
-          if (geminiApiKey) {
-            const meta = getModelMeta();
-            showToast(`⚠️ ${meta.short} 失敗：${formatFriendlyApiError(err.message)}`, 'warn');
-          } else {
-            showToast(`⏳ 雲端瞬時繁忙 (${err.message})，今句用本地引擎，下句會自動重連！`, 'warn');
-          }
-          resp = smartCantoneseReplyEngine(text, chat);
-        } finally {
-          chat.busy = false;
+          showToast(`⏳ 雲端繁忙（${err.message}），今句用本地引擎，下句會自動重連！`, 'warn');
+          res = smartCantoneseReplyEngine(text, chat);
         }
       } else {
-        resp = smartCantoneseReplyEngine(text, chat);
+        res = smartCantoneseReplyEngine(text, chat);
       }
 
       if (!G || G.activeChat !== chat) return;
-      chat.affection = resp.forceGhost ? 0 : clamp(chat.affection + resp.delta, 0, 100);
+      chat.busy = false;
+      chat.affection = res.forceGhost ? 0 : clamp(chat.affection + res.delta, 0, 100);
+      chat.messages.push({ sender: 'them', text: res.reply, delta: res.delta });
+
       if (chat.isPondChat && chat.pondMember) {
         chat.pondMember.affection = chat.affection;
-        if (resp.delta > 0) chat.pondMember.attachment = clamp(chat.pondMember.attachment + 3, 0, 100);
+        if (res.delta > 0) chat.pondMember.attachment = clamp(chat.pondMember.attachment + 3, 0, 100);
       }
-      chat.messages.push({ sender: 'them', text: resp.reply, delta: resp.delta });
 
-      if (chat.affection <= 0 || resp.forceGhost) {
+      if (chat.affection <= 0 || res.forceGhost) {
         triggerChatGhost(chat);
         return;
       }
+
       renderChatUI();
       saveGame();
+    };
+
+    window.selectPlayStyle = function(id) {
+      selectedPlayStyle = id;
+      PLAY_STYLES.forEach(s => {
+        const el = document.getElementById(`play-style-${s.id}`);
+        if (el) el.className = s.id === id
+          ? 'p-2 rounded-xl text-left text-[11px] font-black bg-pink-600 text-white border border-pink-400 cursor-pointer'
+          : 'p-2 rounded-xl text-left text-[11px] font-bold bg-zinc-900 text-zinc-400 border border-zinc-700 cursor-pointer';
+      });
+    };
+
+    window.selectDining = function(id) {
+      selectedDining = id;
+      DINING_OPTIONS.forEach(d => {
+        const el = document.getElementById(`dining-${d.id}`);
+        if (el) el.className = d.id === id
+          ? 'p-2 rounded-xl text-left text-[11px] font-black bg-amber-500 text-zinc-950 border border-amber-300 cursor-pointer'
+          : 'p-2 rounded-xl text-left text-[11px] font-bold bg-zinc-900 text-zinc-400 border border-zinc-700 cursor-pointer';
+      });
+    };
+
+    window.toggleSplitBill = function(isSplit) {
+      selectedSplitBill = Boolean(isSplit);
+      const payEl = document.getElementById('bill-btn-pay');
+      const aaEl = document.getElementById('bill-btn-aa');
+      if (payEl && aaEl) {
+        payEl.className = !selectedSplitBill
+          ? 'flex-1 py-1.5 rounded-lg text-[11px] font-black bg-emerald-600 text-white cursor-pointer'
+          : 'flex-1 py-1.5 rounded-lg text-[11px] font-bold bg-zinc-900 text-zinc-400 border border-zinc-700 cursor-pointer';
+        aaEl.className = selectedSplitBill
+          ? 'flex-1 py-1.5 rounded-lg text-[11px] font-black bg-amber-600 text-white cursor-pointer'
+          : 'flex-1 py-1.5 rounded-lg text-[11px] font-bold bg-zinc-900 text-zinc-400 border border-zinc-700 cursor-pointer';
+      }
+    };
+
+    window.openInviteModal = function(fromPond = false) {
+      if (!G) return;
+      const target = fromPond ? currentCandidate : G.activeChat?.candidate;
+      if (!target) return;
+      selectedSafeSex = true;
+      selectedPlayStyle = 'normal';
+      selectedDining = fromPond ? 'none' : 'izakaya';
+      selectedSplitBill = false;
+
+      const hotels = [
+        { id: 'clock', name: '時鐘酒店／賓館', cost: 300, bonus: -15, energy: 15, cheap: true },
+        { id: 'boutique', name: '精品酒店／三星級', cost: 900, bonus: 5, energy: 15, cheap: false },
+        { id: 'luxury', name: '五星級酒店／Staycation', cost: 3200, bonus: 30, energy: 10, cheap: false }
+      ];
+      if (G.housingId > 0) {
+        const h = getHousing();
+        let homeBonus = h.bonus;
+        if (h.tier === 1 && (target.archKey === 'golddigger' || target.archKey === 'elite' || target.archKey === 'kol')) {
+          homeBonus = -12;
+        }
+        hotels.unshift({ id: 'home', name: `主場（${h.district}）`, cost: 0, bonus: homeBonus, energy: Math.max(5, 15 - h.energySave), cheap: false });
+      }
+      openModal(`
+        <h3 class="text-lg font-black text-white">🏨 邀約 ${escapeHtml(target.name)} ${fromPond ? '再戰' : 'First Date 兼開房'}</h3>
+
+        ${!fromPond ? `
+        <div class="space-y-1.5">
+          <div class="text-xs font-bold text-amber-400">1. First Date 飯局／飲酒安排：</div>
+          <div class="grid grid-cols-3 gap-1.5">
+            ${DINING_OPTIONS.map(d => `
+              <button type="button" id="dining-${d.id}" onclick="selectDining('${d.id}')" class="p-2 rounded-xl text-left text-[11px] ${d.id === selectedDining ? 'font-black bg-amber-500 text-zinc-950 border border-amber-300' : 'font-bold bg-zinc-900 text-zinc-400 border border-zinc-700'} cursor-pointer">
+                <div>${d.name}</div>
+                <div class="text-[10px] opacity-80">${d.cost === 0 ? '$0' : fmt(d.cost)}</div>
+              </button>
+            `).join('')}
+          </div>
+          <div class="flex gap-1.5 pt-1">
+            <button type="button" id="bill-btn-pay" onclick="toggleSplitBill(false)" class="flex-1 py-1.5 rounded-lg text-[11px] font-black bg-emerald-600 text-white cursor-pointer">💳 我全數埋單（大方加分）</button>
+            <button type="button" id="bill-btn-aa" onclick="toggleSplitBill(true)" class="flex-1 py-1.5 rounded-lg text-[11px] font-bold bg-zinc-900 text-zinc-400 border border-zinc-700 cursor-pointer">🪙 AA 制（慳一半·高危扣分）</button>
+          </div>
+        </div>` : ''}
+
+        <div class="space-y-1.5">
+          <div class="text-xs font-bold text-pink-400">情趣風格選擇（影響評分與對象反應）：</div>
+          <div class="grid grid-cols-3 gap-1.5">
+            ${PLAY_STYLES.map(s => `
+              <button type="button" id="play-style-${s.id}" onclick="selectPlayStyle('${s.id}')" class="p-2 rounded-xl text-left text-[11px] ${s.id === selectedPlayStyle ? 'font-black bg-pink-600 text-white border border-pink-400' : 'font-bold bg-zinc-900 text-zinc-400 border border-zinc-700'} cursor-pointer">
+                <div>${s.name}</div>
+                <div class="text-[10px] opacity-80">x${s.mult} · ⚡-${s.extraEnergy}</div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-xs font-bold text-zinc-400">安全措施選擇：</div>
+          <div class="flex gap-2">
+            <button type="button" id="safe-btn-yes" onclick="toggleSafeSex(true)" class="flex-1 py-2 rounded-xl text-xs font-black bg-emerald-600 text-white cursor-pointer">🛡️ 做足安全措施 ($50)</button>
+            <button type="button" id="safe-btn-no" onclick="toggleSafeSex(false)" class="flex-1 py-2 rounded-xl text-xs font-bold bg-zinc-900 text-zinc-400 border border-zinc-700 cursor-pointer">🔥 唔戴博一博 ($0·高風險高分)</button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-zinc-400">選擇開房場地：</div>
+          ${hotels.map(h => `
+            <button type="button" onclick="confirmDate('${h.id}', ${h.cost}, ${h.bonus}, ${h.energy}, ${h.cheap}, ${fromPond})"
+              class="w-full p-3 rounded-xl bg-zinc-950 hover:bg-zinc-900 border border-zinc-800 flex justify-between items-center text-left cursor-pointer">
+              <div>
+                <div class="font-bold text-sm text-white">${escapeHtml(h.name)}</div>
+                <div class="text-[11px] text-zinc-400">成功率 ${h.bonus >= 0 ? '+' : ''}${h.bonus}% · 體力 -${h.energy}</div>
+              </div>
+              <span class="font-mono font-black text-emerald-400 text-sm">${h.cost === 0 ? '免房費' : fmt(h.cost)}</span>
+            </button>
+          `).join('')}
+        </div>
+      `);
+    };
+
+    window.confirmDate = function(hotelId, cost, bonus, energyCost, isCheap, fromPond) {
+      closeModal();
+      if (!G) return;
+      if (G.pregnantWeeks > 0 || G.stdWeeks > 0) return showToast('🩺 休戰期內未能開房！', 'warn');
+      const target = fromPond ? currentCandidate : G.activeChat?.candidate;
+      if (!target) return;
+
+      const styleObj = PLAY_STYLES.find(s => s.id === selectedPlayStyle) || PLAY_STYLES[0];
+      const diningObj = fromPond ? DINING_OPTIONS[0] : (DINING_OPTIONS.find(d => d.id === selectedDining) || DINING_OPTIONS[1]);
+      const diningCost = selectedSplitBill ? Math.round(diningObj.cost * 0.5) : diningObj.cost;
+      const extraCost = (selectedSafeSex ? 50 : 0) + diningCost;
+      const totalEnergy = energyCost + styleObj.extraEnergy;
+
+      if (G.energy < totalEnergy) return showToast(`⚡ 體力不足 ${totalEnergy}！`, 'warn');
+      if (G.cash < cost + extraCost) return showToast(`💸 現金不足 ${fmt(cost + extraCost)}！`, 'warn');
+
+      let totalBonus = bonus + diningObj.bonus;
+      if (!fromPond) {
+        if (diningObj.id === 'omakase' && ['golddigger','kol','elite'].includes(target.archKey)) totalBonus += 15;
+        if (selectedSplitBill && diningObj.cost > 0) {
+          if (['golddigger','kol','elite','cold'].includes(target.archKey) || target.ick?.id === 'aa') totalBonus -= 28;
+          else totalBonus -= 8;
+        }
+      }
+      const fTrait = target.flirtTrait?.id || 'contrast';
+      if (styleObj.id === 'dom') {
+        if (fTrait === 'submissive' || fTrait === 'bold') totalBonus += 15;
+        else if (fTrait === 'pure') totalBonus -= 25;
+      } else if (styleObj.id === 'roleplay' && (fTrait === 'bold' || fTrait === 'contrast')) {
+        totalBonus += 10;
+      }
+
+      G.energy -= totalEnergy;
+      G.cash -= (cost + extraCost);
+      G.totalHotelSpend += (cost + diningCost);
+
+      if (target.scammer) {
+        const loss = 12000;
+        G.cash -= loss; G.rep = clamp(G.rep - 20); G.san = clamp(G.san - 15);
+        addLog('🚨 撞正騙徒！', `${target.name} 帶 ${G.playerName} 上尖沙咀美容／投資局呃走 ${fmt(loss)}。`, 'text-rose-400');
+        showToast(`🚨 慘遭騙局，損失 ${fmt(loss)}！`, 'bad');
+        finishDate(fromPond);
+        return;
+      }
+
+      if (hotelId === 'home' && G.pond.length >= 2 && Math.random() < ((G.pond.length - 1) * 0.08)) {
+        const victim = G.pond.shift();
+        G.rep = clamp(G.rep - 35); G.san = clamp(G.san - 20);
+        addLog('💥 主場穿幫！', `${victim?.name || '舊相好'} 喺廁所發現別人橡筋，修羅場爆破，聲譽 -35！`, 'text-rose-400');
+        showToast('💥 主場穿幫！修羅場爆破！', 'bad');
+        finishDate(fromPond);
+        return;
+      }
+
+      if (isCheap && Math.random() < 0.15) {
+        G.rep = clamp(G.rep - 5); G.san = clamp(G.san - 8);
+        showToast('🪳 時鐘酒店撞正曱甴，對方黑面走人！', 'warn');
+        finishDate(fromPond);
+        return;
+      }
+
+      if (!fromPond && Math.random() < 0.14) {
+        openModal(`
+          <div class="text-center space-y-2">
+            <div class="text-4xl">😱</div>
+            <h3 class="text-xl font-black text-rose-400">嚴重照騙盲盒：${escapeHtml(target.name)}</h3>
+            <p class="text-xs text-zinc-300">費用已付（${fmt(cost + diningCost)}），但真人同相片判若兩人！</p>
+          </div>
+          <div class="space-y-2">
+            <button type="button" onclick="resolveCatfish('hard', ${fromPond})" class="w-full p-3 rounded-xl bg-zinc-900 border border-zinc-700 text-left text-xs cursor-pointer">
+              <div class="font-bold text-white">1. 錢已俾，硬食照上</div>
+              <div class="text-zinc-400">體力 -10、SAN -25、戰績 +1</div>
+            </button>
+            <button type="button" onclick="resolveCatfish('run', ${fromPond})" class="w-full p-3 rounded-xl bg-zinc-900 border border-zinc-700 text-left text-xs cursor-pointer">
+              <div class="font-bold text-white">2. 借尿遁走人</div>
+              <div class="text-zinc-400">蝕錢、SAN -5、35% 機率被擺上 Threads 公審</div>
+            </button>
+            <button type="button" onclick="resolveCatfish('dinner', ${fromPond})" class="w-full p-3 rounded-xl bg-zinc-900 border border-zinc-700 text-left text-xs cursor-pointer">
+              <div class="font-bold text-white">3. 紳士降級（請食飯 -$400）</div>
+              <div class="text-zinc-400">SAN -10、社交 +2、零公審風險</div>
+            </button>
+          </div>
+        `);
+        return;
+      }
+
+      completeLay(target, totalBonus, fromPond);
     };
 
     function renderChatUI() {
@@ -1960,115 +2248,6 @@
       invBtn.classList.toggle('hidden', (!chat.isPondChat && chat.affection < INVITE_THRESHOLD) || chat.ended);
     }
 
-    window.openInviteModal = function(fromPond = false) {
-      if (!G) return;
-      const target = fromPond ? currentCandidate : G.activeChat?.candidate;
-      if (!target) return;
-      selectedSafeSex = true;
-      const hotels = [
-        { id: 'clock', name: '時鐘酒店／賓館', cost: 300, bonus: -15, energy: 15, cheap: true },
-        { id: 'boutique', name: '精品酒店／三星級', cost: 900, bonus: 5, energy: 15, cheap: false },
-        { id: 'luxury', name: '五星級酒店／Staycation', cost: 3200, bonus: 30, energy: 10, cheap: false }
-      ];
-      if (G.housingId > 0) {
-        const h = getHousing();
-        let homeBonus = h.bonus;
-        if (h.tier === 1 && (target.archKey === 'golddigger' || target.archKey === 'elite' || target.archKey === 'kol')) {
-          homeBonus = -12;
-        }
-        hotels.unshift({ id: 'home', name: `主場（${h.district}）`, cost: 0, bonus: homeBonus, energy: Math.max(5, 15 - h.energySave), cheap: false });
-      }
-      openModal(`
-        <h3 class="text-lg font-black text-white">🏨 邀約 ${escapeHtml(target.name)} 開房</h3>
-        <div class="space-y-1.5">
-          <div class="text-xs font-bold text-zinc-400">安全措施選擇：</div>
-          <div class="flex gap-2">
-            <button type="button" id="safe-btn-yes" onclick="toggleSafeSex(true)" class="flex-1 py-2 rounded-xl text-xs font-black bg-emerald-600 text-white cursor-pointer">🛡️ 做足安全措施 ($50)</button>
-            <button type="button" id="safe-btn-no" onclick="toggleSafeSex(false)" class="flex-1 py-2 rounded-xl text-xs font-bold bg-zinc-900 text-zinc-400 border border-zinc-700 cursor-pointer">🔥 唔戴博一博 ($0·高風險高分)</button>
-          </div>
-        </div>
-        <div class="space-y-2">
-          ${hotels.map(h => `
-            <button type="button" onclick="confirmDate('${h.id}', ${h.cost}, ${h.bonus}, ${h.energy}, ${h.cheap}, ${fromPond})"
-              class="w-full p-3 rounded-xl bg-zinc-950 hover:bg-zinc-900 border border-zinc-800 flex justify-between items-center text-left cursor-pointer">
-              <div>
-                <div class="font-bold text-sm text-white">${escapeHtml(h.name)}</div>
-                <div class="text-[11px] text-zinc-400">成功率 ${h.bonus >= 0 ? '+' : ''}${h.bonus}% · 體力 -${h.energy}</div>
-              </div>
-              <span class="font-mono font-black text-emerald-400 text-sm">${h.cost === 0 ? '免房費' : fmt(h.cost)}</span>
-            </button>
-          `).join('')}
-        </div>
-      `);
-    };
-
-    window.confirmDate = function(hotelId, cost, bonus, energyCost, isCheap, fromPond) {
-      closeModal();
-      if (!G) return;
-      if (G.pregnantWeeks > 0 || G.stdWeeks > 0) return showToast('🩺 休戰期內未能開房！', 'warn');
-      const target = fromPond ? currentCandidate : G.activeChat?.candidate;
-      if (!target) return;
-      const extraCost = selectedSafeSex ? 50 : 0;
-      if (G.energy < energyCost) return showToast(`⚡ 體力不足 ${energyCost}！`, 'warn');
-      if (G.cash < cost + extraCost) return showToast(`💸 現金不足 ${fmt(cost + extraCost)}！`, 'warn');
-
-      G.energy -= energyCost;
-      G.cash -= (cost + extraCost);
-      G.totalHotelSpend += cost;
-
-      if (target.scammer) {
-        const loss = 12000;
-        G.cash -= loss; G.rep = clamp(G.rep - 20); G.san = clamp(G.san - 15);
-        addLog('🚨 撞正騙徒！', `${target.name} 帶你上尖沙咀美容／投資局呃走 ${fmt(loss)}。`, 'text-rose-400');
-        showToast(`🚨 慘遭騙局，損失 ${fmt(loss)}！`, 'bad');
-        finishDate(fromPond);
-        return;
-      }
-
-      if (hotelId === 'home' && G.pond.length >= 2 && Math.random() < ((G.pond.length - 1) * 0.08)) {
-        const victim = G.pond.shift();
-        G.rep = clamp(G.rep - 35); G.san = clamp(G.san - 20);
-        addLog('💥 主場穿幫！', `${victim?.name || '舊相好'} 喺廁所發現別人橡筋，修羅場爆破，聲譽 -35！`, 'text-rose-400');
-        showToast('💥 主場穿幫！修羅場爆破！', 'bad');
-        finishDate(fromPond);
-        return;
-      }
-
-      if (isCheap && Math.random() < 0.15) {
-        G.rep = clamp(G.rep - 5); G.san = clamp(G.san - 8);
-        showToast('🪳 時鐘酒店撞正曱甴，對方黑面走人！', 'warn');
-        finishDate(fromPond);
-        return;
-      }
-
-      if (Math.random() < 0.15) {
-        openModal(`
-          <div class="text-center space-y-2">
-            <div class="text-4xl">😱</div>
-            <h3 class="text-xl font-black text-rose-400">嚴重照騙盲盒：${escapeHtml(target.name)}</h3>
-            <p class="text-xs text-zinc-300">房錢已付（${fmt(cost)}），但真人同相片判若兩人！</p>
-          </div>
-          <div class="space-y-2">
-            <button type="button" onclick="resolveCatfish('hard', ${fromPond})" class="w-full p-3 rounded-xl bg-zinc-900 border border-zinc-700 text-left text-xs cursor-pointer">
-              <div class="font-bold text-white">1. 錢已俾，硬食照上</div>
-              <div class="text-zinc-400">體力 -10、SAN -25、戰績 +1</div>
-            </button>
-            <button type="button" onclick="resolveCatfish('run', ${fromPond})" class="w-full p-3 rounded-xl bg-zinc-900 border border-zinc-700 text-left text-xs cursor-pointer">
-              <div class="font-bold text-white">2. 借尿遁走人</div>
-              <div class="text-zinc-400">蝕房錢、SAN -5、35% 機率被擺上 Threads 公審</div>
-            </button>
-            <button type="button" onclick="resolveCatfish('dinner', ${fromPond})" class="w-full p-3 rounded-xl bg-zinc-900 border border-zinc-700 text-left text-xs cursor-pointer">
-              <div class="font-bold text-white">3. 紳士降級（請食飯 -$400）</div>
-              <div class="text-zinc-400">SAN -10、社交 +2、零公審風險</div>
-            </button>
-          </div>
-        `);
-        return;
-      }
-
-      completeLay(target, bonus, fromPond);
-    };
-
     window.resolveCatfish = function(choice, fromPond) {
       closeModal();
       const target = fromPond ? currentCandidate : G.activeChat?.candidate;
@@ -2091,13 +2270,14 @@
     function completeLay(target, bonus, fromPond) {
       const prob = clamp(58 + bonus + (getEffectiveCharm() - 55) * 0.3 - (target.picky || 0), 18, 96) / 100;
       if (Math.random() > prob) {
-        showToast(`😅 臨門撻 Q，${target.name} 臨尾反口走咗。`, 'warn');
+        showToast(`😅 臨門撻 Q，${target.name} 覺得唔夠 Feel 反口走咗。`, 'warn');
         finishDate(fromPond);
         return;
       }
 
+      const styleObj = PLAY_STYLES.find(s => s.id === selectedPlayStyle) || PLAY_STYLES[0];
       const rawBonus = selectedSafeSex ? 1 : 1.3;
-      const gain = Math.round((target.mult || 1) * 250 * rawBonus);
+      const gain = Math.round((target.mult || 1) * 250 * rawBonus * styleObj.mult);
       G.bodyCount++; G.score += gain; G.san = clamp(G.san + 5);
 
       const pregChance = selectedSafeSex ? 0.005 : 0.12;
@@ -2182,6 +2362,7 @@
               <span>${escapeHtml(p.name)} (${p.age})</span>
               <span class="text-[11px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200">${p.gender === 'female' ? '👩 女生' : '👨 男生'}</span>
               <span class="text-[11px] px-1.5 py-0.5 rounded bg-indigo-950 text-indigo-300">${escapeHtml(p.speechStyle?.label || '')}</span>
+              <span class="text-[11px] px-1.5 py-0.5 rounded bg-pink-950 text-pink-300">${escapeHtml(p.flirtTrait?.label || '🌙 慢熱反差')}</span>
               ${contactBadge}
             </div>
             <div class="text-xs text-zinc-400 mt-1">
@@ -2210,12 +2391,78 @@
       G.pond.splice(idx, 1);
       if (Math.random() < p.attachment * 0.005) {
         G.rep = clamp(G.rep - 30); G.san = clamp(G.san - 20);
-        addLog('恐怖情人報復', `${p.name} 斬纜後起底公審，聲譽 -30。`, 'text-rose-400');
+        addLog('恐怖情人報復', `${p.name} 斬纜後喺 Threads 開名公審 ${G.playerName}，聲譽 -30。`, 'text-rose-400');
         showToast('😱 斬纜觸發報復！聲譽 -30', 'bad');
       } else {
         showToast(`✂️ 已斬纜 ${p.name}`, 'info');
       }
       renderPond(); updateHUD();
+    };
+
+    // ==================== 3P PARTY SYSTEM ====================
+    window.openThreesomeModal = function() {
+      if (!G || G.pond.length < 2) return showToast('🔥 魚塘至少要有 2 個人先可以發起 3P 派對！', 'warn');
+      if (G.pregnantWeeks > 0 || G.stdWeeks > 0) return showToast('🩺 休戰期內未能發起派對！', 'warn');
+      const hasLuxuryHome = G.housingId >= 4;
+      const cost = hasLuxuryHome ? 0 : 3500;
+      const venueName = hasLuxuryHome ? `豪宅主場（${getHousing().short} · 免房費）` : '五星級總統套房（$3,500）';
+      const opts = G.pond.map((p, i) => `<option value="${i}">${escapeHtml(p.name)} (${escapeHtml(p.flirtTrait?.label || '反差')})</option>`).join('');
+      openModal(`
+        <h3 class="text-lg font-black text-amber-400">🔥 發起終極 3P 派對</h3>
+        <p class="text-xs text-zinc-400">挑選兩位魚塘對象一齊玩！性格越開放（🔥 大膽 / ⛓️ 抖M）成功率越高；失敗會即刻觸發終極修羅場！</p>
+        <div class="space-y-2">
+          <div>
+            <label class="text-xs font-bold text-zinc-300">對象 A：</label>
+            <select id="tp-sel-a" class="w-full mt-1 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">${opts}</select>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-zinc-300">對象 B：</label>
+            <select id="tp-sel-b" class="w-full mt-1 bg-zinc-950 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">${opts}</select>
+          </div>
+          <div class="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-300">
+            場地：<strong>${venueName}</strong> · 體力消耗：<strong>-25</strong>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-zinc-800 text-zinc-300 text-xs font-bold cursor-pointer">取消</button>
+          <button type="button" onclick="confirmThreesome(${cost})" class="px-4 py-2 rounded-xl grad-gold text-zinc-950 text-xs font-black cursor-pointer">🔥 立即邀請開局</button>
+        </div>
+      `);
+      const selB = document.getElementById('tp-sel-b');
+      if (selB && G.pond.length >= 2) selB.selectedIndex = 1;
+    };
+
+    window.confirmThreesome = function(cost) {
+      const idxA = Number(document.getElementById('tp-sel-a')?.value);
+      const idxB = Number(document.getElementById('tp-sel-b')?.value);
+      if (idxA === idxB || !G.pond[idxA] || !G.pond[idxB]) return showToast('請揀兩個唔同嘅對象！', 'warn');
+      if (G.energy < 25) return showToast('⚡ 體力不足 25！', 'warn');
+      if (G.cash < cost) return showToast(`💸 現金不足 ${fmt(cost)}！`, 'warn');
+      closeModal();
+
+      const a = G.pond[idxA], b = G.pond[idxB];
+      G.energy -= 25; G.cash -= cost; G.totalHotelSpend += cost;
+      const openA = a.flirtTrait?.openness || 0.5;
+      const openB = b.flirtTrait?.openness || 0.5;
+      const chance = clamp(Math.round(((openA + openB) / 2) * 75 + (getEffectiveCharm() - 55) * 0.4), 15, 92) / 100;
+
+      if (Math.random() < chance) {
+        G.threesomeCount++;
+        G.score += 1800;
+        G.san = clamp(G.san + 15);
+        a.timesSlept = (a.timesSlept || 1) + 1; a.lastContactWeek = G.week;
+        b.timesSlept = (b.timesSlept || 1) + 1; b.lastContactWeek = G.week;
+        addLog('👑 3P 派對大成功！', `${G.playerName} 成功約埋 ${a.name} 同 ${b.name} 展開難忘一夜，評分 +1800！`, 'text-amber-400');
+        showToast(`👑 3P 派對大成功！評分 +1,800！`, 'good');
+      } else {
+        const removeIds = [a.id, b.id];
+        G.pond = G.pond.filter(p => !removeIds.includes(p.id));
+        G.rep = clamp(G.rep - 35);
+        G.san = clamp(G.san - 20);
+        addLog('💥 3P 邀請爆終極修羅場！', `${a.name} 同 ${b.name} 現場發現對方存在即場反面，聯手擺 ${G.playerName} 上 Threads 公審，聲譽 -35！`, 'text-rose-400');
+        showToast('💥 3P 失敗爆終極修羅場！兩位離塘＋聲譽 -35！', 'bad');
+      }
+      renderPond(); updateHUD(); checkBankruptcy();
     };
 
     function renderShop() {
@@ -2228,6 +2475,10 @@
         <button type="button" onclick="buyGym()" class="p-3.5 rounded-2xl bg-zinc-950 border ${G.gymedThisWeek ? 'border-emerald-700/60 opacity-75' : 'border-zinc-800'} text-left cursor-pointer">
           <div class="font-black text-sm text-white">🏋️ Gym 操肌（每週限 1 次）${G.gymedThisWeek ? '✅' : ''}</div>
           <div class="text-xs text-emerald-400 font-mono mt-0.5">${G.gymedThisWeek ? '本週已操肌' : `${job.id === 'athlete' || job.id === 'pt' ? '免費' : '$600'} · ⚡-${gymEnergy} · 魅力 +4、體力上限 +3`}</div>
+        </button>
+        <button type="button" onclick="buyIgPost()" class="p-3.5 rounded-2xl bg-zinc-950 border ${G.igBoostedThisWeek ? 'border-pink-700/60 opacity-75' : 'border-zinc-800'} text-left cursor-pointer">
+          <div class="font-black text-sm text-white">📱 IG 豪門人設打卡（每週限 1 次）${G.igBoostedThisWeek ? '✅' : ''}</div>
+          <div class="text-xs text-pink-400 font-mono mt-0.5">${G.igBoostedThisWeek ? '本週已打卡（配對率 +14%）' : '$1,500 · 本週配對率 +14% · 魅力 +2'}</div>
         </button>
         <button type="button" onclick="buyPhoto(${photoCost})" class="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-800 text-left cursor-pointer">
           <div class="font-black text-sm text-white">📷 影樓 Profile 相 ${G.hasPhoto ? '✅' : ''}</div>
@@ -2302,6 +2553,15 @@
       G.maxEnergy = Math.min(130, G.maxEnergy + 3);
       updateHUD(); renderShop(); showToast('🏋️ 本週操肌完成！魅力 +4、體力上限 +3', 'good');
     };
+    window.buyIgPost = function() {
+      if (G.igBoostedThisWeek) return showToast('📱 本週已經打過卡啦！', 'info');
+      if (G.cash < 1500) return showToast('現金不足 $1,500！', 'warn');
+      G.cash -= 1500;
+      G.igBoostedThisWeek = true;
+      G.looks = clamp(G.looks + 2);
+      addLog('📱 IG 人設打卡', `${G.playerName} 出咗條 Staycation 兼名酒 Story，吸引大批人右滑！`, 'text-pink-400');
+      updateHUD(); renderShop(); showToast('📱 IG 打卡成功！本週配對率 +14%、魅力 +2', 'good');
+    };
     window.buyPhoto = function(cost) {
       if (G.hasPhoto || G.cash < cost) return showToast('未能購買！', 'warn');
       G.cash -= cost; G.hasPhoto = true; G.looks = clamp(G.looks + 15);
@@ -2317,63 +2577,101 @@
       if (!h || G.housingId === id) return;
       const isOwned = G.ownedHousingIds.includes(id);
       if (!isOwned && G.cash < h.deposit) return showToast(`按金不足 ${fmt(h.deposit)}！`, 'warn');
-      if (!isOwned) G.cash -= h.deposit;
+      if (!isOwned && h.deposit > 0) G.cash -= h.deposit;
       G.housingId = id;
+      addLog('🏠 搬屋升級', `${G.playerName} 搬入 ${h.district}${isOwned ? '（自置物業）' : ''}！`, 'text-amber-400');
       updateHUD(); renderShop();
       showToast(`🏠 已搬入 ${h.district}！`, 'good');
     };
+
     window.buyHousingFull = function(id) {
       const h = HOUSING[id];
       if (!h || h.id === 0 || G.ownedHousingIds.includes(id)) return;
-      if (G.cash < h.buyPrice) return showToast(`現金不足買斷 ${fmt(h.buyPrice)}！`, 'warn');
+      if (G.cash < h.buyPrice) return showToast(`現金不足 ${fmt(h.buyPrice)}！`, 'warn');
       G.cash -= h.buyPrice;
       G.ownedHousingIds.push(id);
       G.housingId = id;
-      addLog('🏙️ 成功上車買斷！', `豪擲 ${fmt(h.buyPrice)} 買入「${h.district}」，從此免月租兼魅力大升！`, 'text-amber-400');
+      addLog('🏆 成功置業上車', `${G.playerName} 一筆過買斷 ${h.district}（${fmt(h.buyPrice)}），從此免交月租！`, 'text-emerald-400');
       updateHUD(); renderShop();
-      showToast(`🎉 恭喜買斷 ${h.district}！`, 'good');
+      showToast(`🏆 恭喜買斷 ${h.district}！`, 'good');
     };
+
     window.buyCar = function(type, cost) {
-      if (G.car === 'super' && type === 'benz') return showToast('🏎️ 你已經揸緊頂級超跑，唔使降級買房車啦！', 'info');
-      if (G.car === type) return showToast('你已經擁有呢款車！', 'info');
-      if (G.cash < cost) return showToast(`💸 現金不足 ${fmt(cost)}！`, 'warn');
-      G.cash -= cost; G.car = type;
-      updateHUD(); renderShop(); showToast('🏎️ 買車成功！', 'good');
+      if (G.car === type) return showToast('你已經擁有呢架車！', 'info');
+      if (G.car === 'super' && type === 'benz') return showToast('你已經揸緊頂級超跑，唔使降級買房車！', 'info');
+      if (G.cash < cost) return showToast(`現金不足 ${fmt(cost)}！`, 'warn');
+      G.cash -= cost;
+      G.car = type;
+      addLog('🏎️ 入手名車', `${G.playerName} 買入 ${type === 'super' ? '頂級超跑' : '歐系房車'}！`, 'text-pink-400');
+      updateHUD(); renderShop();
+      showToast(`🏎️ 買車成功！`, 'good');
     };
+
     window.buyWatch = function() {
-      if (G.hasWatch) {
-        G.hasWatch = false; G.cash += 154000;
-        updateHUD(); renderShop(); showToast('⌚ 已 7 折典當名錶套現 $154,000！', 'info');
-        return;
-      }
-      if (G.cash < 220000) return showToast('現金不足！', 'warn');
-      G.cash -= 220000; G.hasWatch = true;
-      updateHUD(); renderShop(); showToast('⌚ 名錶入手！', 'good');
+      if (G.hasWatch) return showToast('你已經有名錶行頭！', 'info');
+      if (G.cash < 220000) return showToast('現金不足 $220,000！', 'warn');
+      G.cash -= 220000;
+      G.hasWatch = true;
+      updateHUD(); renderShop();
+      showToast('⌚ 名錶入手！社交 +15', 'good');
     };
+
     window.buyClub = function() {
-      if (G.hasClub || G.cash < 50000) return showToast('未能入會！', 'warn');
-      G.cash -= 50000; G.hasClub = true;
-      updateHUD(); renderShop(); showToast('🥂 成功加入中環會所！', 'good');
+      if (G.hasClub) return showToast('你已經係中環私人會所會員！', 'info');
+      if (G.cash < 50000) return showToast('現金不足 $50,000！', 'warn');
+      G.cash -= 50000;
+      G.hasClub = true;
+      updateHUD(); renderShop();
+      showToast('🥂 已成為中環私人會所會員！', 'good');
     };
 
     function getCurrentMonthlyRent() {
-      const job = getJob();
       const h = getHousing();
       if (G.ownedHousingIds.includes(G.housingId)) return 0;
-      return Math.round(h.rent * (job.id === 'agent' ? 0.85 : 1));
+      const rentMult = G.jobId === 'agent' ? 0.85 : 1;
+      return Math.round(h.rent * rentMult);
+    }
+
+    window.tradeStock = function(k, dir) {
+      const price = G.prices[k];
+      if (dir > 0) {
+        if (G.cash < price * 10) return showToast(`買入 10 股需 ${fmt(price * 10)}！`, 'warn');
+        G.cash -= price * 10;
+        G.stocks[k] += 10;
+      } else {
+        if (G.stocks[k] < 10) return showToast('持倉不足 10 股！', 'warn');
+        G.stocks[k] -= 10;
+        G.cash += price * 10;
+      }
+      updateHUD(); renderFinance();
+    };
+
+    function getPromoReq() {
+      const lv = G.careerLevel;
+      const minWeeks = [0, 3, 4, 5, 6, 8, 10][lv] || 10;
+      const minRep = 65 + (lv - 1) * 5;
+      const minCharm = 45 + (lv - 1) * 7;
+      const energyCost = Math.min(45, 28 + (lv - 1) * 3);
+      const successRate = clamp(74 - (lv - 1) * 7 + (getEffectiveCharm() - 55) * 0.4 + (G.rep - 70) * 0.3, 25, 95);
+      return { minWeeks, minRep, minCharm, energyCost, successRate };
     }
 
     function renderFinance() {
       const job = getJob();
-      document.getElementById('career-level-badge').textContent = `Lv.${G.careerLevel}/3`;
-      if (G.careerLevel < 3) {
+      document.getElementById('career-level-badge').textContent = `Lv.${G.careerLevel}/7 · 本級年資 ${G.weeksAtJobLevel} 週`;
+      if (G.careerLevel < 7) {
         const nextSalary = job.salaries[G.careerLevel];
+        const req = getPromoReq();
         document.getElementById('career-content').innerHTML = `
-          <div class="text-xs text-zinc-300">晉升至 <strong>${escapeHtml(job.titles[G.careerLevel])}</strong>（月薪 ${fmt(nextSalary)}），需聲譽 ≥ 70 且消耗 25 體力。</div>
-          <button type="button" onclick="promoteCareer()" class="px-4 py-2 rounded-xl grad-gold text-zinc-950 text-xs font-black cursor-pointer">💼 拚搏升職</button>
+          <div class="text-xs text-zinc-300 leading-relaxed">
+            目標職位：<strong>${escapeHtml(job.titles[G.careerLevel])}</strong>（月薪 <span class="text-emerald-400 font-mono font-bold">${fmt(nextSalary)}</span>）<br/>
+            門檻：本級年資 ≥ ${req.minWeeks} 週（目前 ${G.weeksAtJobLevel} 週）· 聲譽 ≥ ${req.minRep} · 社交 ≥ ${req.minCharm}<br/>
+            代價：⚡-${req.energyCost}、SAN -8 · 預計考核成功率：<strong class="text-amber-400">${req.successRate}%</strong>
+          </div>
+          <button type="button" onclick="promoteCareer()" class="px-4 py-2 rounded-xl grad-gold text-zinc-950 text-xs font-black cursor-pointer">💼 參加升職考核</button>
         `;
       } else {
-        document.getElementById('career-content').innerHTML = `<div class="text-xs text-emerald-400 font-bold">已達職涯天花板！</div>`;
+        document.getElementById('career-content').innerHTML = `<div class="text-xs text-emerald-400 font-bold">🏆 你已經登頂成為業界最高層（Lv.7 ${escapeHtml(job.titles[6])}）！</div>`;
       }
 
       const markets = [
@@ -2392,6 +2690,19 @@
         </div>
       `).join('');
 
+      document.getElementById('loan-panel').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="font-black text-xs text-rose-400">🏦 財務公司應急借貸（每週計息 5% · 欠債滿 $300,000 即破產）</div>
+            <div class="text-xs text-zinc-300 font-mono mt-0.5">目前欠債：<strong class="text-rose-300">${fmt(G.debt)}</strong></div>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="borrowMoney()" class="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-600 text-white text-xs font-bold cursor-pointer">借 $50,000</button>
+            <button type="button" onclick="repayDebt()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold cursor-pointer">還款 $50,000</button>
+          </div>
+        </div>
+      `;
+
       const rent = getCurrentMonthlyRent();
       const carFee = G.car === 'super' ? 28000 : (G.car === 'benz' ? 8000 : 0);
       const clubFee = G.hasClub ? 5000 : 0;
@@ -2403,26 +2714,44 @@
       `;
     }
 
-    window.promoteCareer = function() {
-      if (G.careerLevel >= 3) return;
-      if (G.rep < 70) return showToast('聲譽需 ≥ 70 才可升職！', 'warn');
-      if (G.energy < 25) return showToast('體力不足 25！', 'warn');
-      G.energy -= 25; G.careerLevel++;
+    window.borrowMoney = function() {
+      if (G.debt >= 250000) return showToast('🏦 財仔見你欠債太多，拒絕再借！', 'bad');
+      G.cash += 50000;
+      G.debt += 50000;
+      addLog('🏦 財務公司借貸', `${G.playerName} 應急借咗 $50,000，每週將滾存 5% 利息。`, 'text-rose-400');
       updateHUD(); renderFinance();
-      showToast(`💼 升職成功！月薪升至 ${fmt(getSalary())}！`, 'good');
+      showToast('💸 已借入 $50,000，記住準時還款！', 'warn');
     };
 
-    window.tradeStock = function(k, dir) {
-      const lot = 10000;
-      if (dir > 0) {
-        if (G.cash < lot) return showToast('現金不足 $10,000！', 'warn');
-        G.cash -= lot;
-        G.stocks[k] += +(lot / G.prices[k]).toFixed(2);
+    window.repayDebt = function() {
+      if (G.debt <= 0) return showToast('你目前冇任何欠債！', 'info');
+      const amt = Math.min(50000, G.debt);
+      if (G.cash < amt) return showToast(`現金不足 ${fmt(amt)}！`, 'warn');
+      G.cash -= amt;
+      G.debt -= amt;
+      updateHUD(); renderFinance();
+      showToast(`✅ 成功還款 ${fmt(amt)}！`, 'good');
+    };
+
+    window.promoteCareer = function() {
+      if (G.careerLevel >= 7) return;
+      const req = getPromoReq();
+      if (G.weeksAtJobLevel < req.minWeeks) return showToast(`年資不足！本級至少要做夠 ${req.minWeeks} 週（目前 ${G.weeksAtJobLevel} 週）。`, 'warn');
+      if (G.rep < req.minRep) return showToast(`聲譽需 ≥ ${req.minRep} 才可參加考核！`, 'warn');
+      if (getEffectiveCharm() < req.minCharm) return showToast(`社交需 ≥ ${req.minCharm} 才可升職！`, 'warn');
+      if (G.energy < req.energyCost) return showToast(`⚡ 體力不足 ${req.energyCost}！`, 'warn');
+
+      G.energy -= req.energyCost;
+      G.san = clamp(G.san - 8);
+      if (Math.random() * 100 <= req.successRate) {
+        G.careerLevel++;
+        G.weeksAtJobLevel = 0;
+        const job = getJob();
+        addLog('💼 職場高升！', `${G.playerName} 成功晉升為 ${job.titles[G.careerLevel - 1]}（Lv.${G.careerLevel}/7），月薪加至 ${fmt(getSalary())}！`, 'text-emerald-400');
+        showToast(`💼 升職成功！月薪升至 ${fmt(getSalary())}！`, 'good');
       } else {
-        if (G.stocks[k] <= 0) return showToast('冇持倉！', 'warn');
-        const sellQty = Math.min(G.stocks[k], +(lot / G.prices[k]).toFixed(2));
-        G.stocks[k] = +(G.stocks[k] - sellQty).toFixed(2);
-        G.cash += Math.round(sellQty * G.prices[k]);
+        addLog('💼 升職落空', `${G.playerName} 搏晒命做 Presentation 但老闆揀咗第二個，消耗體力同 SAN。`, 'text-amber-400');
+        showToast('😅 今次升職考核落空，提升社交/聲譽下週再搏過！', 'warn');
       }
       updateHUD(); renderFinance();
     };
@@ -2430,7 +2759,13 @@
     window.nextWeek = function() {
       if (!G || G.gameOver) return;
       G.week++;
+      G.weeksAtJobLevel++;
       G.gymedThisWeek = false;
+      G.igBoostedThisWeek = false;
+
+      if (G.debt > 0) {
+        G.debt = Math.round(G.debt * 1.05);
+      }
 
       ['hk','us','crypto'].forEach(k => {
         const drift = (100 - G.prices[k]) * 0.08;
@@ -2456,8 +2791,17 @@
         addLog('月度結算', `出糧 ${fmt(salary)}，扣固定開支後淨變動 ${net >= 0 ? '+' : ''}${fmt(net)}。`, net >= 0 ? 'text-emerald-400' : 'text-rose-400');
       }
 
-      const pondEnergy = G.pond.length * 5;
-      let regen = G.maxEnergy - pondEnergy;
+      // 每 12 週派發季度花紅／職業獎金
+      if (G.week % 12 === 1 && G.week > 1) {
+        const bonusMult = ['ib','agent','insurance','creator'].includes(G.jobId) ? 1.5 : 0.8;
+        const bonusAmt = Math.round(getSalary() * bonusMult);
+        G.cash += bonusAmt;
+        addLog('💰 季度花紅／大單分紅', `表現出色，額外獲發 ${fmt(bonusAmt)} 獎金！`, 'text-amber-400');
+        showToast(`💰 季度獎金入袋：+${fmt(bonusAmt)}！`, 'good');
+      }
+
+      // 魚塘已取消扣體力！
+      let regen = G.maxEnergy;
       if (G.pregnantWeeks > 0) regen = Math.round(regen * 0.5);
       if (G.san < 30) regen = Math.round(regen * 0.5);
       G.energy = clamp(G.energy + Math.max(10, regen), 0, G.maxEnergy);
@@ -2466,8 +2810,8 @@
         if (G.week - (p.lastContactWeek || G.week) >= 2) {
           if (!p.messages) p.messages = [];
           const chaseMsg = p.speechStyle?.id === 'abc_chinglish'
-            ? 'hello?? u ghosting me after that night 嗎? 🙄'
-            : '喂你失蹤咗咁耐，係咪玩完就當唔識我呀？😒';
+            ? `hello ${G.playerName}?? u ghosting me after that night 嗎? 🙄`
+            : `喂 ${G.playerName} 你失蹤咗咁耐，係咪玩完就當唔識我呀？😒`;
           p.messages.push({ sender: 'them', text: chaseMsg, delta: 0 });
           p.attachment = clamp(p.attachment + 6);
         }
@@ -2477,10 +2821,21 @@
       if (clingy) {
         openModal(`
           <h3 class="text-lg font-black text-amber-400">💔 暈船逼宮：${escapeHtml(clingy.name)}</h3>
-          <p class="text-xs text-zinc-300">「我哋依家算係咩關係？」暈船值 ${clingy.attachment}%。</p>
+          <p class="text-xs text-zinc-300">「${escapeHtml(G.playerName)}，我哋依家算係咩關係？」暈船值 ${clingy.attachment}%。</p>
           <div class="space-y-2">
             <button type="button" onclick="resolveClingy('gift')" class="w-full p-3 rounded-xl bg-zinc-900 border border-zinc-700 text-left text-xs cursor-pointer">送禮安撫（-$2,500，暈船 -30）</button>
             <button type="button" onclick="resolveClingy('cut')" class="w-full p-3 rounded-xl bg-zinc-900 border border-zinc-700 text-left text-xs cursor-pointer">狠心斬纜（移出魚塘，有報復風險）</button>
+          </div>
+        `);
+      } else if (G.pond.length >= 3 && Math.random() < 0.22) {
+        const a = G.pond[0], b = G.pond[1];
+        openModal(`
+          <h3 class="text-lg font-black text-rose-400">💥 魚塘週末撞期修羅場！</h3>
+          <p class="text-xs text-zinc-300">${escapeHtml(a.name)} 同 ${escapeHtml(b.name)} 同時約你今晚出街，點算？</p>
+          <div class="space-y-2">
+            <button type="button" onclick="resolveClash('gift')" class="w-full p-3 rounded-xl bg-zinc-900 border border-zinc-700 text-left text-xs cursor-pointer">🎁 送禮氹返一邊改期（-$2,000 · 穩陣過關）</button>
+            <button type="button" onclick="resolveClash('lie')" class="w-full p-3 rounded-xl bg-zinc-900 border border-zinc-700 text-left text-xs cursor-pointer">🗣️ 靠高社交講大話拆彈（社交 ≥ 70 高機率過關）</button>
+            <button type="button" onclick="resolveClash('3p')" class="w-full p-3 rounded-xl bg-amber-950/60 border border-amber-500/60 text-left text-xs text-amber-200 font-bold cursor-pointer">🔥 搏大霧提議：「不如三個一齊玩？」（直接 3P 檢定）</button>
           </div>
         `);
       }
@@ -2496,19 +2851,54 @@
       closeModal();
       const idx = G.pond.findIndex(p => p.attachment >= 80);
       if (idx === -1) return;
+      const p = G.pond[idx];
       if (mode === 'gift') {
         if (G.cash < 2500) return showToast('現金不足 $2,500！', 'warn');
         G.cash -= 2500;
-        G.pond[idx].attachment = clamp(G.pond[idx].attachment - 30);
+        p.attachment = clamp(p.attachment - 30);
+        showToast(`🎁 已送禮安撫 ${p.name}，暈船度下降！`, 'good');
       } else {
-        G.pond.splice(idx, 1);
-        G.rep = clamp(G.rep - 20);
+        cutPondMember(idx);
+        return;
+      }
+      renderPond(); updateHUD();
+    };
+
+    window.resolveClash = function(mode) {
+      closeModal();
+      if (!G || G.pond.length < 2) return;
+      const a = G.pond[0], b = G.pond[1];
+      if (mode === 'gift') {
+        if (G.cash < 2000) return showToast('現金不足 $2,000！改用講大話硬頂。', 'warn');
+        G.cash -= 2000;
+        showToast('🎁 成功用禮物氹掂一邊改期，避過修羅場！', 'good');
+      } else if (mode === 'lie') {
+        const prob = clamp(40 + (getEffectiveCharm() - 50) * 0.9, 25, 90) / 100;
+        if (Math.random() < prob) {
+          showToast('🗣️ 時間管理大師！完美講大話過關！', 'good');
+        } else {
+          G.pond.shift();
+          G.rep = clamp(G.rep - 25);
+          addLog('💥 講大話穿幫', `${a.name} 撞破你同 ${b.name} 出街，即場離塘＋聲譽 -25。`, 'text-rose-400');
+          showToast('💥 講大話穿幫！失去一位魚塘成員兼聲譽 -25', 'bad');
+        }
+      } else if (mode === '3p') {
+        const openAvg = ((a.flirtTrait?.openness || 0.5) + (b.flirtTrait?.openness || 0.5)) / 2;
+        if (Math.random() < openAvg * 0.75) {
+          G.threesomeCount++; G.score += 1800; G.san = clamp(G.san + 15);
+          addLog('👑 修羅場變 3P！', `${G.playerName} 神級口才化解撞期，成功同 ${a.name} 及 ${b.name} 共度一夜！`, 'text-amber-400');
+          showToast('👑 神級逆轉！撞期變 3P 派對，評分 +1,800！', 'good');
+        } else {
+          G.pond.splice(0, 2); G.rep = clamp(G.rep - 35); G.san = clamp(G.san - 20);
+          addLog('💥 提議 3P 觸發核爆', `${a.name} 同 ${b.name} 嬲到聯手喺 Threads 公審 ${G.playerName}！`, 'text-rose-400');
+          showToast('💥 搏大霧失敗！兩邊齊齊離塘＋聲譽 -35！', 'bad');
+        }
       }
       renderPond(); updateHUD();
     };
 
     function checkBankruptcy() {
-      if (G.cash < -50000) openEndingModal('資不抵債破產收場');
+      if (G.cash < -50000 || G.debt >= 300000) openEndingModal('資不抵債／財仔追數破產收場');
     }
 
     window.openEndingModal = function(reason) {
@@ -2517,18 +2907,20 @@
       clearSavedGame();
       const stockVal = (G.stocks.hk * G.prices.hk) + (G.stocks.us * G.prices.us) + (G.stocks.crypto * G.prices.crypto);
       const propertyVal = G.ownedHousingIds.reduce((sum, id) => sum + (HOUSING[id]?.buyPrice || 0), 0);
-      const netWorth = Math.round(G.cash + stockVal + propertyVal + (G.hasWatch ? 154000 : 0));
+      const netWorth = Math.round(G.cash + stockVal + propertyVal + (G.hasWatch ? 154000 : 0) - (G.debt || 0));
       const cpl = G.bodyCount > 0 ? fmt(G.totalHotelSpend / G.bodyCount) : '$0';
 
       const ach = [];
       if (G.bodyCount >= 10) ach.push('🔥 十人斬');
+      if (G.threesomeCount >= 1) ach.push('👑 3P 派對傳奇');
+      if (G.careerLevel >= 7) ach.push('💼 職場頂尖高層');
       if (G.maxPondSize >= 3) ach.push('🐟 時間管理大師');
       if (G.kids >= 1) ach.push('👶 人類繁衍貢獻獎');
       if (G.housingId >= 5) ach.push('🏔️ 半山山頂大亨');
       if (G.ownedHousingIds.length >= 1) ach.push('🏠 成功上車業主');
       if (!ach.length) ach.push('🌱 初出茅廬');
 
-      document.getElementById('end-reason').textContent = `${reason} · 共存活 ${G.week} 週`;
+      document.getElementById('end-reason').textContent = `${G.playerName} · ${reason} · 共存活 ${G.week} 週`;
       document.getElementById('end-bodycount').textContent = `${G.bodyCount} 人`;
       document.getElementById('end-cpl').textContent = cpl;
       document.getElementById('end-hotel-spend').textContent = fmt(G.totalHotelSpend);
