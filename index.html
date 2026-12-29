@@ -343,9 +343,13 @@
           <div class="glass-card neon-card-emerald rounded-3xl p-4 space-y-3">
             <div class="flex items-center justify-between flex-wrap gap-2">
               <div>
-                <h2 class="text-base font-black text-emerald-300">🏠 香港分區住屋與買樓收租</h2>
+                <h2 class="text-base font-black text-emerald-300">🏠 香港分區住屋與買樓收租（共 15 區）</h2>
                 <p class="text-xs text-zinc-400">可同時買斷多間物業！非自住嘅已買單位會自動放租，每月穩袋被動租金收入。</p>
               </div>
+              <div id="shop-rental-summary" class="text-xs font-black text-emerald-300"></div>
+            </div>
+            <div id="shop-housing-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[520px] overflow-y-auto pr-1"></div>
+          </div>
               <div id="shop-rental-summary" class="text-xs font-black text-emerald-300"></div>
             </div>
             <div id="shop-housing-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
@@ -565,11 +569,20 @@
 
     const HOUSING = [
       { id: 0, district: '🏠 住屋企（免租）', short: '住屋企', tier: 0, rent: 0, deposit: 0, buyPrice: 0, charmBonus: 0, homeDateBonus: 0 },
-      { id: 1, district: '🚇 黃大仙上車盤', short: '黃大仙', tier: 1, rent: 13500, deposit: 27000, buyPrice: 480000, charmBonus: 4, homeDateBonus: 4 },
-      { id: 2, district: '🌊 荃灣西海景房', short: '荃灣西', tier: 2, rent: 19500, deposit: 39000, buyPrice: 880000, charmBonus: 8, homeDateBonus: 8 },
-      { id: 3, district: '✨ 啟德新樓兩房', short: '啟德', tier: 3, rent: 26000, deposit: 52000, buyPrice: 1350000, charmBonus: 12, homeDateBonus: 12 },
-      { id: 4, district: '🥂 西半山豪宅', short: '西半山', tier: 4, rent: 46000, deposit: 92000, buyPrice: 2600000, charmBonus: 18, homeDateBonus: 18 },
-      { id: 5, district: '👑 山頂獨立屋', short: '山頂', tier: 5, rent: 110000, deposit: 220000, buyPrice: 6800000, charmBonus: 28, homeDateBonus: 26 }
+      { id: 1, district: '🏙️ 觀塘特色 Loft', short: '觀塘', tier: 1, rent: 9500, deposit: 19000, buyPrice: 320000, charmBonus: 2, homeDateBonus: 3 },
+      { id: 2, district: '🚇 黃大仙上車盤', short: '黃大仙', tier: 2, rent: 12500, deposit: 25000, buyPrice: 450000, charmBonus: 4, homeDateBonus: 4 },
+      { id: 3, district: '🚆 屯元天大兩房', short: '屯元天', tier: 3, rent: 14000, deposit: 28000, buyPrice: 540000, charmBonus: 5, homeDateBonus: 5 },
+      { id: 4, district: '🌿 沙田河畔上車屋', short: '沙田', tier: 4, rent: 16000, deposit: 32000, buyPrice: 660000, charmBonus: 6, homeDateBonus: 6 },
+      { id: 5, district: '🌊 將軍澳日出康城', short: '將軍澳', tier: 5, rent: 17800, deposit: 35600, buyPrice: 760000, charmBonus: 7, homeDateBonus: 7 },
+      { id: 6, district: '🌅 荃灣西海景房', short: '荃灣西', tier: 6, rent: 19800, deposit: 39600, buyPrice: 890000, charmBonus: 9, homeDateBonus: 8 },
+      { id: 7, district: '🏢 太古城中產王牌', short: '太古城', tier: 7, rent: 23500, deposit: 47000, buyPrice: 1150000, charmBonus: 11, homeDateBonus: 10 },
+      { id: 8, district: '✨ 啟德新樓兩房', short: '啟德', tier: 8, rent: 26000, deposit: 52000, buyPrice: 1350000, charmBonus: 13, homeDateBonus: 12 },
+      { id: 9, district: '🚆 奧運站豪庭', short: '奧運站', tier: 9, rent: 31000, deposit: 62000, buyPrice: 1680000, charmBonus: 15, homeDateBonus: 14 },
+      { id: 10, district: '🍸 銅鑼灣／灣仔精品盤', short: '銅鑼灣', tier: 10, rent: 36000, deposit: 72000, buyPrice: 2050000, charmBonus: 17, homeDateBonus: 16 },
+      { id: 11, district: '🐎 跑馬地傳統豪宅', short: '跑馬地', tier: 11, rent: 43000, deposit: 86000, buyPrice: 2480000, charmBonus: 20, homeDateBonus: 18 },
+      { id: 12, district: '🥂 西半山海景豪宅', short: '西半山', tier: 12, rent: 52000, deposit: 104000, buyPrice: 3100000, charmBonus: 23, homeDateBonus: 20 },
+      { id: 13, district: '⛵ 淺水灣南區大宅', short: '淺水灣', tier: 13, rent: 78000, deposit: 156000, buyPrice: 4800000, charmBonus: 27, homeDateBonus: 23 },
+      { id: 14, district: '👑 山頂獨立屋', short: '山頂', tier: 14, rent: 115000, deposit: 230000, buyPrice: 6800000, charmBonus: 32, homeDateBonus: 28 }
     ];
 
     const PETS = [
@@ -578,8 +591,11 @@
     ];
 
     const STOCKS_INIT = [
+      { id: 'hsbc', name: '🏦 滙豐高息藍籌', price: 85, vol: 0.08 },
       { id: 'hsi', name: '🇭🇰 港股藍籌 ETF', price: 180, vol: 0.12 },
+      { id: 'tech', name: '📱 港股科網龍頭', price: 420, vol: 0.18 },
       { id: 'nvda', name: '🇺🇸 AI 晶片龍頭', price: 620, vol: 0.24 },
+      { id: 'gold', name: '🥇 避險黃金 ETF', price: 980, vol: 0.10 },
       { id: 'btc', name: '🪙 加密幣期貨', price: 2400, vol: 0.42 }
     ];
 
@@ -959,6 +975,13 @@
         const raw = localStorage.getItem(SAVE_KEY);
         if (!raw) return;
         G = JSON.parse(raw);
+        // 兼容舊存檔：自動補齊新版新增股票
+        if (!Array.isArray(G.stocks)) G.stocks = [];
+        STOCKS_INIT.forEach(s => {
+          if (!G.stocks.some(x => x.id === s.id)) {
+            G.stocks.push({ ...s, shares: 0, avgCost: 0 });
+          }
+        });
         SFX.match();
         enterGameScreen();
         if (!G.candidate && !G.chat) drawCandidate();
@@ -1254,7 +1277,7 @@
             ✕ 左滑跳過
           </button>
           <button type="button" onclick="swipeRightMatch()" class="py-3 rounded-2xl neon-btn-pink text-white font-black text-sm hover:brightness-110 transition cursor-pointer">
-            💚 右滑 Match (⚡3)
+            💚 右滑 Match（免體力）
           </button>
         </div>
       `;
@@ -1266,10 +1289,8 @@
     };
 
     window.swipeRightMatch = function() {
-      if (G.stamina < 3) return showToast('⚡ 體力不足（需要 3 體力），請撳「下一週」回血！', 'warn');
       const c = G.candidate;
       if (!c) return;
-      G.stamina -= 3;
 
       // 配對成功率：魅力＋養寵＋會所＋IG
       const petBonus = (G.pets || []).length > 0 ? 10 : 0;
@@ -2180,8 +2201,10 @@
           </div>
           <div class="text-[11px] text-zinc-400">持有：${st.shares} 股（市值 ${fmt(st.shares * st.price)}）</div>
           <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" onclick="tradeStock('${st.id}', 10)" class="py-1.5 rounded-xl bg-emerald-950 border border-emerald-500/50 text-emerald-300 text-xs font-black cursor-pointer">買 10 股</button>
-            <button type="button" onclick="tradeStock('${st.id}', -10)" class="py-1.5 rounded-xl bg-rose-950 border border-rose-500/50 text-rose-300 text-xs font-black cursor-pointer">沽 10 股</button>
+            <button type="button" onclick="tradeStock('${st.id}', 1)" class="py-1.5 rounded-xl bg-emerald-950/70 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold cursor-pointer">買 1 股</button>
+            <button type="button" onclick="tradeStock('${st.id}', 10)" class="py-1.5 rounded-xl bg-emerald-950 border border-emerald-500/60 text-emerald-200 text-[11px] font-black cursor-pointer">買 10 股</button>
+            <button type="button" onclick="tradeStock('${st.id}', -10)" class="py-1.5 rounded-xl bg-rose-950/80 border border-rose-500/40 text-rose-300 text-[11px] font-bold cursor-pointer">沽 10 股</button>
+            <button type="button" onclick="tradeStock('${st.id}', 'all')" class="py-1.5 rounded-xl bg-rose-950 border border-rose-500/70 text-rose-200 text-[11px] font-black cursor-pointer">全沽</button>
           </div>
         </div>
       `).join('');
@@ -2242,7 +2265,15 @@
     window.tradeStock = function(sid, qty) {
       const st = G.stocks.find(s => s.id === sid);
       if (!st) return;
-      if (qty > 0) {
+      if (qty === 'all') {
+        if (st.shares <= 0) return showToast('未持有呢隻股票！', 'warn');
+        const gain = st.shares * st.price;
+        const sold = st.shares;
+        st.shares = 0;
+        G.cash += gain;
+        SFX.cash();
+        showToast(`💰 已全沽 ${sold} 股 ${st.name}，套現 ${fmt(gain)}！`, 'good');
+      } else if (qty > 0) {
         const cost = st.price * qty;
         if (G.cash < cost) return showToast(`現金不足 ${fmt(cost)}！`, 'warn');
         G.cash -= cost;
