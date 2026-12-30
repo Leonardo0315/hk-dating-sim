@@ -1,12 +1,11 @@
 // Vercel Serverless Function: /api/chat
-// 1. 速度優先：gemini-3.5-flash-lite (MINIMAL) 放第一位，避免觸發 Vercel 10 秒 504 超時
-// 2. 總時間預算硬上限 8.5 秒（單次最多 4.2 秒），確保永遠喺 Vercel 殺線前優雅回傳
+// 加入免費層最速穩定的 gemini-3.1-flash-lite 與 gemini-3.5-flash-lite 接力，並精準回傳錯誤原因
 
 const MODEL_CASCADE = [
+  { id: 'gemini-3.1-flash-lite', thinkingLevel: 'MINIMAL' },
   { id: 'gemini-3.5-flash-lite', thinkingLevel: 'MINIMAL' },
   { id: 'gemini-helium', thinkingLevel: 'MINIMAL' },
-  { id: 'gemini-3.8-flash', thinkingLevel: 'LOW' },
-  { id: 'gemini-3.6-flash', thinkingLevel: 'LOW' }
+  { id: 'gemini-3.8-flash', thinkingLevel: 'LOW' }
 ];
 
 export default async function handler(req, res) {
@@ -17,7 +16,7 @@ export default async function handler(req, res) {
   const rawKeys = process.env.GEMINI_API_KEY || '';
   const apiKeys = rawKeys.split(',').map(k => k.trim()).filter(Boolean);
   if (!apiKeys.length) {
-    return res.status(500).json({ error: 'Server missing GEMINI_API_KEY' });
+    return res.status(500).json({ error: 'Server missing GEMINI_API_KEY', detail: '請到 Vercel Environment Variables 設定 GEMINI_API_KEY' });
   }
 
   try {
@@ -27,24 +26,25 @@ export default async function handler(req, res) {
     }
 
     const reqStart = Date.now();
-    const OVERALL_BUDGET_MS = 8500;
+    const OVERALL_BUDGET_MS = 9200;
     const startKeyIdx = Math.floor(Math.random() * apiKeys.length);
     let lastStatus = 503;
     let lastDetail = '';
 
     for (let mIdx = 0; mIdx < MODEL_CASCADE.length; mIdx++) {
       const remaining = OVERALL_BUDGET_MS - (Date.now() - reqStart);
-      if (remaining < 1200) break;
+      if (remaining < 1500) break;
 
       const { id: upstreamModel, thinkingLevel } = MODEL_CASCADE[mIdx];
 
       for (let kOffset = 0; kOffset < apiKeys.length; kOffset++) {
         const innerRemaining = OVERALL_BUDGET_MS - (Date.now() - reqStart);
-        if (innerRemaining < 1200) break;
+        if (innerRemaining < 1500) break;
 
         const apiKey = apiKeys[(startKeyIdx + kOffset) % apiKeys.length];
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), Math.min(4200, innerRemaining));
+        const perTryMs = mIdx === 0 ? 5500 : 3500;
+        const timeoutId = setTimeout(() => controller.abort(), Math.min(perTryMs, innerRemaining));
 
         try {
           const response = await fetch(
@@ -76,7 +76,7 @@ export default async function handler(req, res) {
               parsed = JSON.parse(cleaned);
             } catch (_) {
               const match = cleaned.match(/\{[\s\S]*\}/);
-              parsed = match ? JSON.parse(match[0]) : { reply: cleaned.slice(0, 140), delta: 3, forceGhost: false };
+              parsed = match ? JSON.parse(match[0]) : { reply: cleaned.slice(0, 140), delta: 4, forceGhost: false };
             }
 
             return res.status(200).json({
@@ -88,7 +88,8 @@ export default async function handler(req, res) {
           }
 
           lastStatus = response.status;
-          lastDetail = `[${upstreamModel}] ${await response.text()}`;
+          const errText = await response.text();
+          lastDetail = `[${upstreamModel}] HTTP ${response.status}: ${errText}`;
         } catch (err) {
           lastStatus = 504;
           lastDetail = `[${upstreamModel}] ${err.message || 'Timeout'}`;
@@ -99,8 +100,8 @@ export default async function handler(req, res) {
     }
 
     return res.status(lastStatus).json({
-      error: 'All Gemini models busy',
-      detail: lastDetail.slice(0, 300)
+      error: `AI 請求失敗 (HTTP ${lastStatus})`,
+      detail: lastDetail.slice(0, 320)
     });
   } catch (err) {
     return res.status(500).json({ error: 'Internal Server Error', detail: err.message });
