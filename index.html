@@ -107,7 +107,7 @@
         海王經濟學：香港 Dating Sim
       </h1>
       <p class="text-xs sm:text-sm text-zinc-400">
-        好感度達 <span class="text-pink-400 font-bold">60</span> 即可邀約開房｜7 級香港職場｜15 區買樓收租｜領養貓狗｜4 位 SSR 專屬劇情｜刷卡與魚塘零體力消耗
+        好感度達 <span class="text-pink-400 font-bold">50</span> 即可邀約開房｜7 級香港職場｜15 區買樓收租｜領養貓狗｜4 位 SSR 專屬劇情｜刷卡與魚塘零體力消耗
       </p>
     </div>
 
@@ -165,7 +165,7 @@
 
   <!-- 主遊戲畫面 -->
   <div id="game-screen" class="hidden max-w-6xl mx-auto px-3 sm:px-4 pt-3 space-y-3">
-    <!-- 精簡頂部欄（手機唔遮畫面） -->
+    <!-- 精簡頂部欄 -->
     <div class="glass-card neon-card-pink rounded-2xl p-3 space-y-2.5">
       <div class="flex items-center justify-between gap-2 flex-wrap">
         <div class="min-w-0">
@@ -280,123 +280,123 @@
             <!-- 好感度進度條 -->
             <div class="space-y-1">
               <div class="flex items-center justify-between text-xs font-bold">
-                <span class="text-zinc-300">💘 好感度（達 <span class="text-pink-400">60</span> 可邀約開房）</span>
+                <span class="text-zinc-300">💘 好感度（傾夠 2 句兼達 <span class="text-pink-400">50</span> 可邀約開房）</span>
                 <span id="chat-aff-text" class="text-pink-400 font-black">0 / 100</span>
               </div>
               <div class="h-2.5 rounded-full bg-black/60 overflow-hidden border border-white/10">
                 <div id="chat-aff-bar" class="h-full bg-gradient-to-r from-pink-500 via-fuchsia-400 to-cyan-400 transition-all duration-300" style="width: 0%"></div>
               </div>
               <div id="chat-hint" class="text-[11px] text-cyan-300/90"></div>
+              <div id="chat-invite-banner" class="hidden mt-1.5 p-2.5 rounded-2xl bg-pink-500/20 border border-pink-400/60 flex items-center justify-between gap-2">
+                <span id="chat-invite-text" class="text-xs font-bold text-pink-200"></span>
+                <button id="chat-invite-btn" type="button" onclick="openSpecificInviteModal()" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 text-white font-black text-xs shrink-0 shadow">🔥 直接應約</button>
+              </div>
             </div>
 
-            <!-- 訊息區 -->
-            <div id="chat-messages" class="h-[300px] sm:h-[340px] overflow-y-auto space-y-2.5 pr-1 chat-scroll"></div>
+            <!-- 對話氣泡區 -->
+            <div id="chat-messages" class="h-72 sm:h-80 overflow-y-auto space-y-2.5 pr-1 chat-scroll"></div>
 
-            <!-- 快捷建議回覆（自由打字後會自動收起） -->
+            <!-- 快捷破冰回覆（自由打字後自動收起） -->
             <div id="chat-quick-wrap" class="space-y-1.5">
-              <div class="text-[11px] text-zinc-400 font-bold">💡 懶得打字？快捷破冰回覆：</div>
+              <div class="text-[11px] font-bold text-zinc-400">⚡ 懶得打字？揀一句破冰回覆：</div>
               <div id="chat-quick-list" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
             </div>
 
             <!-- 自由輸入列 -->
-            <form onsubmit="sendFreeChatMessage(event)" class="flex gap-2">
-              <input id="chat-input" type="text" placeholder="自由輸入廣東話 / Chinglish 傾計（FWB 可大膽調情）..."
-                class="flex-1 px-3.5 py-2.5 rounded-2xl bg-black/60 border border-white/15 text-sm text-white focus:outline-none focus:border-cyan-400" />
-              <button id="chat-send-btn" type="submit" class="px-4 py-2.5 rounded-2xl btn-primary font-black text-xs text-white shrink-0">發送</button>
+            <form onsubmit="sendFreeChatMessage(event)" class="flex gap-2 pt-1">
+              <input id="chat-input" type="text" maxlength="160" placeholder="自由打字傾計（廣東話 / Chinglish 都得）…"
+                class="flex-1 px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/15 text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-400" />
+              <button type="submit" class="px-4 py-2.5 rounded-xl btn-primary text-white font-black text-xs shrink-0">發送</button>
             </form>
           </div>
         </div>
 
-        <!-- TAB 2: 魚塘 -->
+        <!-- TAB 2: 魚塘管理 -->
         <div id="tab-pond" class="hidden space-y-3">
           <div class="glass-card neon-card-pink rounded-3xl p-4 space-y-3">
-            <div class="flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
               <div>
-                <h2 class="text-base font-black text-pink-300">🐟 我的海王魚塘（零體力維護！）</h2>
-                <p class="text-xs text-zinc-400">入塘對象可隨時免費傾計、上屋企玩貓狗、去長洲/東京旅行、見朋友、推進 SSR 劇情或搞 3P 派對！</p>
+                <h2 class="text-base font-black text-pink-300">🐟 我的海王魚塘（零體力免費調情）</h2>
+                <p class="text-xs text-zinc-400">魚塘對象已解鎖隱藏情趣偏好、旅行、見朋友、免費玩主子與 SSR 專屬劇情！</p>
               </div>
-              <button onclick="openThreePModal()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-rose-500 via-pink-500 to-purple-500 text-white font-black text-xs shadow-lg">
-                🔥 發起 3P 派對
-              </button>
+              <button onclick="openThreePModal()" class="px-3.5 py-2 rounded-xl btn-primary text-white font-black text-xs shadow">🔥 發起 3P 派對</button>
             </div>
             <div id="pond-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
           </div>
         </div>
 
-        <!-- TAB 3: 置業、養寵與行頭 -->
+        <!-- TAB 3: 置業收租、養寵與行頭 -->
         <div id="tab-assets" class="hidden space-y-3">
           <!-- 領養貓狗 -->
           <div class="glass-card neon-card-amber rounded-3xl p-4 space-y-3">
-            <div class="flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center justify-between gap-2">
               <div>
-                <h2 class="text-base font-black text-amber-300">🐾 領養貓狗外掛（Dating App 神器）</h2>
-                <p class="text-xs text-zinc-400">每月糧草 $2,000｜即加魅力＋配對率、動物控開場 +12 好感，魚塘解鎖 $0「上屋企玩主子」！</p>
+                <h2 class="text-base font-black text-amber-300">🐾 Dating App 外掛：領養貓狗</h2>
+                <p class="text-xs text-zinc-400">每月糧草 $2,000｜配對率 +10%、動物控開場 +12、魚塘解鎖免費上屋企玩主子！</p>
               </div>
-              <span id="pet-status-text" class="text-xs font-black text-amber-300"></span>
+              <span id="pet-status-text" class="text-xs font-black text-amber-200"></span>
             </div>
             <div id="shop-pet-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
           </div>
 
-          <!-- 15 區買樓收租 -->
+          <!-- 15 區香港住屋與買樓收租 -->
           <div class="glass-card neon-card-emerald rounded-3xl p-4 space-y-3">
-            <div class="flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
               <div>
                 <h2 class="text-base font-black text-emerald-300">🏠 香港分區住屋與買樓收租（共 15 區）</h2>
                 <p class="text-xs text-zinc-400">可同時買斷多間物業！非自住嘅已買單位會自動放租，每月穩袋被動租金收入。</p>
               </div>
-              <div id="shop-rental-summary" class="text-xs font-black text-emerald-300"></div>
+              <span id="shop-rental-summary" class="text-xs font-black text-cyan-300"></span>
             </div>
-            <div id="shop-housing-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[480px] overflow-y-auto pr-1 chat-scroll"></div>
+            <div id="shop-housing-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
           </div>
 
-          <!-- 操肌、IG 人設、名車名錶與會所 -->
+          <!-- 增值與奢侈行頭 -->
           <div class="glass-card neon-card-cyan rounded-3xl p-4 space-y-3">
-            <h2 class="text-base font-black text-cyan-300">💎 自我增值、IG 人設與奢侈行頭</h2>
-            <div id="shop-lifestyle-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            <h2 class="text-base font-black text-cyan-300">🏎️ 自我增值與中環行頭</h2>
+            <div id="shop-lifestyle-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
           </div>
         </div>
 
-        <!-- TAB 4: 7 級職場、6 隻股票與財仔借貸 -->
+        <!-- TAB 4: 7 級職場、6 隻股票與財仔 -->
         <div id="tab-career" class="hidden space-y-3">
+          <!-- 7 級職場晉升 -->
           <div class="glass-card neon-card-pink rounded-3xl p-4 space-y-3">
-            <div class="flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
               <div>
                 <h2 class="text-base font-black text-pink-300">💼 香港 7 級職場晉升階梯</h2>
                 <p id="career-info" class="text-xs text-zinc-300 mt-0.5"></p>
               </div>
-              <span id="career-tenure" class="text-xs px-2.5 py-1 rounded-full bg-white/10 font-bold text-cyan-300"></span>
+              <span id="career-tenure" class="text-xs font-bold text-cyan-300"></span>
             </div>
             <div id="career-ladder" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <button onclick="workOvertime()" class="py-2.5 px-3 rounded-xl btn-soft text-xs font-black text-cyan-300">💻 加班搏表現（-15體力/-6 SAN｜+聲譽+外快）</button>
-              <button onclick="attemptPromotion()" class="py-2.5 px-3 rounded-xl btn-primary text-xs font-black text-white">🚀 申請升職考核（-30體力）</button>
-              <button onclick="restRecovery()" class="py-2.5 px-3 rounded-xl btn-soft text-xs font-black text-emerald-300">🧖 Spa 叉電回 SAN（-$1,500｜+18 SAN）</button>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+              <button onclick="workOvertime()" class="py-2.5 rounded-xl btn-soft text-xs font-black text-cyan-300">💻 加班搏殺（-15 體力｜加聲譽社交＋外快）</button>
+              <button onclick="restRecovery()" class="py-2.5 rounded-xl btn-soft text-xs font-black text-emerald-300">🧖 高級 Spa 叉電（-$1,500｜SAN +18、體力 +10）</button>
+              <button onclick="attemptPromotion()" class="py-2.5 rounded-xl btn-primary text-xs font-black text-white">🚀 申請升職考核（-30 體力）</button>
             </div>
           </div>
 
           <!-- 6 隻股票市場 -->
           <div class="glass-card neon-card-cyan rounded-3xl p-4 space-y-3">
-            <div class="flex items-center justify-between flex-wrap gap-2">
-              <div>
-                <h2 class="text-base font-black text-cyan-300">📈 港美股與避險資產（6 大板塊）</h2>
-                <p class="text-xs text-zinc-400">每週跳價更新，支持買 1 股／買 10 股／沽 10 股／全沽。</p>
-              </div>
-              <div id="stock-total-value" class="text-xs font-black text-emerald-300"></div>
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-base font-black text-cyan-300">📈 香港／環球股市（6 大板塊）</h2>
+              <span id="stock-total-value" class="text-xs font-black text-emerald-300"></span>
             </div>
-            <div id="stock-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            <div id="stock-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
           </div>
 
-          <!-- 財仔應急借貸 -->
-          <div class="glass-card rounded-3xl p-4 space-y-2.5 border border-rose-500/35">
-            <div class="flex items-center justify-between flex-wrap gap-2">
+          <!-- 旺角財仔應急借貸 -->
+          <div class="glass-card neon-card-amber rounded-3xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
               <div>
-                <h2 class="text-sm font-black text-rose-300">🏦 旺角財仔應急借貸（週息 6%）</h2>
-                <p id="loan-status" class="text-xs text-zinc-400"></p>
+                <h2 class="text-base font-black text-amber-300">🏦 旺角財仔應急週轉（每週 6% 息）</h2>
+                <p id="loan-status" class="text-xs text-zinc-300 mt-0.5"></p>
               </div>
-              <div class="flex gap-2">
-                <button onclick="takeLoan(30000)" class="px-3 py-1.5 rounded-xl bg-rose-500/25 border border-rose-400/50 text-rose-200 font-black text-xs">借 $30,000</button>
-                <button onclick="takeLoan(100000)" class="px-3 py-1.5 rounded-xl bg-rose-500/25 border border-rose-400/50 text-rose-200 font-black text-xs">借 $100,000</button>
-                <button onclick="repayLoan()" class="px-3 py-1.5 rounded-xl bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 font-black text-xs">還清／還 $30k</button>
+              <div class="flex gap-1.5 text-xs font-black">
+                <button onclick="takeLoan(30000)" class="px-3 py-2 rounded-xl bg-amber-500/25 text-amber-200">借 $30,000</button>
+                <button onclick="takeLoan(100000)" class="px-3 py-2 rounded-xl bg-amber-500/35 text-amber-100">借 $100,000</button>
+                <button onclick="repayLoan()" class="px-3 py-2 rounded-xl bg-emerald-500/25 text-emerald-200">還 $30,000</button>
               </div>
             </div>
           </div>
@@ -529,150 +529,345 @@
     // ==================== 奢侈行頭 ====================
     const CARS = [
       { tier: 1, name: '二手日系房車', price: 120000, charm: 6 },
-      { tier: 2, name: '中環型格電車', price: 280000, charm: 12 },
-      { tier: 3, name: '限量開篷超跑', price: 680000, charm: 22 }
+      { tier: 2, name: '德國開篷跑車', price: 380000, charm: 12 },
+      { tier: 3, name: '中環頂級超跑', price: 980000, charm: 20 }
     ];
 
-    // ==================== 頭像生成（嚴格鎖死零鬍鬚、女生只抽長髮、100%有頭髮） ====================
+    // ==================== 對象庫（48 個香港姓氏 + 純破冰開場白） ====================
+    const HK_SURNAMES = [
+      'Chan', 'Cheung', 'Wong', 'Lam', 'Ng', 'Lau', 'Ho', 'Leung',
+      'Kwok', 'Tse', 'Lee', 'Cheng', 'Yeung', 'Tang', 'Yip', 'Chow',
+      'Tsang', 'Ma', 'Chu', 'Wu', 'Tam', 'Lo', 'Hui', 'Fong',
+      'Poon', 'Siu', 'Chung', 'Law', 'Wan', 'Lai', 'Au', 'Choi',
+      'Ip', 'Pang', 'Luk', 'Yu', 'Mak', 'Chiu', 'Ko', 'So',
+      'Yuen', 'Mok', 'Sin', 'Tong', 'Man', 'Fok', 'Koo', 'Tsui'
+    ];
+
+    const FEMALE_NAMES = [
+      'Ceci', 'Tiffany', 'Chloe', 'Mandy', 'Kiki', 'Hazel', 'Natalie', 'Stephanie',
+      'Joanne', 'Queenie', 'Vivian', 'Ashley', 'Wing', 'Yoyo', 'Sharon', 'Hebe',
+      'Suki', 'Winnie', 'Eunice', 'Phoebe', 'Gigi', 'Cherry', 'Katrina', 'Nicole'
+    ];
+
+    const MALE_NAMES = [
+      'Marcus', 'Anson', 'Jason', 'Kelvin', 'Gordon', 'Adrian', 'Kenneth', 'Derek',
+      'Terence', 'Justin', 'Hayden', 'Brian', 'Owen', 'Jeffrey', 'Ivan', 'Vincent',
+      'Raymond', 'Jasper', 'Cyrus', 'Nathan', 'Hinson', 'Alvin', 'Stanley', 'Oscar'
+    ];
+
+    const JOBS_BY_AGE_GENDER = {
+      young: {
+        female: ['大學生', '兼職 Model', '精品咖啡師', 'IG 網紅新人', '空中服務員實習', '自由攝影師', '公關實習生'],
+        male: ['大學生', '健身助教', '精品咖啡師', '初級程式員', '自由攝影師', '地產新人', '潮牌店員']
+      },
+      mid: {
+        female: ['空姐', '中環公關', '瑜伽導師', '投行分析師', '醫美顧問', '品牌經理', '執業律師', '室內設計師'],
+        male: ['空少', '投行分析師', '健身教練', 'AI 工程師', '執業律師', '地產經理', '中環公關', '民航副機師']
+      },
+      mature: {
+        female: ['廣告創意總監', '私募基金董事', '品牌創辦人', '診所合夥人', '註冊建築師', '珠寶買手總監', '執業大狀'],
+        male: ['私募基金董事', '建築事務所合夥人', '執業大狀', '私院專科醫生', '企業高層', '米芝蓮主廚', '豪宅部聯席董事']
+      }
+    };
+
+    const SPEECH_STYLES = [
+      { id: 'abc', label: '🥂 中環 Chinglish' },
+      { id: 'cold', label: '🧊 高冷惜字如金' },
+      { id: 'spicy', label: '🔥 派對大膽直球' },
+      { id: 'sweet', label: '🎀 甜美貼地撒嬌' },
+      { id: 'artsy', label: '🎞️ 西九文青慢熱' },
+      { id: 'direct', label: '⚡ 爽快唔兜圈' }
+    ];
+
+    const RANDOM_BIOS = [
+      '放工唔想再講公事，只想搵個啱傾嘅人放鬆下 🍸',
+      '100% 誠意，謝絕查家宅同無聊「食咗飯未」✨',
+      '如果我覆得慢，唔係玩失蹤，係真係開緊會或者操緊肌。',
+      '香港好細，唔好呃我，我好多朋友做中環同老蘭 👀',
+      '尋找可以一齊探索香港隱世小店、又可以即興飛日本嘅人 ✈️',
+      '唔係外貌協會，但至少要識打扮同有幽默感 😌',
+      '週末多數唔喺海邊就喺樓上吧，睇下有冇緣撞到你。',
+      '慢熱但熟咗會好多嘢講，唔好一嚟就問奇怪問題。',
+      '最近有啲悶，如果你夠有趣，隨時歡迎傾計 🥂',
+      '生活已經夠攰，想搵個相處舒服、唔使估估下嘅人。'
+    ];
+
+    // 純破冰隨機開場白（第 0 句絕唔急住約人見面，等傾計中段先約）
+    function generateDynamicOpener(speechId, playerName) {
+      const p = playerName || '你';
+      const pools = {
+        abc: [
+          `Hey ${p}, ur profile is lowkey a vibe 😌 平時放工多數點 relax?`,
+          `Omg hi ${p}! Finally someone decent on this app haha. 今個禮拜返工忙唔忙呀？`,
+          `Hey ${p}～感覺你幾有品味喎，平時 weekend 會去 staycation 定行山多？`,
+          `Hi ${p}, not gonna lie 你張相幾搶眼。你平時係 coffee person 定 wine person?`
+        ],
+        cold: [
+          `Hi ${p}。你個 Profile 幾順眼。`,
+          `${p}，講句特別啲嘅，唔好問我食咗飯未。`,
+          `少見唔似公式化嘅人。你平時放假點消遣？`,
+          `睇你幾穩重，希望你真人同張相一樣唔係悶蛋。`
+        ],
+        spicy: [
+          `嘩 ${p} 你個樣幾犯規喎 🔥 平時喺呢個 App 係咪好搶手？`,
+          `Hey ${p} 😏 睇你個樣似識玩之人，你平時夜晚係乖乖仔定派對動物？`,
+          `Hi ${p}！終於刷到個睇得下嘅，講下你最近做過最瘋狂嘅事？`,
+          `喂 ${p}，我呢排好悶呀，你講啲有趣嘢娛樂下我先？`
+        ],
+        sweet: [
+          `Hiii ${p}～你張相笑得好溫柔呀 ☺️ 平時放假鍾意做咩多？`,
+          `哈囉 ${p}！啱啱 Match 到你即刻心情好咗，你今日返工辛唔辛苦呀？`,
+          `Hi ${p}～睇落你好似幾好傾喎，你平時鍾意去邊區搵好西食㗎？✨`,
+          `Hello ${p}！難得喺 App 遇到個感覺咁舒服嘅人，多多指教呀～`
+        ],
+        artsy: [
+          `Hi ${p}，你張相嘅氛圍幾特別，平時會唔會行開西九或者上環？`,
+          `${p} 你好呀，最近香港啲天氣好適合聽歌發下呆，你平時鍾意聽邊類歌？`,
+          `難得見到個唔浮誇嘅 Profile。最近有冇睇過邊套令你印象好深嘅戲？`,
+          `Hi ${p}，你平時放假鍾意留喺屋企定係四圍去發掘隱世小店？`
+        ],
+        direct: [
+          `Hi ${p}，你條件幾啱我心水，先傾兩句睇下我哋夾唔夾？`,
+          `Hey ${p}，唔講廢話，你平時生活圈多數喺港島定九龍？`,
+          `Hi ${p}！睇你個樣似醒目人，你上呢個 App 想搵認真發展定輕鬆相處？`,
+          `Hello ${p}，我鍾意爽快啲嘅相處模式，你平時放假最鍾意做咩？`
+        ]
+      };
+      const list = pools[speechId] || pools.sweet;
+      return list[Math.floor(Math.random() * list.length)];
+    }
+
+    // 精準識別對方邀約項目：約咖啡只可飲咖啡、約飲酒只可飲酒、約食飯只可食飯（好感上限鎖定 +8 至 +10）
+    const INVITE_CONFIG = {
+      coffee: {
+        type: 'coffee',
+        icon: '☕',
+        label: '飲咖啡',
+        venue: '上環／中環精品手沖咖啡店',
+        cost: 280,
+        stamina: 6,
+        affGain: 8,
+        scoreGain: 320,
+        postMsg: '啱啱同你飲完杯咖啡超舒服呀 ☕ 估唔到你真人仲好傾過喺 App！'
+      },
+      wine: {
+        type: 'wine',
+        icon: '🍷',
+        label: '飲杯酒',
+        venue: '中環樓上微醺 Wine Bar',
+        cost: 980,
+        stamina: 8,
+        affGain: 10,
+        scoreGain: 450,
+        postMsg: '今晚同你飲完呢杯微醺得好開心 🍷 氣氛正到有啲唔想咁早返屋企…'
+      },
+      dinner: {
+        type: 'dinner',
+        icon: '🍽️',
+        label: '食飯',
+        venue: '人氣日式居酒屋／特色餐廳',
+        cost: 1400,
+        stamina: 8,
+        affGain: 9,
+        scoreGain: 420,
+        postMsg: '今晚餐飯超好食呀 🍽️ 多謝你陪我食飯，感覺我哋又近咗一步～'
+      }
+    };
+
+    function detectInviteType(text) {
+      if (!text) return null;
+      const hasInviteIntent = /(約|出嚟|一齊|不如|搵晚|搵日|今個禮拜|今晚|聽晚|週末|grab|go for|get some)/i.test(text);
+      if (!hasInviteIntent) return null;
+      if (/(咖啡|coffee|cafe|手沖|飲啡)/i.test(text)) return 'coffee';
+      if (/(飲杯|飲返杯|飲酒|紅酒|白酒|wine|drink|cocktail|bar|酒吧|微醺|老蘭)/i.test(text)) return 'wine';
+      if (/(食飯|晚飯|dinner|omakase|食好西|居酒屋|餐廳)/i.test(text)) return 'dinner';
+      return null;
+    }
+
+    function getUserMsgCount() {
+      if (!G?.chat?.messages) return 0;
+      return G.chat.messages.filter(m => m.role === 'user').length;
+    }
+
+    // ==================== 性格原型、隱藏情趣偏好、SSR 角色與頭像引擎 ====================
+    const ARCHETYPES = [
+      { id: 'elite', fLabel: '中環名媛', mLabel: '中環富二代', like: ['Omakase', '品酒', 'staycation', '名錶'], hate: ['AA制', '大排檔'] },
+      { id: 'cold', fLabel: '高冷挑剔港女型', mLabel: '高冷挑剔男神型', like: ['爵士樂', '私房菜', '獨立電影', '行山'], hate: ['AA制', '講廢話'] },
+      { id: 'playful', fLabel: '派對玩家型', mLabel: '蘭桂坊玩家型', like: ['飲酒', 'Clubbing', '旅行', '健身'], hate: ['悶蛋', '說教'] },
+      { id: 'artsy', fLabel: '西九文青系', mLabel: '文青攝影系', like: ['睇展覽', '手沖咖啡', '菲林', '貓狗'], hate: ['炫富', '俗氣'] },
+      { id: 'warm', fLabel: '甜美貼地女友感', mLabel: '溫柔暖男系', like: ['美食', '小動物', '海濱散步', 'Netflix'], hate: ['冷暴力', '吹水'] }
+    ];
+
+    const KINK_VIBES = [
+      { id: 'vanilla', label: '🕯️ 溫柔純愛派', flirtBonus: 2, fwbFlirtBonus: 5 },
+      { id: 'contrast', label: '🎭 外冷內熱反差控', flirtBonus: 6, fwbFlirtBonus: 8 },
+      { id: 'sub', label: '⛓️ 鍾意被主導（輕抖M）', flirtBonus: 7, fwbFlirtBonus: 9 },
+      { id: 'bold', label: '🔥 大膽主動開放派', flirtBonus: 8, fwbFlirtBonus: 10 }
+    ];
+
+    const SSR_ROSTER = [
+      {
+        ssrId: 'boss',
+        fName: 'Victoria',
+        mName: 'Victor',
+        age: 31,
+        job: '投行 Executive Director',
+        archetype: 'cold',
+        speech: 'abc',
+        kink: 'sub',
+        intro: '竟然喺 App 刷到同棟 IFC 嘅高層，平時冷酷霸氣，私下極有反差感。',
+        acts: [
+          {
+            title: '第 1 幕：IFC 深夜加班的秘密',
+            desc: '晚上 11 點佢突然約你喺中環後巷飲酒，話呢排個百億 Deal 壓力爆煲，想搵個信得過嘅人傾下。',
+            choices: [
+              { text: '陪佢飲到凌晨兼細心幫佢拆解煩惱（+$0｜好感+16）', cash: 0, aff: 16, rep: 4, score: 900 },
+              { text: '直接包起頂樓私人酒吧哄佢開心（-$6,000｜好感+24）', cash: -6000, aff: 24, rep: 6, score: 1400 }
+            ]
+          },
+          {
+            title: '第 2 幕：茶水間地下情危機',
+            desc: '有人喺公司匿名區爆你哋兩個喺酒店大堂出現，HR 正準備約談！',
+            choices: [
+              { text: '冷靜用公關手腕幫佢擋晒風頭（聲譽+6｜好感+18）', cash: 0, aff: 18, rep: 6, score: 1200 },
+              { text: '霸氣承認兼送佢限量名牌手袋壓驚（-$12,000｜好感+26）', cash: -12000, aff: 26, rep: 4, score: 1800 }
+            ]
+          },
+          {
+            title: '第 3 幕：山頂露台的真心告白',
+            desc: '佢正式帶你上山頂私邸睇維港夜景，問你願唔願意唔再淨係做秘密情人？',
+            choices: [
+              { text: '承諾同佢並肩征服中環（好感+25｜評分+2500）', cash: 0, aff: 25, rep: 8, score: 2500 },
+              { text: '為佢籌備一場維港遊艇驚喜派對（-$15,000｜好感+35）', cash: -15000, aff: 35, rep: 10, score: 3200 }
+            ]
+          }
+        ]
+      },
+      {
+        ssrId: 'kol',
+        fName: 'Yumi',
+        mName: 'Yuki',
+        age: 23,
+        job: '十萬粉人氣 KOL',
+        archetype: 'playful',
+        speech: 'spicy',
+        kink: 'bold',
+        intro: 'IG 坐擁十萬粉嘅流量焦點，身邊唔缺追求者，極度考驗你嘅推拉手腕。',
+        acts: [
+          {
+            title: '第 1 幕：K11 網紅打卡夜',
+            desc: '佢搵你幫佢影一輯高級夜景相，順便試探你係咪又係普通舔狗。',
+            choices: [
+              { text: '幫佢影到似雜誌封面再毒舌串返佢兩句（好感+18）', cash: 0, aff: 18, rep: 3, score: 950 },
+              { text: '直接請佢去天台酒吧開香檳慶祝（-$4,500｜好感+24）', cash: -4500, aff: 24, rep: 4, score: 1350 }
+            ]
+          },
+          {
+            title: '第 2 幕：Threads 炎上公關戰',
+            desc: '對家 KOL 喺 Threads 抹黑佢係拜金海王，佢第一次喺你面前卸下防備喊出嚟。',
+            choices: [
+              { text: '通宵陪佢寫神級回應兼一齊反擊贏晒輿論（好感+22）', cash: 0, aff: 22, rep: 8, score: 1600 },
+              { text: '直接動用人脈同資金幫佢買熱搜平息風波（-$10,000｜好感+28）', cash: -10000, aff: 28, rep: 6, score: 2000 }
+            ]
+          },
+          {
+            title: '第 3 幕：鏡頭以外的真實',
+            desc: '佢話想暫停營業一星期，淨係同你兩個人去無人認識嘅地方過二人世界。',
+            choices: [
+              { text: '帶佢遠離繁囂去離島睇星（-$3,000｜好感+26）', cash: -3000, aff: 26, rep: 5, score: 2400 },
+              { text: '同佢一齊拍第一條官宣情侶 Vlog（好感+32｜評分+3000）', cash: 0, aff: 32, rep: 10, score: 3000 }
+            ]
+          }
+        ]
+      },
+      {
+        ssrId: 'heir',
+        fName: 'Claire (隱形富千金)',
+        mName: 'Julian (隱形富二代)',
+        age: 28,
+        job: '表面著 Uniqlo 嘅普通文員',
+        archetype: 'warm',
+        speech: 'sweet',
+        kink: 'contrast',
+        intro: 'Profile 寫自己住公屋月薪萬五，其實背後家族坐擁半個香港商場。',
+        acts: [
+          {
+            title: '第 1 幕：深水埗譚仔考驗',
+            desc: '佢特登約你食最貼地嘅譚仔米線，靜靜觀察你會唔會嫌三嫌四。',
+            choices: [
+              { text: '笑住陪佢食大辣米線仲大方請埋單（-$200｜好感+20）', cash: -200, aff: 20, rep: 5, score: 1000 },
+              { text: '食完仲陪佢行去海傍吹風傾通宵（好感+24）', cash: 0, aff: 24, rep: 6, score: 1300 }
+            ]
+          },
+          {
+            title: '第 2 幕：突如其來的法拉利',
+            desc: '落大雨嗰晚，佢竟然揸住限量版超跑接你放工，坦白自己係百億家族繼承人！',
+            choices: [
+              { text: '淡定笑話「無論有冇錢我都係鍾意你個人」（好感+26）', cash: 0, aff: 26, rep: 8, score: 1800 },
+              { text: '乘機笑佢「咁下次譚仔要加多個土匪雞翼喎」（好感+24｜現金+$50,000投資貼士）', cash: 50000, aff: 24, rep: 4, score: 1600 }
+            ]
+          },
+          {
+            title: '第 3 幕：家族晚宴的邀請',
+            desc: '佢正式邀請你出席淺水灣家族晚宴，仲直接送你一份創業／置業基金。',
+            choices: [
+              { text: '大大方方以另一半身份陪佢出席（+$120,000｜好感+30）', cash: 120000, aff: 30, rep: 10, score: 3200 },
+              { text: '婉拒金錢淨係要佢一世陪住自己（好感+40｜評分+3800）', cash: 0, aff: 40, rep: 12, score: 3800 }
+            ]
+          }
+        ]
+      },
+      {
+        ssrId: 'ex',
+        fName: '前度 Rachel',
+        mName: '前度 Ryan',
+        age: 27,
+        job: '剛回流嘅建築設計師',
+        archetype: 'artsy',
+        speech: 'artsy',
+        kink: 'vanilla',
+        intro: '分手兩年嘅前度突然喺 Dating App 出現，仲對你講「原來你而家變得咁叻」。',
+        acts: [
+          {
+            title: '第 1 幕：舊地重遊上環咖啡店',
+            desc: '佢約你返去以前拍拖成日去嗰間隱世 Cafe，空氣中充滿回憶同試探。',
+            choices: [
+              { text: '輕鬆笑談當年點解分手，展現成熟魅力（好感+18）', cash: 0, aff: 18, rep: 4, score: 950 },
+              { text: '點返佢以前最愛嗰款手沖咖啡令佢心動（-$500｜好感+24）', cash: -500, aff: 24, rep: 5, score: 1300 }
+            ]
+          },
+          {
+            title: '第 2 幕：暴雨夜的坦白',
+            desc: '行完西九海濱突然落傾盆大雨，佢淋住雨問你呢兩年有冇掛住過佢。',
+            choices: [
+              { text: '除低外套幫佢遮雨，承認心底仲有佢位置（好感+25）', cash: 0, aff: 25, rep: 4, score: 1700 },
+              { text: '直接吻落去，唔再用言語解釋（好感+28｜評分+2000）', cash: 0, aff: 28, rep: 2, score: 2000 }
+            ]
+          },
+          {
+            title: '第 3 幕：重新開始定徹底釋懷',
+            desc: '佢拎出以前你送畀佢嘅鎖匙扣，問仲有冇機會由頭嚟過。',
+            choices: [
+              { text: '緊緊拖實佢隻手，今次唔再放手（好感+35｜評分+3000）', cash: 0, aff: 35, rep: 8, score: 3000 },
+              { text: '買返份新禮物象徵全新開始（-$8,000｜好感+40）', cash: -8000, aff: 40, rep: 10, score: 3400 }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // 頭像生成器：鎖死女生只抽 26 款長髮、零鬍鬚、零光頭；男生抽 19 款短髮
     const FEMALE_HAIRS = Array.from({ length: 26 }, (_, i) => `long${String(i + 1).padStart(2, '0')}`).join(',');
     const MALE_HAIRS = Array.from({ length: 19 }, (_, i) => `short${String(i + 1).padStart(2, '0')}`).join(',');
-
     function getAvatarUrl(seed, gender, isCatfish = false) {
       if (isCatfish) {
-        return `https://api.dicebear.com/9.x/big-ears-neutral/svg?seed=${encodeURIComponent(seed + '_catfish')}&backgroundColor=fda4af`;
+        return `https://api.dicebear.com/9.x/big-ears-neutral/svg?seed=${encodeURIComponent(seed + '_oops')}&backgroundColor=fda4af`;
       }
       const hair = gender === 'female' ? FEMALE_HAIRS : MALE_HAIRS;
       const bg = gender === 'female' ? 'fbcfe8,e9d5ff,cffafe' : 'bfdbfe,c7d2fe,a7f3d0';
       const earrings = gender === 'female' ? '&earringsProbability=45' : '&earringsProbability=5';
       return `https://api.dicebear.com/9.x/adventurer/svg?seed=${encodeURIComponent(seed)}&hair=${hair}&hairProbability=100${earrings}&backgroundColor=${bg}`;
     }
-
-    // ==================== 對象庫（嚴格按性別、年齡分流，杜絕男空姐／19歲總監） ====================
-    const FEMALE_NAMES = ['Ceci', 'Tiffany', 'Chloe', 'Yanki', 'Mandy', 'Kiki', 'Vicky', 'Natalie', 'Suki', 'Rachel', 'Eunice', 'Jodie', 'Wing', 'Hazel', 'Iris', 'Winnie', 'Zoe', 'Gigi'];
-    const MALE_NAMES = ['Jason', 'Marcus', 'Anson', 'Kenji', 'Derek', 'Terence', 'Kelvin', 'Owen', 'Lucas', 'Nathan', 'Hugo', 'Ryan', 'Ivan', 'Vincent', 'Ethan', 'Sean', 'Toby', 'Benson'];
-
-    const JOBS_BY_AGE_GENDER = {
-      young: {
-        female: ['大學生', '兼職 Model', '精品咖啡師', 'KOL 新人', '自由攝影師', '實習公關'],
-        male: ['大學生', '兼職健身教練', '精品咖啡師', '街拍攝影師', '初級工程師', '實習分析師']
-      },
-      mid: {
-        female: ['空姐', 'PR 公關', '瑜伽導師', '投行分析師', '設計顧問', '醫美顧問', '執業律師', '買手'],
-        male: ['空少', '投行分析師', '軟件工程師', '執業律師', '建築師', '公關經理', '物理治療師', '民航機師']
-      },
-      mature: {
-        female: ['廣告創意總監', '私募基金董事', '品牌主理人', '執業大狀', '診所合夥人', '畫廊總監'],
-        male: ['廣告創意總監', '私募基金董事', '品牌主理人', '執業大狀', '建築事務所合夥人', '基金經理']
-      }
-    };
-
-    const SPEECH_STYLES = [
-      { id: 'cold', label: '🧊 高冷惜字如金', opener: (t, p) => `Hi ${p}。咁夜仲未瞓？` },
-      { id: 'abc', label: '🥂 中環 Chinglish', opener: (t, p) => `Hey ${p}, lowkey覺得你個 vibe 幾唔錯喎，放假多數去邊 chill？` },
-      { id: 'spicy', label: '😈 毒舌推拉串嘴', opener: (t, p) => `喂 ${p}，你個 Profile 寫到咁正，真人唔會係照騙掛？😏` },
-      { id: 'sweet', label: '🌸 溫柔甜系健談', opener: (t, p) => `Hi ${p}～好開心 Match 到你呀！平時放工鍾意做咩放鬆多？` },
-      { id: 'artsy', label: '🎞️ 西九離地文青', opener: (t, p) => `Hi ${p}，啱啱聽完 indie 碟見到你。你平時鍾意睇戲定行海濱多？` },
-      { id: 'direct', label: '🔥 直接爽快玩家', opener: (t, p) => `Hi ${p}，我唔鍾意喺 App 傾足半個月，啱 Feel 今個禮拜飲杯？` }
-    ];
-
-    const ARCHETYPES = [
-      { id: 'artsy', fLabel: '西九文青系', mLabel: '攝影文青男', like: ['睇獨立電影', '行西九海濱', '手沖咖啡', '吸貓'], hate: ['炫富', '催促開房'] },
-      { id: 'cold', fLabel: '高冷挑剔港女型', mLabel: '高冷挑剔男神型', like: ['品酒', '高級餐廳', '有上進心'], hate: ['AA 制', '講廢話'] },
-      { id: 'warm', fLabel: '熱情陽光系', mLabel: '陽光大男孩', like: ['行山做 Gym', '食好西', '貓狗小動物'], hate: ['冷暴力', '放飛機'] },
-      { id: 'playful', fLabel: '派對夜生活玩家', mLabel: '中環 LKF 玩家', like: ['飲酒 Chill', '直接爽快', '深夜兜風'], hate: ['說教', '查家宅'] },
-      { id: 'elite', fLabel: '頂級名媛', mLabel: '中環富二代', like: ['私房 Omakase', '藝術展', '高淨值思維'], hate: ['窮酸計較', '冇品味'] }
-    ];
-
-    const KINK_VIBES = [
-      { id: 'vanilla', label: '保守純愛', flirtBonus: -4, fwbFlirtBonus: 4 },
-      { id: 'contrast', label: '慢熱反差', flirtBonus: 2, fwbFlirtBonus: 10 },
-      { id: 'bold', label: '大膽主動', flirtBonus: 8, fwbFlirtBonus: 14 },
-      { id: 'sub', label: '抖M反差', flirtBonus: 7, fwbFlirtBonus: 15 }
-    ];
-
-    // ==================== 4 位 SSR 專屬傳奇角色（各 3 幕） ====================
-    const SSR_ROSTER = [
-      {
-        ssrId: 'boss',
-        fName: 'Victoria', mName: 'Victor', age: 31, job: '投行 Executive Director',
-        archetype: 'elite', speech: 'cold', kink: 'contrast',
-        intro: '喺 App 刷到竟然係你自己公司中環總部高層！氣場壓迫感十足。',
-        acts: [
-          { title: '第 1 幕：深夜辦公室地下情', desc: '佢凌晨 12 點叫你入房核對 Pitch Deck，順便倒咗兩杯紅酒。', choices: [
-            { text: '專業幫手搞掂份 Deck 再順勢曖昧 (+14好感, +8聲譽)', cash: 0, aff: 14, rep: 8, score: 800 },
-            { text: '直接反客為主坐埋去調情 (+18好感, -4聲譽)', cash: 0, aff: 18, rep: -4, score: 900 }
-          ]},
-          { title: '第 2 幕：中環茶水間流言', desc: '公司傳緊你哋關係唔尋常，HR 暗中查緊你。', choices: [
-            { text: '高EQ用業績封住同事把口 (+12好感, +10聲譽, +$25,000獎金)', cash: 25000, aff: 12, rep: 10, score: 1200 },
-            { text: '幫佢低調承擔責任，贏盡佢信任 (+22好感, -6聲譽)', cash: 0, aff: 22, rep: -6, score: 1400 }
-          ]},
-          { title: '第 3 幕：終極權力抉擇', desc: '佢邀請你一齊過檔去新加坡／中環新基金做拍檔兼公開關係。', choices: [
-            { text: '接受合作＋公開認愛（解鎖封盤結局資格！+$80,000）', cash: 80000, aff: 25, rep: 15, score: 2500 },
-            { text: '維持神秘地下拍檔關係（自由海王路線＋$50,000）', cash: 50000, aff: 12, rep: 5, score: 1800 }
-          ]}
-        ]
-      },
-      {
-        ssrId: 'kol',
-        fName: 'Yumi', mName: 'Yuki', age: 23, job: '十萬粉頂流 KOL',
-        archetype: 'playful', speech: 'abc', kink: 'bold',
-        intro: 'IG 坐擁 12 萬粉絲，背後其實養緊幾個備胎工具人。',
-        acts: [
-          { title: '第 1 幕：免費攝影師考驗', desc: '約你去西九影 OOTD，順便暗示想要個新季手袋。', choices: [
-            { text: '幫佢影出神級靚相但拒絕做水魚 (+16好感, +6社交)', cash: 0, aff: 16, rep: 4, score: 850 },
-            { text: '直接買個 $12,000 小眾手袋哄佢開心 (+20好感)', cash: -12000, aff: 20, rep: 2, score: 950 }
-          ]},
-          { title: '第 2 幕：發現佢部秘密手機', desc: '佢沖涼嗰陣手機瘋狂彈出三個富二代約食飯嘅訊息。', choices: [
-            { text: '冷靜用幽默攤牌，反客為主收服佢 (+20好感, +8魅力)', cash: 0, aff: 20, rep: 6, score: 1300 },
-            { text: '提議聯手拍情侶流量片一齊搵錢 (+14好感, +$35,000)', cash: 35000, aff: 14, rep: 8, score: 1400 }
-          ]},
-          { title: '第 3 幕：直播官宣時刻', desc: '佢竟然為你刪晒所有交友 App 同備胎，問你願唔願意上佢直播露面。', choices: [
-            { text: '大方上鏡撒狗糧（解鎖封盤結局資格！+$60,000）', cash: 60000, aff: 25, rep: 12, score: 2400 },
-            { text: '笑住做佢背後神秘大金主（+$30,000）', cash: 30000, aff: 15, rep: 4, score: 1700 }
-          ]}
-        ]
-      },
-      {
-        ssrId: 'rich',
-        fName: 'Jocelyn', mName: 'Julian', age: 28, job: '「普通文員」（隱形富二代）',
-        archetype: 'warm', speech: 'sweet', kink: 'sub',
-        intro: 'Profile 寫住住公屋、著 Uniqlo，但眼神總有種唔似普通打工仔嘅從容。',
-        acts: [
-          { title: '第 1 幕：譚仔米線真心測試', desc: '第一次約會竟然約你食譚仔三哥仲問你介唔介意 AA。', choices: [
-            { text: '笑住請佢食埋土匪雞翼，完全唔介意 (+20好感, +8聲譽)', cash: -180, aff: 20, rep: 8, score: 900 },
-            { text: '主動帶佢去海邊散步傾足成晚心事 (+16好感)', cash: 0, aff: 16, rep: 5, score: 800 }
-          ]},
-          { title: '第 2 幕：暴雨中嘅法拉利', desc: '落大雨嗰陣，佢突然揸住架千萬限量超跑嚟公司樓下接你！', choices: [
-            { text: '淡定上車笑佢戲演得幾足 (+22好感, +10社交)', cash: 0, aff: 22, rep: 8, score: 1500 },
-            { text: '要求佢帶你返山頂屋企食碗公仔麵 (+18好感)', cash: 0, aff: 18, rep: 6, score: 1300 }
-          ]},
-          { title: '第 3 幕：家族信託邀請', desc: '佢屋企人好欣賞你唔拜金，邀請你入家族辦公室打理投資！', choices: [
-            { text: '真心牽手承諾未來（解鎖封盤結局！+$200,000 禮金）', cash: 200000, aff: 28, rep: 18, score: 3200 },
-            { text: '收下投資項目分紅但保持獨立（+$120,000）', cash: 120000, aff: 15, rep: 10, score: 2200 }
-          ]}
-        ]
-      },
-      {
-        ssrId: 'ex',
-        fName: 'Winnie (前度)', mName: 'Marco (前度)', age: 27, job: '品牌主理人',
-        archetype: 'artsy', speech: 'spicy', kink: 'contrast',
-        intro: '竟然喺 App 刷到分手兩年嘅前度！佢留咗句：「估唔到你而家撈得幾掂喎。」',
-        acts: [
-          { title: '第 1 幕：舊地重遊威士忌吧', desc: '約返以前最常去嘅上環酒吧，氣氛曖昧又帶少少火藥味。', choices: [
-            { text: '成熟大方承認當年大家都有成長 (+18好感, +6 SAN)', cash: -900, aff: 18, rep: 6, score: 900 },
-            { text: '輕描淡寫晒自己而家嘅身家同魅力 (+12好感, +6魅力)', cash: -1200, aff: 12, rep: 2, score: 850 }
-          ]},
-          { title: '第 2 幕：暴雨夜晚嘅選擇', desc: '飲完酒出面落大雨，佢輕輕拉住你袖口問你屋企仲有冇佢隻舊杯。', choices: [
-            { text: '坦承心底仲有留個位畀佢 (+22好感)', cash: 0, aff: 22, rep: 5, score: 1400 },
-            { text: '笑住講：「今晚只講現在，唔講過去」 (+16好感)', cash: 0, aff: 16, rep: 2, score: 1100 }
-          ]},
-          { title: '第 3 幕：破鏡重圓定瀟灑退場', desc: '佢拎出以前你送嘅舊鎖匙扣，問你敢唔敢重新開始。', choices: [
-            { text: '重新開始，為佢封盤（解鎖封盤結局資格！）', cash: 0, aff: 28, rep: 15, score: 2600 },
-            { text: '保持最懂彼此嘅秘密紅顏／藍顏關係', cash: 0, aff: 14, rep: 4, score: 1600 }
-          ]}
-        ]
-      }
-    ];
 
     // ==================== Threads 網民留言模板 ====================
     const THREADS_COMMENTS = {
@@ -771,7 +966,6 @@
         const raw = localStorage.getItem(SAVE_KEY);
         if (!raw) return;
         G = JSON.parse(raw);
-        // 兼容舊存檔補齊欄位與修復頭像
         if (!Array.isArray(G.ownedHouses)) G.ownedHouses = [];
         if (!Array.isArray(G.pond)) G.pond = [];
         if (!Array.isArray(G.logs)) G.logs = [];
@@ -979,15 +1173,17 @@
     function drawCandidate() {
       const targetGender = pickTargetGender();
 
-      // 18% 機率遇見未入魚塘嘅 SSR 傳奇角色
       const availableSsr = SSR_ROSTER.filter(s => !G.pond.some(p => p.ssrId === s.ssrId) && !(G.chat?.target?.ssrId === s.ssrId));
       if (availableSsr.length > 0 && Math.random() < 0.18) {
         const tpl = pick(availableSsr);
-        const name = targetGender === 'female' ? tpl.fName : tpl.mName;
+        const rawName = targetGender === 'female' ? tpl.fName : tpl.mName;
+        const name = rawName.includes('(') ? rawName : `${rawName} ${pick(HK_SURNAMES)}`;
         const arch = ARCHETYPES.find(a => a.id === tpl.archetype) || ARCHETYPES[0];
         const speech = SPEECH_STYLES.find(s => s.id === tpl.speech) || SPEECH_STYLES[0];
         const kink = KINK_VIBES.find(k => k.id === tpl.kink) || KINK_VIBES[1];
         const seed = `ssr_${tpl.ssrId}_${targetGender}`;
+        const playerStartsFirst = Math.random() < 0.3;
+        const opener = playerStartsFirst ? '' : generateDynamicOpener(speech.id, G.playerName);
         G.candidate = {
           id: 'cand_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           ssrId: tpl.ssrId,
@@ -1010,14 +1206,16 @@
           animalLover: Math.random() < 0.45,
           avatarSeed: seed,
           avatarUrl: getAvatarUrl(seed, targetGender, false),
-          opener: speech.opener(null, G.playerName),
+          playerStartsFirst,
+          inviteType: null,
+          casualDated: false,
+          opener,
           bio: tpl.intro,
           affection: 22
         };
         return;
       }
 
-      // 一般候選人：按年齡篩選
       let minAge = 18, maxAge = 45;
       if (G.ageFilter === 'young') { minAge = 18; maxAge = 24; }
       else if (G.ageFilter === 'mid') { minAge = 25; maxAge = 32; }
@@ -1027,7 +1225,9 @@
 
       const namePool = (targetGender === 'female' ? FEMALE_NAMES : MALE_NAMES)
         .filter(n => !G.playerName.toLowerCase().includes(n.toLowerCase()));
-      const name = pick(namePool.length ? namePool : (targetGender === 'female' ? FEMALE_NAMES : MALE_NAMES));
+      const firstName = pick(namePool.length ? namePool : (targetGender === 'female' ? FEMALE_NAMES : MALE_NAMES));
+      const surname = pick(HK_SURNAMES);
+      const name = `${firstName} ${surname}`;
       const job = pick(JOBS_BY_AGE_GENDER[ageBucket][targetGender]);
 
       let archPool = ARCHETYPES;
@@ -1043,6 +1243,10 @@
       const isCatfish = !isScammer && Math.random() < 0.12;
       const animalLover = arch.like.some(x => x.includes('貓') || x.includes('動物')) || Math.random() < 0.35;
       const seed = `${name}_${age}_${Math.floor(Math.random() * 9999)}`;
+      const playerStartsFirst = !isScammer && Math.random() < 0.38;
+      const opener = isScammer
+        ? `Hi ${G.playerName}～見你幾有型，平時有冇做開加密貨幣或者美容療程呀？😉`
+        : (playerStartsFirst ? '' : generateDynamicOpener(speech.id, G.playerName));
 
       G.candidate = {
         id: 'cand_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
@@ -1064,10 +1268,11 @@
         animalLover,
         avatarSeed: seed,
         avatarUrl: getAvatarUrl(seed, targetGender, false),
-        opener: isScammer
-          ? `Hi ${G.playerName}～見你幾有型，平時有冇做開加密貨幣或者美容療程呀？😉`
-          : speech.opener(null, G.playerName),
-        bio: `興趣：${arch.like.slice(0, 2).join('、')}${animalLover ? '、超級動物控🐾' : ''}`,
+        playerStartsFirst,
+        inviteType: null,
+        casualDated: false,
+        opener,
+        bio: pick(RANDOM_BIOS),
         affection: 15
       };
     }
@@ -1082,7 +1287,6 @@
     function swipeRightMatch() {
       if (!G.candidate) return;
       const c = G.candidate;
-      // 刷卡零體力消耗！計算配對成功率
       const petBoost = G.petId ? 10 : 0;
       const igBoost = G.igFlexWeeks > 0 ? 10 : 0;
       const baseChance = G.pool === 'club' ? 42 : G.pool === 'kol' ? 52 : 68;
@@ -1105,14 +1309,16 @@
         bonusNote = `🐾 對方係超級動物控，見到你相入面隻主子好感即 +12！`;
       }
       c.affection = startAff;
+      c.inviteType = null;
+      c.casualDated = false;
 
       G.chat = {
         target: c,
         isPondChat: false,
         usedFreeText: false,
-        messages: [
-          { role: 'ai', text: c.opener }
-        ]
+        messages: c.playerStartsFirst
+          ? [{ role: 'sys', text: `✨ 配對成功！今次由你主動破冰開話題，自由打字或者揀下面破冰句都得～` }]
+          : [{ role: 'ai', text: c.opener }]
       };
       if (bonusNote) {
         G.chat.messages.push({ role: 'sys', text: bonusNote });
@@ -1124,7 +1330,6 @@
     function leaveChat() {
       if (!G.chat) return;
       if (G.chat.isPondChat) {
-        // 同步魚塘對象最新好感度
         const idx = G.pond.findIndex(p => p.id === G.chat.target.id);
         if (idx >= 0) G.pond[idx] = G.chat.target;
       } else {
@@ -1154,12 +1359,19 @@
           { text: `有冇興趣上嚟我屋企 Chill 下睇 Netflix？`, style: 'direct' }
         ];
       }
-      // 第 0 句百搭破冰回覆
+      if (t.playerStartsFirst && getUserMsgCount() === 0) {
+        return [
+          { text: `Hi ${t.name}！你個 Profile 幾有型喎，平時放工多數點過？`, style: 'warm' },
+          { text: `Hi ${t.name}～見你做${t.job}，平時返工辛唔辛苦呀？`, style: 'warm' },
+          { text: `Hey ${t.name}，你平時放假係 Coffee 派定飲酒派多？`, style: 'direct' },
+          { text: `Hi ${t.name}！最近香港有冇咩隱世好西推薦下？`, style: 'generous' }
+        ];
+      }
       return [
         { text: `Haha 多謝！你張相都幾有型喎，平時放假多數點過？`, style: 'warm' },
-        { text: `咁直接？睇你幾鍾意${t.likes[0]}，我都好啱傾喎`, style: 'interest' },
-        { text: `唔兜圈，啱 Feel 不如呢個禮拜搵晚中環飲杯？🥂`, style: 'direct' },
-        { text: `如果約會唔 AA 我請晒，你會揀食 Omakase 定隱世小店？`, style: 'generous' }
+        { text: `係呀～我都幾鍾意到處搵好西同 Chill 下，你最近去過邊度好玩？`, style: 'warm' },
+        { text: `我平時返工都幾忙，放工最鍾意搵間靜靜哋嘅地方飲返杯放鬆下`, style: 'direct' },
+        { text: `我都係呀！覺得同你幾啱傾，你平時放假多數去邊區？`, style: 'generous' }
       ];
     }
 
@@ -1206,27 +1418,43 @@
       if (!G.chat) return;
       const target = G.chat.target;
       G.chat.messages.push({ role: 'user', text });
+      const userCount = getUserMsgCount();
       isAiLoading = true;
       SFX.pop();
       renderChatUI();
 
-      // 嘗試雲端 AI（/api/chat 或自訂 Key）
       let aiRes = null;
       try {
-        aiRes = await callChatAI(target, text, G.chat.isPondChat);
+        aiRes = await callChatAI(target, text, G.chat.isPondChat, userCount);
       } catch (err) {
         console.warn('AI fallback:', err.message);
       }
 
       if (!aiRes) {
-        aiRes = runLocalReplyEngine(target, text, style, G.chat.isPondChat);
+        aiRes = runLocalReplyEngine(target, text, style, G.chat.isPondChat, userCount);
       }
 
       isAiLoading = false;
       if (!G.chat) return;
 
-      target.affection = clamp(target.affection + aiRes.delta, 0, 100);
-      G.chat.messages.push({ role: 'ai', text: aiRes.reply, delta: aiRes.delta });
+      // 統一硬鎖死每句對話好感上限最高 +10
+      const finalDelta = clamp(aiRes.delta, -12, 10);
+      target.affection = clamp(target.affection + finalDelta, 0, 100);
+      G.chat.messages.push({ role: 'ai', text: aiRes.reply, delta: finalDelta });
+
+      // 只有喺傾計中段（至少傾夠 2 輪、未去過普通約會、且未有待應約）先觸發對方具體邀約（咖啡／飲酒／食飯）
+      if (!target.isScammer && !G.chat.isPondChat && !target.inviteType && !target.casualDated && userCount >= 2 && target.affection >= 28) {
+        const invType = detectInviteType(aiRes.reply);
+        if (invType && INVITE_CONFIG[invType]) {
+          target.inviteType = invType;
+          const cfg = INVITE_CONFIG[invType];
+          G.chat.messages.push({
+            role: 'sys',
+            text: `${cfg.icon} ${target.name} 主動約你去「${cfg.label}」！撳上面就可以直接應約去${cfg.venue}！`
+          });
+          showToast(`${cfg.icon} ${target.name} 主動約你去${cfg.label}！`, 'good');
+        }
+      }
 
       if (aiRes.forceGhost) {
         SFX.bad();
@@ -1239,7 +1467,7 @@
         return;
       }
 
-      if (aiRes.delta >= 6) SFX.match(); else if (aiRes.delta < 0) SFX.bad(); else SFX.pop();
+      if (finalDelta >= 6) SFX.match(); else if (finalDelta < 0) SFX.bad(); else SFX.pop();
       if (G.chat.isPondChat) {
         const idx = G.pond.findIndex(p => p.id === target.id);
         if (idx >= 0) G.pond[idx] = target;
@@ -1248,16 +1476,23 @@
       saveGame();
     }
 
-    async function callChatAI(target, userText, isPondChat) {
+    async function callChatAI(target, userText, isPondChat, userCount) {
       const history = G.chat.messages.slice(-6).map(m => `${m.role === 'user' ? G.playerName : target.name}: ${m.text}`).join('\n');
+      const pacingRule = isPondChat
+        ? '已經係 FWB 魚塘親密關係，接受大膽調情挑逗，啱口味會加分唔扣分。'
+        : userCount < 2
+          ? `剛配對第 ${userCount} 輪對話，千祈唔好急住約玩家出嚟見面／飲酒／飲咖啡／食飯，只係自然了解同傾計。`
+          : `已經傾咗 ${userCount} 輪（好感 ${target.affection}/100）。如果覺得投契，可以自然主動約玩家去其中一樣具體活動（明確講出「飲咖啡」、「飲杯酒」或者「食飯」其中之一），但未到好感 50 唔好直接講開房。`;
+
       const prompt = `你係香港交友 App 模擬遊戲角色，請用自然地道香港廣東話（可按風格夾英文）回覆，唔好長篇大論（25-65字內）。
 角色：${target.name}（${target.age}歲，${target.gender === 'female' ? '女生' : '男生'}，職業：${target.job}，性格：${target.archetypeLabel}，語氣：${target.speechLabel}，隱藏情趣偏好：${target.kink.label}，鍾意：${target.likes.join('、')}，討厭：${target.hates.join('、')}）。
 玩家：${G.playerName}（魅力${G.charm}、社交${G.social}）。
-目前狀態：${isPondChat ? '已經係 FWB 魚塘親密關係，接受大膽調情挑逗，啱口味會加分唔扣分' : '剛配對曖昧階段（好感達60可約見開房）'}，目前好感 ${target.affection}/100。
+對話進度指引：${pacingRule}
+好感評分標準（嚴格遵守）：普通自然傾計給 +3 至 +5；特別幽默或擊中興趣給 +6 至 +8；神級共鳴最多 +10；踩中地雷或無禮扣 -3 至 -10。
 最近對話：
 ${history}
 玩家最新一句：${userText}
-請只輸出純 JSON：{"reply":"你的回覆","delta":整數(-15到+18),"forceGhost":布林值(除非極度冒犯否則false)}`;
+請只輸出純 JSON：{"reply":"你的回覆","delta":整數(-10到+10),"forceGhost":布林值(除非極度冒犯否則false)}`;
 
       const custom = getCustomAiConfig();
       const controller = new AbortController();
@@ -1278,7 +1513,7 @@ ${history}
           const data = await res.json();
           const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
           const parsed = JSON.parse(raw.replace(/```json|```/gi, '').trim());
-          return { reply: String(parsed.reply || '哈哈幾有趣喎～'), delta: clamp(Number(parsed.delta) || 4, -15, 18), forceGhost: Boolean(parsed.forceGhost) };
+          return { reply: String(parsed.reply || '哈哈幾有趣喎～'), delta: clamp(Number(parsed.delta) || 4, -12, 10), forceGhost: Boolean(parsed.forceGhost) };
         } else {
           const res = await fetch('/api/chat', {
             method: 'POST',
@@ -1288,76 +1523,224 @@ ${history}
           });
           if (!res.ok) throw new Error('HTTP_' + res.status);
           const data = await res.json();
-          return { reply: String(data.reply || '哈哈幾有趣喎～'), delta: clamp(Number(data.delta) || 4, -15, 18), forceGhost: Boolean(data.forceGhost) };
+          return { reply: String(data.reply || '哈哈幾有趣喎～'), delta: clamp(Number(data.delta) || 4, -12, 10), forceGhost: Boolean(data.forceGhost) };
         }
       } finally {
         clearTimeout(timer);
       }
     }
 
-    function runLocalReplyEngine(target, text, style, isPondChat) {
+    function runLocalReplyEngine(target, text, style, isPondChat, userCount) {
       const lower = text.toLowerCase();
       const isDirtyOrFlirt = /(床上|開房|錫|攬|乖|聽話|濕|sexy|hot|調情|陪我|掛住|想你|body|吻|夜)/.test(lower) || style === 'flirt' || style === 'spicy';
       const isRude = /(死蠢|醜樣|滾|垃圾|收皮|屌你老母)/.test(lower);
       const hitsInterest = target.likes.some(lk => lower.includes(lk.slice(0, 2).toLowerCase())) || style === 'interest';
 
       if (isRude) {
-        return { reply: `喂 ${G.playerName}，你講嘢咁冇禮貌，拜拜唔送！`, delta: -18, forceGhost: !isPondChat };
+        return { reply: `喂 ${G.playerName}，你講嘢咁冇禮貌，拜拜唔送！`, delta: -12, forceGhost: !isPondChat };
       }
       if (target.isScammer) {
         return { reply: `Haha ${G.playerName} 你真係好幽默～不過講真，我個內部平台今晚回報 18%，試下先？`, delta: 2, forceGhost: false };
       }
       if (isDirtyOrFlirt) {
-        const delta = isPondChat ? target.kink.fwbFlirtBonus : target.kink.flirtBonus;
-        if (delta >= 7) {
+        const base = isPondChat ? target.kink.fwbFlirtBonus : target.kink.flirtBonus;
+        if (base >= 6) {
           return {
             reply: isPondChat
               ? `死衰鬼 ${G.playerName} 😏 講到咁直接，我今晚已經開始期待喇喎…你準備好未先？`
-              : `嘩 ${G.playerName} 你幾大膽喎 🔥 不過老實講我又幾受落，再傾多兩句可以約出嚟見下！`,
-            delta: clamp(delta + Math.floor(G.social / 25), 6, 18),
+              : `嘩 ${G.playerName} 你幾大膽喎 🔥 不過老實講我又幾受落，再傾多兩句睇下你仲有咩招數！`,
+            delta: clamp(base + (G.social >= 75 ? 1 : 0), 5, 10),
             forceGhost: false
           };
         }
         return {
           reply: isPondChat
             ? `哈哈 ${G.playerName} 你又搞我啦 🙈 好啦下次見面再慢慢錫返你。`
-            : `喂 ${G.playerName} 我哋啱啱先 Match 咋，慢啲嚟好冇？唔好嚇親我呀 😅`,
-          delta: isPondChat ? 5 : -5,
+            : `喂 ${G.playerName} 我哋先啱啱傾計咋，慢啲嚟好冇？唔好嚇親我呀 😅`,
+          delta: isPondChat ? 4 : -4,
           forceGhost: false
         };
       }
+
+      // 傾夠 2 輪以上且未約過：喺對話中段自然發出「具體活動邀約（咖啡／飲酒／食飯）」
+      if (!isPondChat && userCount >= 2 && !target.inviteType && !target.casualDated && target.affection >= 26) {
+        let chosenInvite = 'coffee';
+        if (/(酒|wine|drink|bar|飲杯|微醺)/i.test(lower)) chosenInvite = 'wine';
+        else if (/(咖啡|coffee|cafe)/i.test(lower)) chosenInvite = 'coffee';
+        else if (/(食飯|omakase|餐廳|好西)/i.test(lower)) chosenInvite = 'dinner';
+        else if (target.archetypeId === 'artsy' || target.archetypeId === 'warm') chosenInvite = Math.random() < 0.65 ? 'coffee' : 'dinner';
+        else if (target.archetypeId === 'playful' || target.archetypeId === 'elite') chosenInvite = Math.random() < 0.7 ? 'wine' : 'dinner';
+        else chosenInvite = pick(['coffee', 'wine', 'dinner']);
+
+        const inviteLines = {
+          coffee: `同你傾咗幾句覺得好舒服喎 ${G.playerName} ☺️ 不如搵日約出嚟飲咖啡坐下？`,
+          wine: `傾落發現我哋幾啱 Feel 喎 ${G.playerName} 😏 今晚或者週末不如約出嚟飲杯酒微醺下？`,
+          dinner: `愈傾愈覺得你幾有趣喎 ${G.playerName} ✨ 搵晚不如約出嚟食飯繼續傾？`
+        };
+        return {
+          reply: inviteLines[chosenInvite],
+          delta: clamp(5 + (G.charm >= 75 ? 1 : 0), 5, 7),
+          forceGhost: false
+        };
+      }
+
       if (hitsInterest) {
         return {
-          reply: `OMG ${G.playerName} 原來你都鍾意呢啲！同你傾計好舒服呀，感覺我哋幾夾喎 ✨`,
-          delta: clamp(11 + Math.floor(G.charm / 25), 10, 16),
+          reply: `OMG ${G.playerName} 原來你都鍾意呢啲！同你傾計好舒服呀，講多啲你嘅日常畀我聽吖 ✨`,
+          delta: clamp(6 + Math.floor(G.charm / 35), 6, 9),
           forceGhost: false
         };
       }
       if (style === 'generous' || /(請你|omakase|我埋單|餐廳)/.test(lower)) {
         return {
           reply: target.archetypeId === 'artsy'
-            ? `哈哈唔使特登破費啦，搵間有氣氛嘅隱世小店已經好開心～`
-            : `咁識做呀 ${G.playerName}？好喎，睇嚟你個人都幾有品味 🥂`,
-          delta: target.archetypeId === 'elite' || target.archetypeId === 'cold' ? 14 : 9,
+            ? `哈哈唔使特登破費啦，我平時最鍾意行隱世小店同發掘特別嘅地方～你呢？`
+            : `咁識講嘢呀 ${G.playerName}？睇嚟你個人都幾有品味喎，平時多數喺邊區蒲？`,
+          delta: target.archetypeId === 'elite' || target.archetypeId === 'cold' ? 7 : 5,
           forceGhost: false
         };
       }
       const generic = [
-        `Haha ${G.playerName} 你講嘢幾好笑喎，平時放工係咪成日約朋友去 Chill？`,
-        `係咩～聽落幾有趣喎！如果呢個週末得閒，你會想點過？`,
-        `Hmm 其實我覺得你比 App 入面大部份人有誠意好多，再講多啲你嘅嘢畀我聽吖？`
+        `Haha ${G.playerName} 你講嘢幾好笑喎，平時放工係咪都好忙㗎？`,
+        `係咩～聽落幾有趣喎！平時週末你多數會留喺香港定周圍飛？`,
+        `Hmm 其實我覺得你比 App 入面大部份人有誠意好多，再講多啲你平時鍾意做咩吖？`
       ];
-      return { reply: pick(generic), delta: clamp(6 + Math.floor(G.social / 22), 6, 12), forceGhost: false };
+      // 普通閒聊回覆固定喺 +3 至 +5
+      return { reply: pick(generic), delta: clamp(2 + Math.floor(G.social / 30), 3, 5), forceGhost: false };
     }
 
-    // ==================== 開房約會前哨戰（好感門檻 60） ====================
+    // ==================== 應約對方具體邀約（咖啡只可飲咖啡、酒只可飲酒、食飯只可食飯） ====================
+    function openSpecificInviteModal() {
+      const target = G.chat?.target;
+      if (!target || !target.inviteType || !INVITE_CONFIG[target.inviteType]) return;
+      const cfg = INVITE_CONFIG[target.inviteType];
+      openModal(`
+        <h3 class="text-lg font-black text-pink-300">${cfg.icon} 應約 ${escapeHtml(target.name)}：${cfg.label}</h3>
+        <p class="text-xs text-zinc-300">對方明確約你去<span class="text-cyan-300 font-bold">「${cfg.label}」</span>，今次約會已鎖定為純${cfg.label}行程（唔會跳去開房），去完約會好感度上升再進一步發展！</p>
+
+        <div class="bg-black/50 border border-cyan-400/40 rounded-2xl p-3.5 space-y-1 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-black text-white">${cfg.icon} 鎖定行程：${cfg.venue}</span>
+            <span class="text-amber-300 font-black">${fmt(cfg.cost)}</span>
+          </div>
+          <div class="text-[11px] text-zinc-400">消耗體力：-${cfg.stamina}｜預計好感 +${cfg.affGain}（AA 制可能影響部分高冷／名媛觀感）</div>
+        </div>
+
+        <div class="space-y-1 text-xs">
+          <label class="font-bold text-zinc-200 block">💳 埋單方式</label>
+          <select id="specific-pay" class="w-full p-2.5 rounded-xl bg-black/60 border border-white/15 text-white">
+            <option value="treat" selected>我全包埋單（${fmt(cfg.cost)}｜大方穩陣）</option>
+            <option value="aa">提出 AA 制（${fmt(Math.round(cfg.cost / 2))}｜慳一半，但高冷／名媛易黑面！）</option>
+          </select>
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl btn-soft text-xs font-bold">再傾多陣先</button>
+          <button onclick="confirmSpecificInviteDate()" class="flex-1 py-2.5 rounded-xl btn-primary text-xs font-black text-white">${cfg.icon} 確認去${cfg.label}（-${cfg.stamina} 體力）</button>
+        </div>
+      `);
+    }
+
+    function confirmSpecificInviteDate() {
+      const target = G.chat?.target;
+      if (!target || !target.inviteType || !INVITE_CONFIG[target.inviteType]) return;
+      const cfg = INVITE_CONFIG[target.inviteType];
+      if (G.stamina < cfg.stamina) { SFX.bad(); showToast(`⚡ 體力不足（需要 ${cfg.stamina} 體力），撳「下一週」休息！`, 'bad'); return; }
+
+      const payMode = document.getElementById('specific-pay').value;
+      const totalCost = payMode === 'aa' ? Math.round(cfg.cost / 2) : cfg.cost;
+      if (G.cash < totalCost) { SFX.bad(); showToast(`💸 現金不足（需要 ${fmt(totalCost)}）`, 'bad'); return; }
+
+      closeModal();
+      G.cash -= totalCost;
+      G.stamina -= cfg.stamina;
+      G.totalSpentDating += totalCost;
+
+      if (target.isCatfish && !target.catfishRevealed) {
+        target.catfishRevealed = true;
+        target.avatarUrl = getAvatarUrl(target.avatarSeed, target.gender, true);
+        target.inviteType = null;
+        SFX.bad();
+        G.san = clamp(G.san - 12, 0, 100);
+        addLog('😱 照騙崩壞現場！', `${G.playerName} 應約同 ${target.name} 去${cfg.label}，見到真人當場石化！`, 'text-amber-300', 'catfish');
+        openModal(`
+          <div class="text-center space-y-3">
+            <h3 class="text-xl font-black text-amber-300">😱 ${cfg.label}約會照騙大崩壞！</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="bg-black/50 p-2 rounded-2xl border border-white/10">
+                <img src="${getAvatarUrl(target.avatarSeed, target.gender, false)}" class="w-24 h-24 mx-auto rounded-xl" />
+                <div class="text-xs font-bold text-pink-300 mt-1">App 濾鏡相</div>
+              </div>
+              <div class="bg-black/50 p-2 rounded-2xl border border-rose-500/40">
+                <img src="${target.avatarUrl}" class="w-24 h-24 mx-auto rounded-xl" />
+                <div class="text-xs font-bold text-rose-400 mt-1">見面真人</div>
+              </div>
+            </div>
+            <p class="text-xs text-zinc-300">SAN -12，決定點算？</p>
+            <div class="flex gap-2">
+              <button onclick="closeModal(); leaveChat(); renderAll(); saveGame();" class="flex-1 py-2.5 rounded-xl btn-soft text-xs font-bold">🏃 扮急事即刻閃人</button>
+              <button onclick="closeModal(); finishSpecificInviteDate('${cfg.type}', ${totalCost}, '${payMode}');" class="flex-1 py-2.5 rounded-xl bg-amber-500 text-black font-black text-xs">🫡 嚟都嚟咗，照${cfg.label}！</button>
+            </div>
+          </div>
+        `);
+        renderAll();
+        saveGame();
+        return;
+      }
+
+      if (payMode === 'aa' && (target.archetypeId === 'elite' || target.archetypeId === 'cold')) {
+        SFX.bad();
+        G.san = clamp(G.san - 8, 0, 100);
+        addLog('AA 制反枱現場', `${G.playerName} 同 ${target.name} 去${cfg.label}竟然提出 AA，對方即刻黑面走人！`, 'text-rose-400', 'date');
+        showToast(`💀 ${target.name} 最憎 AA 制，直接黑面走人！`, 'bad');
+        leaveChat();
+        return;
+      }
+
+      finishSpecificInviteDate(cfg.type, totalCost, payMode);
+    }
+
+    function finishSpecificInviteDate(type, totalCost, payMode) {
+      const target = G.chat?.target;
+      const cfg = INVITE_CONFIG[type];
+      if (!target || !cfg) return;
+
+      const bonusAff = payMode === 'aa' ? Math.max(5, cfg.affGain - 3) : cfg.affGain;
+      target.affection = clamp(target.affection + bonusAff, 0, 100);
+      target.inviteType = null;
+      target.casualDated = true;
+      G.score += cfg.scoreGain;
+      G.san = clamp(G.san + 8, 0, 100);
+
+      G.chat.messages.push({ role: 'sys', text: `${cfg.icon} 已完成「${cfg.venue}」約會（花費 ${fmt(totalCost)}｜好感 +${bonusAff}）` });
+      G.chat.messages.push({ role: 'ai', text: cfg.postMsg, delta: bonusAff });
+      if (target.affection >= 50) {
+        G.chat.messages.push({ role: 'sys', text: `🔥 好感度已達 ${target.affection}/100！而家隨時可以撳右上角「🏨 約會開房」進一步發展！` });
+      }
+
+      SFX.match();
+      addLog(`${cfg.icon} ${cfg.label}約會成功`, `${G.playerName} 應約同 ${target.name} 去${cfg.venue}（${fmt(totalCost)}），好感升至 ${target.affection}！`, 'text-cyan-300');
+      showToast(`${cfg.icon} ${cfg.label}大成功！好感 +${bonusAff}（現 ${target.affection}）`, 'good');
+      renderAll();
+      saveGame();
+    }
+
+    // ==================== 開房約會前哨戰（必須傾夠 2 輪＋好感達 50） ====================
     function openInviteModal(pondTargetId = null) {
       const target = pondTargetId ? G.pond.find(p => p.id === pondTargetId) : G.chat?.target;
       if (!target) return;
-      if (!pondTargetId && target.affection < 60) {
-        SFX.bad();
-        showToast(`💘 目前好感度 ${target.affection}/60，仲差 ${60 - target.affection} 分先約到開房！`, 'bad');
-        return;
+      if (!pondTargetId) {
+        const userCount = getUserMsgCount();
+        if (userCount < 2) {
+          SFX.bad();
+          showToast(`💬 仲未點傾過計喎！至少傾多 ${2 - userCount} 句先約人開房啦`, 'bad');
+          return;
+        }
+        if (target.affection < 50) {
+          SFX.bad();
+          showToast(`💘 目前好感度 ${target.affection}/50，仲差 ${50 - target.affection} 分先約到開房！`, 'bad');
+          return;
+        }
       }
       const myHouse = getHouse(G.houseId);
       openModal(`
@@ -1428,7 +1811,6 @@ ${history}
       G.stamina -= 10;
       G.totalSpentDating += totalCost;
 
-      // 照騙反轉檢查
       if (target.isCatfish && !target.catfishRevealed) {
         target.catfishRevealed = true;
         target.avatarUrl = getAvatarUrl(target.avatarSeed, target.gender, true);
@@ -1460,7 +1842,6 @@ ${history}
         return;
       }
 
-      // AA 制雷區檢查
       if (payMode === 'aa' && (target.archetypeId === 'elite' || target.archetypeId === 'cold') && !pondTargetId) {
         SFX.bad();
         G.san = clamp(G.san - 8, 0, 100);
@@ -1490,7 +1871,7 @@ ${history}
       const gainScore = Math.round((650 + target.affection * 6 + houseBonus * 10) * mult);
       G.score += gainScore;
       G.san = clamp(G.san + 10, 0, 100);
-      target.affection = clamp(target.affection + Math.round(14 * mult), 0, 100);
+      target.affection = clamp(target.affection + clamp(Math.round(8 * mult), 6, 10), 0, 100);
 
       if (!pondTargetId) {
         G.bodyCount += 1;
@@ -1532,12 +1913,12 @@ ${history}
       const target = G.pond.find(p => p.id === id);
       if (!target) return;
       const pet = PETS.find(p => p.id === G.petId);
-      target.affection = clamp(target.affection + 12, 0, 100);
+      target.affection = clamp(target.affection + 8, 0, 100);
       G.san = clamp(G.san + 12, 0, 100);
       G.score += 380;
       SFX.match();
-      addLog('🐾 上屋企玩主子', `${target.name} 上嚟陪 ${pet.name} 玩咗成晚，零酒店費兼好感 +12、SAN +12！`, 'text-amber-300');
-      showToast(`🐾 ${target.name} 勁鍾意隻 ${pet.name}！$0 消費好感 +12`, 'good');
+      addLog('🐾 上屋企玩主子', `${target.name} 上嚟陪 ${pet.name} 玩咗成晚，零酒店費兼好感 +8、SAN +12！`, 'text-amber-300');
+      showToast(`🐾 ${target.name} 勁鍾意隻 ${pet.name}！$0 消費好感 +8`, 'good');
       renderAll();
       saveGame();
     }
@@ -1552,7 +1933,7 @@ ${history}
       if (G.stamina < sta) { SFX.bad(); showToast(`⚡ 體力不足（需要 ${sta} 體力）`, 'bad'); return; }
       G.cash -= cost;
       G.stamina -= sta;
-      target.affection = clamp(target.affection + (isTokyo ? 24 : 13), 0, 100);
+      target.affection = clamp(target.affection + (isTokyo ? 20 : 10), 0, 100);
       G.san = clamp(G.san + (isTokyo ? 20 : 10), 0, 100);
       G.score += isTokyo ? 1600 : 650;
       SFX.match();
@@ -1569,12 +1950,12 @@ ${history}
       G.cash -= 2500;
       const pass = (G.social + G.charm + Math.random() * 40) >= 135;
       if (pass) {
-        target.affection = clamp(target.affection + 18, 0, 100);
+        target.affection = clamp(target.affection + 15, 0, 100);
         G.rep = clamp(G.rep + 6, 0, 100);
         G.score += 900;
         SFX.match();
         addLog('👯 見閨蜜／兄弟大滿貫', `${G.playerName} 口才與風度征服晒 ${target.name} 班朋友，全場讚不絕口！`, 'text-emerald-300');
-        showToast('👯 成功過關！對方朋友瘋狂讚你，好感 +18', 'good');
+        showToast('👯 成功過關！對方朋友瘋狂讚你，好感 +15', 'good');
       } else {
         target.affection = clamp(target.affection - 8, 0, 100);
         G.san = clamp(G.san - 6, 0, 100);
@@ -1669,8 +2050,8 @@ ${history}
       if (success) {
         G.score += 3200;
         G.san = clamp(G.san + 15, 0, 100);
-        pA.affection = clamp(pA.affection + 12, 0, 100);
-        pB.affection = clamp(pB.affection + 12, 0, 100);
+        pA.affection = clamp(pA.affection + 10, 0, 100);
+        pB.affection = clamp(pB.affection + 10, 0, 100);
         SFX.match();
         addLog('👑 3P 派對傳奇達陣！', `${G.playerName} 喺中環套房同時收服 ${pA.name} 與 ${pB.name}，評分暴升 +3,200！`, 'text-pink-300', 'threep');
         showToast('👑 傳奇達成！3P 派對大成功，評分 +3,200！', 'good');
@@ -1910,19 +2291,16 @@ ${history}
       G.stamina = G.maxStamina;
       if (G.igFlexWeeks > 0) G.igFlexWeeks -= 1;
 
-      // 股票跳價
       G.stocks.forEach(s => {
         const pct = (Math.random() * 2 - 1) * s.vol + s.trend;
         s.price = Math.max(8, Math.round(s.price * (1 + pct)));
       });
 
-      // 財仔週息
       if (G.loan > 0) {
         const interest = Math.round(G.loan * 0.06);
         G.loan += interest;
       }
 
-      // 每 4 週（1 個月）出糧、收租、交租、主子糧草
       if (G.week % 4 === 1) {
         const salary = getMonthlySalary();
         const passiveRent = getMonthlyPassiveRent();
@@ -1936,7 +2314,6 @@ ${history}
           'text-emerald-300');
       }
 
-      // 每 12 週觸發季度花紅
       if (G.week % 12 === 0) {
         const bonus = Math.round(getMonthlySalary() * (0.9 + Math.random() * 1.1));
         G.cash += bonus;
@@ -1944,7 +2321,6 @@ ${history}
         addLog('🎁 季度職業花紅', `${getJob().bonusDesc}，一次過袋走 ${fmt(bonus)}！`, 'text-amber-300', 'promo');
       }
 
-      // 魚塘 ≥ 3 人，22% 機率觸發週末撞期修羅場
       if (G.pond.length >= 3 && Math.random() < 0.22) {
         const a = G.pond[0];
         const b = G.pond[1];
@@ -1960,7 +2336,6 @@ ${history}
         `);
       }
 
-      // 破產檢查
       if (G.cash < -50000 || G.san <= 0) {
         openEndModal(G.san <= 0 ? '🧠 SAN 值歸零：中環壓力爆煲入院休養' : '💸 財務爆煲：宣告破產退場');
         return;
@@ -2151,7 +2526,7 @@ ${history}
           <div class="text-[11px] text-zinc-400 mt-1">${escapeHtml(c.bio)}</div>
         </div>
         <div class="bg-black/45 border border-white/10 rounded-2xl p-3 text-xs text-zinc-200 italic">
-          「${escapeHtml(c.opener)}」
+          ${c.playerStartsFirst ? '💬 「配對後由你主動開話題破冰～」' : `「${escapeHtml(c.opener)}」`}
         </div>
         <div class="grid grid-cols-2 gap-3 pt-1">
           <button onclick="swipeLeftSkip()" class="py-3 rounded-2xl btn-soft font-black text-sm text-zinc-300">✖️ 左滑跳過</button>
@@ -2163,20 +2538,43 @@ ${history}
     function renderChatUI() {
       if (!G.chat) return;
       const t = G.chat.target;
+      const userCount = getUserMsgCount();
+      const invCfg = (!G.chat.isPondChat && t.inviteType) ? INVITE_CONFIG[t.inviteType] : null;
+
       document.getElementById('chat-avatar').src = t.avatarUrl;
       document.getElementById('chat-name').textContent = `${t.name} (${t.age})`;
       document.getElementById('chat-badge').textContent = G.chat.isPondChat ? `🐟 FWB · ${t.kink.label}` : (t.isSsr ? '⭐ SSR' : t.speechLabel);
       document.getElementById('chat-meta').textContent = `${t.archetypeLabel} · ${t.job}`;
       document.getElementById('chat-aff-text').textContent = `${t.affection} / 100`;
       document.getElementById('chat-aff-bar').style.width = `${t.affection}%`;
-      document.getElementById('chat-hint').textContent = t.affection >= 60
-        ? '✅ 好感度已達 60！隨時可以撳右上角「🏨 約會開房」'
-        : `💡 對象鍾意：${t.likes.slice(0, 2).join('、')}（仲差 ${60 - t.affection} 分約到出嚟）`;
+
+      if (G.chat.isPondChat) {
+        document.getElementById('chat-hint').textContent = '🐟 魚塘對象隨時可以撳右上角「🏨 約會開房」';
+      } else if (invCfg) {
+        document.getElementById('chat-hint').textContent = `${invCfg.icon} 對方主動約你去「${invCfg.label}」！應約完好感上升～`;
+      } else if (t.affection >= 50 && userCount >= 2) {
+        document.getElementById('chat-hint').textContent = '✅ 好感度已達 50！隨時可以撳右上角「🏨 約會開房」';
+      } else if (t.affection >= 50) {
+        document.getElementById('chat-hint').textContent = `💬 好感度夠喇，但仲要傾多 ${2 - userCount} 句先約到開房！`;
+      } else {
+        document.getElementById('chat-hint').textContent = `💘 仲差 ${50 - t.affection} 分好感即可約開房（傾多幾句對方亦可能主動約你飲咖啡／飲酒／食飯）`;
+      }
+
+      const inviteBanner = document.getElementById('chat-invite-banner');
+      if (inviteBanner) {
+        if (invCfg) {
+          document.getElementById('chat-invite-text').textContent = `${invCfg.icon} ${t.name} 主動約你去「${invCfg.label}」！`;
+          document.getElementById('chat-invite-btn').textContent = `${invCfg.icon} 應約去${invCfg.label}`;
+          inviteBanner.classList.remove('hidden');
+        } else {
+          inviteBanner.classList.add('hidden');
+        }
+      }
 
       const box = document.getElementById('chat-messages');
       let html = G.chat.messages.map(m => {
         if (m.role === 'sys') {
-          return `<div class="text-center text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-xl py-1.5 px-3">${escapeHtml(m.text)}</div>`;
+          return `<div class="text-center text-[11px] text-amber-300 bg-amber-500/10 border border-amber-400/30 rounded-xl px-3 py-1.5">${escapeHtml(m.text)}</div>`;
         }
         if (m.role === 'user') {
           return `<div class="flex justify-end"><div class="max-w-[82%] px-3.5 py-2 rounded-2xl rounded-br-sm bg-gradient-to-r from-pink-500 to-purple-500 text-white text-xs sm:text-sm font-medium">${escapeHtml(m.text)}</div></div>`;
@@ -2219,7 +2617,7 @@ ${history}
     function renderPond() {
       const list = document.getElementById('pond-list');
       if (!G.pond.length) {
-        list.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-zinc-400">魚塘仲係空嘅！去「刷卡約會」把好感度推上 60 邀約開房就可以收入魚塘。</div>`;
+        list.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-zinc-400">魚塘仲係空嘅！去「刷卡約會」傾計並把好感度推上 50 去開房就可以收入魚塘。</div>`;
         return;
       }
       list.innerHTML = G.pond.map(p => {
@@ -2253,7 +2651,6 @@ ${history}
     }
 
     function renderAssets() {
-      // 寵物
       document.getElementById('pet-status-text').textContent = G.petId ? `現有主子：${PETS.find(p => p.id === G.petId).name}` : '未領養';
       document.getElementById('shop-pet-list').innerHTML = PETS.map(p => {
         const owned = G.petId === p.id;
@@ -2269,7 +2666,6 @@ ${history}
           </div>`;
       }).join('');
 
-      // 15 區住屋
       document.getElementById('shop-rental-summary').textContent =
         `已買斷 ${G.ownedHouses.length} 間｜每月被動收租 ${fmt(getMonthlyPassiveRent())}`;
       document.getElementById('shop-housing-list').innerHTML = HOUSES.map(h => {
@@ -2295,7 +2691,6 @@ ${history}
           </div>`;
       }).join('');
 
-      // 增值與行頭
       const gymCost = getJob().gymCost;
       document.getElementById('shop-lifestyle-list').innerHTML = `
         <div class="bg-black/45 border border-white/10 rounded-2xl p-3 flex items-center justify-between gap-2">
