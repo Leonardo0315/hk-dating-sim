@@ -180,7 +180,7 @@
         </div>
         <div class="flex items-center gap-1.5 flex-wrap">
           <button onclick="toggleSound()" id="btn-sound" class="px-2.5 py-1.5 rounded-xl btn-soft text-xs font-bold" title="開關音效">🔊</button>
-          <button onclick="openAiSettings()" class="px-2.5 py-1.5 rounded-xl btn-soft text-xs font-bold" title="AI 設定">🤖</button>
+          <button onclick="openAiSettings()" class="px-2.5 py-1.5 rounded-xl btn-soft text-xs font-bold" title="AI 設定與診斷">🤖</button>
           <button onclick="nextWeek()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-black font-black text-xs shadow-lg">⏭️ 下一週</button>
           <button onclick="openEndModal()" class="px-2.5 py-1.5 rounded-xl btn-soft text-xs font-bold">🧾 結算</button>
           <button onclick="confirmRestart()" class="px-2.5 py-1.5 rounded-xl btn-soft text-xs font-bold">🔄 新局</button>
@@ -592,7 +592,6 @@
       '生活已經夠攰，想搵個相處舒服、唔使估估下嘅人。'
     ];
 
-    // 純破冰隨機開場白（第 0 句絕唔急住約人見面，等傾計中段先約）
     function generateDynamicOpener(speechId, playerName) {
       const p = playerName || '你';
       const pools = {
@@ -637,7 +636,6 @@
       return list[Math.floor(Math.random() * list.length)];
     }
 
-    // 精準識別對方邀約項目：約咖啡只可飲咖啡、約飲酒只可飲酒、約食飯只可食飯（好感上限鎖定 +8 至 +10）
     const INVITE_CONFIG = {
       coffee: {
         type: 'coffee',
@@ -856,7 +854,6 @@
       }
     ];
 
-    // 頭像生成器：鎖死女生只抽 26 款長髮、零鬍鬚、零光頭；男生抽 19 款短髮
     const FEMALE_HAIRS = Array.from({ length: 26 }, (_, i) => `long${String(i + 1).padStart(2, '0')}`).join(',');
     const MALE_HAIRS = Array.from({ length: 19 }, (_, i) => `short${String(i + 1).padStart(2, '0')}`).join(',');
     function getAvatarUrl(seed, gender, isCatfish = false) {
@@ -936,7 +933,7 @@
       box.textContent = msg;
       wrap.classList.remove('hidden');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => wrap.classList.add('hidden'), 3600);
+      toastTimer = setTimeout(() => wrap.classList.add('hidden'), 4200);
     }
 
     // ==================== 自動存檔 ====================
@@ -1341,7 +1338,7 @@
       saveGame();
     }
 
-    // ==================== 聊天引擎（雲端 /api/chat + 本地引擎） ====================
+    // ==================== 聊天引擎（雲端 /api/chat + 透明診斷 + 本地引擎） ====================
     function getQuickReplies() {
       if (!G.chat || G.chat.usedFreeText) return [];
       const t = G.chat.target;
@@ -1424,25 +1421,35 @@
       renderChatUI();
 
       let aiRes = null;
+      let fallbackReason = '';
       try {
         aiRes = await callChatAI(target, text, G.chat.isPondChat, userCount);
       } catch (err) {
-        console.warn('AI fallback:', err.message);
+        fallbackReason = err.message || '連線超時';
+        console.warn('AI fallback:', fallbackReason);
       }
 
       if (!aiRes) {
         aiRes = runLocalReplyEngine(target, text, style, G.chat.isPondChat, userCount);
+        aiRes.isAi = false;
+        aiRes.fallbackReason = fallbackReason;
+        showToast(`⚠️ 雲端 AI 連唔上（${fallbackReason.slice(0, 65)}），暫用本地引擎`, 'bad');
       }
 
       isAiLoading = false;
       if (!G.chat) return;
 
-      // 統一硬鎖死每句對話好感上限最高 +10
       const finalDelta = clamp(aiRes.delta, -12, 10);
       target.affection = clamp(target.affection + finalDelta, 0, 100);
-      G.chat.messages.push({ role: 'ai', text: aiRes.reply, delta: finalDelta });
+      G.chat.messages.push({
+        role: 'ai',
+        text: aiRes.reply,
+        delta: finalDelta,
+        isAi: aiRes.isAi,
+        modelUsed: aiRes.modelUsed || '',
+        fallbackReason: aiRes.fallbackReason || ''
+      });
 
-      // 只有喺傾計中段（至少傾夠 2 輪、未去過普通約會、且未有待應約）先觸發對方具體邀約（咖啡／飲酒／食飯）
       if (!target.isScammer && !G.chat.isPondChat && !target.inviteType && !target.casualDated && userCount >= 2 && target.affection >= 28) {
         const invType = detectInviteType(aiRes.reply);
         if (invType && INVITE_CONFIG[invType]) {
@@ -1484,7 +1491,7 @@
           ? `剛配對第 ${userCount} 輪對話，千祈唔好急住約玩家出嚟見面／飲酒／飲咖啡／食飯，只係自然了解同傾計。`
           : `已經傾咗 ${userCount} 輪（好感 ${target.affection}/100）。如果覺得投契，可以自然主動約玩家去其中一樣具體活動（明確講出「飲咖啡」、「飲杯酒」或者「食飯」其中之一），但未到好感 50 唔好直接講開房。`;
 
-      const prompt = `你係香港交友 App 模擬遊戲角色，請用自然地道香港廣東話（可按風格夾英文）回覆，唔好長篇大論（25-65字內）。
+      const prompt = `你係香港交友 App 模擬遊戲角色，請直接針對玩家講嘅內容用自然地道香港廣東話（可按風格夾英文）回覆，唔好敷衍套話，25-65字內。
 角色：${target.name}（${target.age}歲，${target.gender === 'female' ? '女生' : '男生'}，職業：${target.job}，性格：${target.archetypeLabel}，語氣：${target.speechLabel}，隱藏情趣偏好：${target.kink.label}，鍾意：${target.likes.join('、')}，討厭：${target.hates.join('、')}）。
 玩家：${G.playerName}（魅力${G.charm}、社交${G.social}）。
 對話進度指引：${pacingRule}
@@ -1496,10 +1503,10 @@ ${history}
 
       const custom = getCustomAiConfig();
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 9500);
+      const timer = setTimeout(() => controller.abort(), 11000);
       try {
         if (custom && custom.apiKey) {
-          const model = custom.model || 'gemini-3.5-flash-lite';
+          const model = custom.model || 'gemini-3.1-flash-lite';
           const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(custom.apiKey)}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -1509,11 +1516,24 @@ ${history}
               generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 320 }
             })
           });
-          if (!res.ok) throw new Error('HTTP_' + res.status);
+          if (!res.ok) {
+            let errMsg = `自訂Key HTTP ${res.status}`;
+            try {
+              const j = await res.json();
+              if (j?.error?.message) errMsg += `: ${j.error.message}`;
+            } catch (_) {}
+            throw new Error(errMsg);
+          }
           const data = await res.json();
           const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
           const parsed = JSON.parse(raw.replace(/```json|```/gi, '').trim());
-          return { reply: String(parsed.reply || '哈哈幾有趣喎～'), delta: clamp(Number(parsed.delta) || 4, -12, 10), forceGhost: Boolean(parsed.forceGhost) };
+          return {
+            reply: String(parsed.reply || '哈哈幾有趣喎～'),
+            delta: clamp(Number(parsed.delta) || 4, -12, 10),
+            forceGhost: Boolean(parsed.forceGhost),
+            isAi: true,
+            modelUsed: model
+          };
         } else {
           const res = await fetch('/api/chat', {
             method: 'POST',
@@ -1521,9 +1541,22 @@ ${history}
             signal: controller.signal,
             body: JSON.stringify({ prompt })
           });
-          if (!res.ok) throw new Error('HTTP_' + res.status);
+          if (!res.ok) {
+            let errMsg = `HTTP ${res.status}`;
+            try {
+              const j = await res.json();
+              if (j?.detail || j?.error) errMsg = `${j.error || errMsg} ${j.detail || ''}`.trim();
+            } catch (_) {}
+            throw new Error(errMsg);
+          }
           const data = await res.json();
-          return { reply: String(data.reply || '哈哈幾有趣喎～'), delta: clamp(Number(data.delta) || 4, -12, 10), forceGhost: Boolean(data.forceGhost) };
+          return {
+            reply: String(data.reply || '哈哈幾有趣喎～'),
+            delta: clamp(Number(data.delta) || 4, -12, 10),
+            forceGhost: Boolean(data.forceGhost),
+            isAi: true,
+            modelUsed: data.modelUsed || '雲端 AI'
+          };
         }
       } finally {
         clearTimeout(timer);
@@ -1562,7 +1595,6 @@ ${history}
         };
       }
 
-      // 傾夠 2 輪以上且未約過：喺對話中段自然發出「具體活動邀約（咖啡／飲酒／食飯）」
       if (!isPondChat && userCount >= 2 && !target.inviteType && !target.casualDated && target.affection >= 26) {
         let chosenInvite = 'coffee';
         if (/(酒|wine|drink|bar|飲杯|微醺)/i.test(lower)) chosenInvite = 'wine';
@@ -1605,11 +1637,10 @@ ${history}
         `係咩～聽落幾有趣喎！平時週末你多數會留喺香港定周圍飛？`,
         `Hmm 其實我覺得你比 App 入面大部份人有誠意好多，再講多啲你平時鍾意做咩吖？`
       ];
-      // 普通閒聊回覆固定喺 +3 至 +5
       return { reply: pick(generic), delta: clamp(2 + Math.floor(G.social / 30), 3, 5), forceGhost: false };
     }
 
-    // ==================== 應約對方具體邀約（咖啡只可飲咖啡、酒只可飲酒、食飯只可食飯） ====================
+    // ==================== 應約對方具體邀約 ====================
     function openSpecificInviteModal() {
       const target = G.chat?.target;
       if (!target || !target.inviteType || !INVITE_CONFIG[target.inviteType]) return;
@@ -1725,7 +1756,7 @@ ${history}
       saveGame();
     }
 
-    // ==================== 開房約會前哨戰（必須傾夠 2 輪＋好感達 50） ====================
+    // ==================== 開房約會前哨戰 ====================
     function openInviteModal(pondTargetId = null) {
       const target = pondTargetId ? G.pond.find(p => p.id === pondTargetId) : G.chat?.target;
       if (!target) return;
@@ -1889,7 +1920,7 @@ ${history}
       saveGame();
     }
 
-    // ==================== 魚塘深度支線（旅行、見朋友、玩貓狗、SSR、3P、封盤） ====================
+    // ==================== 魚塘深度支線 ====================
     function openPondChat(id) {
       const target = G.pond.find(p => p.id === id);
       if (!target) return;
@@ -2385,35 +2416,87 @@ ${history}
       saveGame();
     }
 
-    // ==================== AI 設定彈窗 ====================
+    // ==================== AI 設定與一鍵連線診斷 ====================
     function getCustomAiConfig() {
       try { return JSON.parse(localStorage.getItem(AI_KEY_STORE) || 'null'); } catch (_) { return null; }
     }
     function openAiSettings() {
-      const cfg = getCustomAiConfig() || { apiKey: '', model: 'gemini-3.5-flash-lite' };
+      const cfg = getCustomAiConfig() || { apiKey: '', model: 'gemini-3.1-flash-lite' };
+      const modeLabel = cfg.apiKey ? '🔑 目前使用：自訂 Gemini API Key' : '☁️ 目前使用：Vercel 免費雲端後台 (/api/chat)';
       openModal(`
-        <h3 class="text-lg font-black text-cyan-300">🤖 AI 對話引擎設定</h3>
-        <p class="text-xs text-zinc-400">預設已自動駁通免費雲端伺服器（/api/chat），唔使入 Key 都玩得。如果你想用自己條 Gemini API Key 亦可填寫：</p>
+        <h3 class="text-lg font-black text-cyan-300">🤖 AI 對話引擎設定與診斷</h3>
+        <div class="text-xs font-bold text-amber-200 bg-amber-500/10 border border-amber-400/30 rounded-xl px-3 py-2">${modeLabel}</div>
+        <p class="text-xs text-zinc-400">如果覺得回覆似機械人，請先撳下面「🔍 測試雲端 AI 連線」睇下真實狀態（如曾入過舊 Key 建議清空並儲存，改回用 Vercel 後台）。</p>
         <div class="space-y-2 text-xs">
-          <input id="ai-key-input" type="password" value="${escapeHtml(cfg.apiKey)}" placeholder="留空即用預設免費雲端伺服器" class="w-full p-2.5 rounded-xl bg-black/60 border border-white/15 text-white" />
+          <input id="ai-key-input" type="password" value="${escapeHtml(cfg.apiKey)}" placeholder="留空即用預設免費雲端伺服器 (/api/chat)" class="w-full p-2.5 rounded-xl bg-black/60 border border-white/15 text-white" />
           <select id="ai-model-select" class="w-full p-2.5 rounded-xl bg-black/60 border border-white/15 text-white">
-            <option value="gemini-3.5-flash-lite" ${cfg.model === 'gemini-3.5-flash-lite' ? 'selected' : ''}>gemini-3.5-flash-lite（最速推薦）</option>
-            <option value="gemini-3.8-flash" ${cfg.model === 'gemini-3.8-flash' ? 'selected' : ''}>gemini-3.8-flash（高智商）</option>
-            <option value="gemini-helium" ${cfg.model === 'gemini-helium' ? 'selected' : ''}>gemini-helium（備用）</option>
+            <option value="gemini-3.1-flash-lite" ${cfg.model === 'gemini-3.1-flash-lite' ? 'selected' : ''}>gemini-3.1-flash-lite（最速穩定推薦）</option>
+            <option value="gemini-3.5-flash-lite" ${cfg.model === 'gemini-3.5-flash-lite' ? 'selected' : ''}>gemini-3.5-flash-lite（均衡推薦）</option>
+            <option value="gemini-helium" ${cfg.model === 'gemini-helium' ? 'selected' : ''}>gemini-helium（高智商備用）</option>
+            <option value="gemini-3.8-flash" ${cfg.model === 'gemini-3.8-flash' ? 'selected' : ''}>gemini-3.8-flash（旗艦）</option>
           </select>
         </div>
+        <button type="button" onclick="testAiConnection()" class="w-full py-2.5 rounded-xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 font-black text-xs">
+          🔍 測試雲端 AI 連線（即時睇錯誤碼）
+        </button>
+        <div id="ai-test-result" class="hidden text-[11px] p-2.5 rounded-xl bg-black/60 border border-white/10 text-zinc-200 break-all"></div>
         <div class="flex gap-2">
           <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl btn-soft text-xs font-bold">關閉</button>
           <button onclick="saveAiSettings()" class="flex-1 py-2.5 rounded-xl btn-primary text-xs font-black text-white">儲存設定</button>
         </div>
       `);
     }
+
+    async function testAiConnection() {
+      const box = document.getElementById('ai-test-result');
+      if (!box) return;
+      box.classList.remove('hidden');
+      box.textContent = '⏳ 正在測試連線…';
+      const apiKey = document.getElementById('ai-key-input').value.trim();
+      const model = document.getElementById('ai-model-select').value;
+      const t0 = Date.now();
+      const testPrompt = '請只輸出純 JSON：{"reply":"連線成功！","delta":4,"forceGhost":false}';
+      try {
+        if (apiKey) {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: testPrompt }] }], generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 120 } })
+          });
+          const ms = Date.now() - t0;
+          if (!res.ok) {
+            const txt = await res.text();
+            box.innerHTML = `<span class="text-rose-400 font-bold">❌ 自訂 Key 失敗（HTTP ${res.status}，${ms}ms）：</span><br/>${escapeHtml(txt.slice(0, 260))}`;
+            return;
+          }
+          box.innerHTML = `<span class="text-emerald-300 font-bold">✅ 自訂 Key 連線正常！（${escapeHtml(model)} · ${ms}ms）</span>`;
+        } else {
+          const res = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prompt: testPrompt })
+          });
+          const ms = Date.now() - t0;
+          const txt = await res.text();
+          if (!res.ok) {
+            box.innerHTML = `<span class="text-rose-400 font-bold">❌ Vercel /api/chat 失敗（HTTP ${res.status}，${ms}ms）：</span><br/>${escapeHtml(txt.slice(0, 280))}`;
+            return;
+          }
+          let data = {};
+          try { data = JSON.parse(txt); } catch (_) {}
+          box.innerHTML = `<span class="text-emerald-300 font-bold">✅ 雲端真 AI 連線成功！（模型：${escapeHtml(data.modelUsed || 'OK')} · ${ms}ms）</span>`;
+        }
+      } catch (err) {
+        box.innerHTML = `<span class="text-rose-400 font-bold">❌ 網路錯誤：</span> ${escapeHtml(err.message)}`;
+      }
+    }
+
     function saveAiSettings() {
       const apiKey = document.getElementById('ai-key-input').value.trim();
       const model = document.getElementById('ai-model-select').value;
       localStorage.setItem(AI_KEY_STORE, JSON.stringify({ apiKey, model }));
       closeModal();
-      showToast(apiKey ? '🤖 已啟用自訂 Gemini Key！' : '🤖 已切回免費預設雲端伺服器', 'good');
+      showToast(apiKey ? '🤖 已啟用自訂 Gemini Key！' : '🤖 已切回免費預設雲端伺服器 (/api/chat)', 'good');
     }
 
     // ==================== 結算成績單 ====================
@@ -2579,11 +2662,16 @@ ${history}
         if (m.role === 'user') {
           return `<div class="flex justify-end"><div class="max-w-[82%] px-3.5 py-2 rounded-2xl rounded-br-sm bg-gradient-to-r from-pink-500 to-purple-500 text-white text-xs sm:text-sm font-medium">${escapeHtml(m.text)}</div></div>`;
         }
+        const sourceBadge = m.isAi === true
+          ? `<span class="text-cyan-300/80">· 🤖 ${escapeHtml(m.modelUsed || '雲端 AI')}</span>`
+          : m.isAi === false
+            ? `<span class="text-amber-400/90">· 📴 本地備用 (${escapeHtml((m.fallbackReason || '離線').slice(0, 28))})</span>`
+            : '';
         return `
           <div class="flex justify-start">
             <div class="max-w-[84%] px-3.5 py-2 rounded-2xl rounded-bl-sm bg-white/10 border border-white/10 text-zinc-100 text-xs sm:text-sm space-y-1">
               <div>${escapeHtml(m.text)}</div>
-              ${typeof m.delta === 'number' ? `<div class="text-[10px] font-black ${m.delta >= 0 ? 'text-emerald-300' : 'text-rose-400'}">${m.delta >= 0 ? '+' : ''}${m.delta} 好感</div>` : ''}
+              ${typeof m.delta === 'number' ? `<div class="text-[10px] font-black flex items-center flex-wrap gap-1.5"><span class="${m.delta >= 0 ? 'text-emerald-300' : 'text-rose-400'}">${m.delta >= 0 ? '+' : ''}${m.delta} 好感</span>${sourceBadge}</div>` : ''}
             </div>
           </div>`;
       }).join('');
